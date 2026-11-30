@@ -54,7 +54,7 @@ type Num = Exclude<keyof Tuning, 'light' | 'dark' | 'cursorLight' | 'bendMode'>
 
 /** Today's look: what GlassCard draws with no tuning. */
 const DEFAULTS: Tuning = {
-  light: { tint: '#ffffff', tintAlpha: 0.6, border: '#000000', borderAlpha: 0.08, shine: 0 },
+  light: { tint: '#ffffff', tintAlpha: 0.85, border: '#000000', borderAlpha: 0.08, shine: 0 },
   dark: { tint: '#282828', tintAlpha: 0.62, border: '#ffffff', borderAlpha: 0.08, shine: 0 },
   borderWidth: 0.5,
   frostedRadius: 6,
@@ -125,7 +125,7 @@ const PRESETS: { id: PresetId; label: L; tuning: Tuning }[] = [
 ]
 
 // Renamed when the defaults change, so values saved for the old look don't come back.
-const STORE = 'liquid-glass-tuner-card-6'
+const STORE = 'liquid-glass-tuner-card-7'
 
 // Glisse's "As a lens" (site/src/pages/pages.tsx and site/src/examples/lens.tsx there): the same
 // six settings, with its ranges, steps and starting values.

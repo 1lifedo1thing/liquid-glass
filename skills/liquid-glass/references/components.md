@@ -107,15 +107,17 @@ export default function Demo() {
         </GlassButton>
       </Row>
 
-      {/* Clear glass only: 0 lets what lies behind it through, 1 covers it. A flat disc to see it by. */}
+      {/* Clear glass only: 0 lets what lies behind it through, 1 covers it, and the steps between
+          cover it by that much. A flat disc behind each to see it by, the page at both its ends. */}
       <Row prop="tint">
-        <span aria-hidden className="absolute top-6 left-[25px] -z-10 size-20 -translate-y-1/2 rounded-full bg-[#ff6b35]" />
-        <GlassButton size="lg" tint={0}>
-          0
-        </GlassButton>
-        <GlassButton size="lg" tint={1}>
-          1
-        </GlassButton>
+        {[0, 0.25, 0.5, 0.75, 1].map((tint) => (
+          <span key={tint} className="relative isolate">
+            <span aria-hidden className="absolute top-1/2 left-1/2 -z-10 size-16 -translate-1/2 rounded-full bg-[#ff6b35]" />
+            <GlassButton size="lg" tint={tint} className="w-20 px-0">
+              {tint}
+            </GlassButton>
+          </span>
+        ))}
       </Row>
 
       <Row prop="size">
@@ -160,7 +162,7 @@ export default function Demo() {
 }
 ```
 
-One row per prop, its values next to each other: `material` (clear glass and three colours of tinted glass), `tint` at 0 and 1 over flat colour, the four of `size`, `icon` with `iconPosition`, and `pull`. The buttons of a row sit 10 px apart: hold one and pull it towards its neighbour, and the two melt into one body.
+One row per prop, its values next to each other: `material` (clear glass and three colours of tinted glass), `tint` in five steps from 0 to 1 over flat colour, the four of `size`, `icon` with `iconPosition`, and `pull`. The buttons of a row sit 10 px apart: hold one and pull it towards its neighbour, and the two melt into one body.
 
 ### Tinted colours and sizes
 
@@ -1416,7 +1418,7 @@ export default function Demo() {
 
 Over a still backdrop, like the wallpaper here, the card needs no `live`. Like every glass in the kit it repaints only when something changes, and draws nothing at rest. Turn `live` on only when content moves behind the card, as with the rows of colour above: the card then draws every frame while it is on screen.
 
-The rim pulls what is behind towards the card's centre, by 6.5% of the viewport, fading fast, close to the edge, so type and colour stretch along it. The face then frosts the bent picture with a 3 px blur (`blur`), makes its colours 1.5 times as vivid and covers it with a tint (`tint`): 60% white on a light page, 62% of a dark grey on a dark one. A hairline runs inside the rim, black on light glass and white on dark; there is no colour split or light, only a soft drop shadow. Unlike a button, the card stays still under the pointer: it holds content, it does not swell. Size and padding come from your classes, and the glass takes the card's corners: `rounded-[28px]` by default, any `rounded-*` class to change them. Text on clear glass follows the tone the glass ends up (`data-glass-tone`), so it reads on light and dark backdrops. For a coloured card, use `material="tinted"` with a `bg-*` class.
+The rim pulls what is behind towards the card's centre, by 6.5% of the viewport, fading fast, close to the edge, so type and colour stretch along it. The face then frosts the bent picture with a 3 px blur (`blur`), makes its colours 1.5 times as vivid and covers it with a tint (`tint`): 85% white on a light page, 62% of a dark grey on a dark one. A hairline runs inside the rim, black on light glass and white on dark; there is no colour split or light, only a soft drop shadow. Unlike a button, the card stays still under the pointer: it holds content, it does not swell. Size and padding come from your classes, and the glass takes the card's corners: `rounded-[28px]` by default, any `rounded-*` class to change them. Text on clear glass follows the tone the glass ends up (`data-glass-tone`), so it reads on light and dark backdrops. For a coloured card, use `material="tinted"` with a `bg-*` class.
 
 ## API reference
 
@@ -1424,7 +1426,7 @@ The rim pulls what is behind towards the card's centre, by 6.5% of the viewport,
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | — | The card's content. |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | Clear bends what is behind; tinted uses the background colour. |
-| `tint` | `number` | `0.6 / 0.62` | Clear glass only: how much tint covers the backdrop (0–1): white on a light page (0.6), a dark grey on a dark one (0.62). Yours applies to both. |
+| `tint` | `number` | `0.85 / 0.62` | Clear glass only: how much tint covers the backdrop (0–1): white on a light page (0.85), a dark grey on a dark one (0.62). Yours applies to both. |
 | `blur` | `number` | `3` | Clear glass only: how much the backdrop is frosted, in px like CSS `blur()`. `0` shows it sharp. |
 | `live` | `boolean` | `false` | Repaint the backdrop every frame, for content that moves behind the card. |
 | `className` | `string` | — | Size, padding, corners (`rounded-*`) and, for tinted glass, colour (`bg-*`). |
@@ -1961,6 +1963,8 @@ export default function Demo() {
 npx shadcn@latest add https://liquidglass.onemorethink.dev/r/button-group.json
 ```
 
+> The group is a toolbar, and its behaviour (one tab stop, the arrow keys between its items, disabled items that stay reachable, ARIA) comes from UI SDK, so Button Group needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
 ## Usage
 
 ```tsx
@@ -2102,15 +2106,18 @@ export default function Demo() {
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Height of a horizontal group: 32, 40 or 48 px. The items follow. |
 | `material` | `'tinted' \| 'clear'` | `'tinted'` | Tinted is white, or the colour of your own `bg-*` class; clear bends the page. |
 | `tint` | `number` | `0.6` | Clear glass only: how much tint covers the backdrop (0–1). |
+| `disabled` | `boolean` | `false` | Stops every item from being used. They stay reachable with the arrow keys, so the group keeps its tab stop. |
+| `loop` | `boolean` | `true` | Whether the arrow keys wrap from the last item to the first. Set it on the outermost group. |
 | `…rest` | `div attributes` | — | Passed to the group (`aria-label`, `className`…). |
-| `GlassButtonGroupItem asChild` | `boolean` | `false` | Render the item on its single child element (a router `<Link>`, a menu trigger) instead of a `<button>`. Otherwise it takes button attributes (`onClick`, `disabled`…). |
+| `GlassButtonGroupItem asChild` | `boolean` | `false` | Render the item on its single child element (a router `<Link>`, which stays a link) instead of a `<button>`. Otherwise it takes button attributes (`onClick`, `disabled`…); a disabled item stays reachable with the arrow keys and does nothing when pressed. |
 | `GlassButtonGroupSeparator` | `className` | — | A hairline between two items. It turns with the group. |
 | `GlassButtonGroupText` | `span attributes` | — | Text that is not a button. |
 
 ## Accessibility
 
-- The group has `role="group"`: name it with `aria-label` or `aria-labelledby`.
-- Every item is a real `<button>`; Tab moves through them one by one, Enter and Space press.
+- The group has `role="toolbar"`: name it with `aria-label` or `aria-labelledby`. A group nested in it is a `group` of the same toolbar.
+- Tab stops in the group once, on the item focused last. The arrow keys move between the items (up and down in a vertical group), Home and End go to the first and the last, and Tab leaves.
+- Every item is a real `<button>`: Enter and Space press it. A disabled item keeps its place among the arrow keys with `aria-disabled`, so a screen reader still finds it.
 - Icon-only items need an `aria-label`. Separators are `role="separator"`.
 - Without WebGL2 it keeps its plain CSS colour.
 
@@ -3370,6 +3377,98 @@ const [rename] = useState(() => createDialogController())
 </GlassDialog>
 ```
 
+## A question that must be answered
+
+`alert` on `GlassDialog` makes it an alert dialog, for a question the visitor has to answer before anything happens: deleting something, leaving unsaved work. It is the same pane in the same glass. What changes is how it is left: a press outside does not close it, focus starts on the first Close part, so put the answer that loses nothing first, and screen readers hear it as an `alertdialog`. Escape still closes it, as that first answer would. `variant="destructive"` paints the Close part that deletes red.
+
+### Empty the trash?
+
+```tsx
+import { RotateCcw, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { createConfirm, GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// A question that must be answered before anything is deleted. `alert` makes the dialog an
+// alert dialog: a press outside does not close it, and focus starts on Cancel, the answer that
+// loses nothing. It is asked from code: `ask()` opens the dialog below and resolves `true` only
+// when the Close part with `value="confirm"` closed it; Cancel and Escape resolve `false`.
+// Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [ask] = useState(() => createConfirm())
+  const [emptied, setEmptied] = useState(false)
+  const empty = async () => {
+    if (await ask()) setEmptied(true)
+  }
+  return (
+    <div className="relative isolate flex h-[22rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      {emptied ? (
+        <GlassButton size="lg" icon={<RotateCcw />} iconPosition="start" onClick={() => setEmptied(false)}>
+          Put them back
+        </GlassButton>
+      ) : (
+        <GlassButton size="lg" icon={<Trash2 />} iconPosition="start" onClick={() => void empty()}>
+          Empty trash
+        </GlassButton>
+      )}
+      <GlassDialog alert controller={ask.controller}>
+        <GlassDialogContent>
+          <GlassDialogTitle>Empty the trash?</GlassDialogTitle>
+          <GlassDialogDescription>Three boards will be deleted for good. This cannot be undone.</GlassDialogDescription>
+          <GlassDialogFooter>
+            <GlassDialogClose>Cancel</GlassDialogClose>
+            <GlassDialogClose variant="destructive" value="confirm">
+              Empty trash
+            </GlassDialogClose>
+          </GlassDialogFooter>
+        </GlassDialogContent>
+      </GlassDialog>
+    </div>
+  )
+}
+```
+
+To ask from code, create the question once with `createConfirm()`, give its `controller` to the dialog and `value="confirm"` to the Close part that agrees. Calling it opens the dialog and returns a Promise of the answer: `true` for that part, `false` for every other way out. Questions asked while one is open wait their turn.
+
+```tsx
+import { createConfirm, GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+
+const [ask] = useState(() => createConfirm())
+
+async function remove() {
+  if (await ask()) await deleteBoard()
+}
+
+<GlassDialog alert controller={ask.controller}>
+  <GlassDialogContent>
+    <GlassDialogTitle>Delete this board?</GlassDialogTitle>
+    <GlassDialogFooter>
+      <GlassDialogClose>Cancel</GlassDialogClose>
+      <GlassDialogClose variant="destructive" value="confirm">Delete</GlassDialogClose>
+    </GlassDialogFooter>
+  </GlassDialogContent>
+</GlassDialog>
+```
+
 ## Inside a frame
 
 `inline` on `GlassDialogContent` keeps the pane and its dim inside the positioned box around the dialog instead of over the page: an app preview, a panel, a card. Pair it with `modal="trap-focus"`, which keeps Tab inside the pane and leaves the page around the frame usable.
@@ -3433,6 +3532,7 @@ The pane is never a scroll box itself: the glass is drawn a little past its edge
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean, details) => void` | — | On `GlassDialog`: control the dialog yourself, or let it keep its own state. `details.reason` says why it changed and `details.returnValue` what closed it. |
+| `alert` | `boolean` | `false` | An alert dialog: always modal, a press outside does not close it, focus starts on the first Close part, and its role is `alertdialog`. Its controller comes from `createAlertDialogController()` or `createConfirm()`. |
 | `modal` | `boolean \| 'trap-focus'` | `true` | `true`: the page is inert and does not scroll. `trap-focus`: Tab stays in the pane, the page still scrolls and takes presses. `false`: a pane beside the page, with no dim. |
 | `dismissible` | `boolean` | `true` | Whether Escape and a press outside close it. `false` while a form has unsaved changes; `onDismissAttempt` then tells you someone tried. |
 | `controller` | `DialogController` | — | From `createDialogController()`: opens and closes the dialog from anywhere, and connects triggers outside it. |
@@ -3446,15 +3546,168 @@ The pane is never a scroll box itself: the glass is drawn a little past its edge
 | `GlassDialogContent className` | `string` | — | Classes for the pane: `w-[min(28rem,calc(100%-2rem))]`, `rounded-[28px]`, `p-6`, `gap-4` by default. |
 | `GlassDialogTitle / GlassDialogDescription` | `className` | — | Name the dialog and say what it is for. |
 | `GlassDialogFooter` | `className` | — | The row of actions: side by side from the right, stacked on a phone. |
-| `GlassDialogClose variant` | `'quiet' \| 'solid'` | `'quiet'` | A soft button in the pane's own tone, or the main action. It closes the dialog; `onClick` runs as it does. |
+| `GlassDialogClose variant` | `'quiet' \| 'solid' \| 'destructive'` | `'quiet'` | A soft button in the pane's own tone, the main action, or the main action in red when it deletes. It closes the dialog; `onClick` runs as it does. |
 | `GlassDialogClose type / value / action` | `'submit' / string / () => unknown` | — | `type="submit"` submits the `<form method="dialog">` around it. `value` is reported as the `returnValue`. An `action` that returns a Promise keeps the dialog open, and the button pending, until it settles. |
 
 ## Accessibility
 
-- A modal `dialog` named by its title and described by its description: always give it a `GlassDialogTitle`.
+- A modal `dialog` (an `alertdialog` with `alert`) named by its title and described by its description: always give it a `GlassDialogTitle`.
 - Focus moves into the pane as it opens and Tab stays inside it; the rest of the page is inert and does not scroll.
-- Escape, a press outside and every Close part close it, and focus returns to the trigger, or to where it was.
+- Escape, a press outside and every Close part close it, and focus returns to the trigger, or to where it was. An alert dialog is not closed by a press outside.
 - An icon-only trigger or Close part needs an `aria-label`.
 - With reduced motion the pane only fades. Without WebGL2 it is a plain frosted panel.
 
 Source: https://liquidglass.onemorethink.dev/docs/dialog
+
+# GlassAccordion
+
+> A block of glass tiles that part to let one open: the tile steps away from its neighbours, its corners round, and its height springs open a little past its size while the answer clears from a blur.
+
+```tsx
+import { GlassAccordion, GlassAccordionContent, GlassAccordionItem, GlassAccordionTrigger } from '@/components/liquid-glass/glass-accordion'
+
+const COLS = 13
+const ROWS = 11
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+const questions = [
+  {
+    value: 'shipping',
+    question: 'How long does shipping take?',
+    answer: 'Two to four working days inside the country. You get a tracking link the moment the parcel leaves us.',
+  },
+  {
+    value: 'returns',
+    question: 'Can I send something back?',
+    answer: 'Yes, within 30 days and for any reason. The return label is in the box, and the refund goes out the day the parcel arrives.',
+  },
+  {
+    value: 'gift',
+    question: 'Do you wrap gifts?',
+    answer: 'Tick the box at checkout. We wrap it in paper, add your note by hand and leave the price off the slip.',
+  },
+  {
+    value: 'help',
+    question: 'How do I reach a person?',
+    answer: 'Write to us from the order page. Someone answers within a working day, usually much sooner.',
+  },
+]
+
+// Press a question: its tile steps away from the block, its corners round, and its height springs
+// open a little past its size while the answer clears from a blur. Press another and the two
+// move together. Behind the tiles, only the Press demo's fine grid on the page's own colour,
+// centred on them: plain DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  return (
+    <div className="relative isolate flex h-[30rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassAccordion defaultValue={['shipping']} className="max-w-md">
+        {questions.map((item) => (
+          <GlassAccordionItem key={item.value} value={item.value}>
+            <GlassAccordionTrigger>{item.question}</GlassAccordionTrigger>
+            <GlassAccordionContent>{item.answer}</GlassAccordionContent>
+          </GlassAccordionItem>
+        ))}
+      </GlassAccordion>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Questions and answers, or any list of headings where only a few are read: a FAQ, the sections of a settings page, the details of an order.
+- Content that should stay on the page for search engines and find in page, folded away until it is asked for.
+
+**Not for**
+
+- Switching between views of the same thing, where one is always shown: use Tabs.
+- Actions, or a value to pick: use Menu, Dropdown Menu or Select.
+- Content everyone needs to read: do not hide it behind a press.
+
+```bash
+npx shadcn@latest add https://liquidglass.onemorethink.dev/r/accordion.json
+```
+
+> The behaviour (which items are open, the keyboard, the headings, ARIA, find in page) comes from UI SDK, so Accordion needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import {
+  GlassAccordion,
+  GlassAccordionContent,
+  GlassAccordionItem,
+  GlassAccordionTrigger,
+} from '@/components/liquid-glass/glass-accordion'
+
+<GlassAccordion defaultValue={['shipping']}>
+  <GlassAccordionItem value="shipping">
+    <GlassAccordionTrigger>How long does shipping take?</GlassAccordionTrigger>
+    <GlassAccordionContent>Two to four working days.</GlassAccordionContent>
+  </GlassAccordionItem>
+  <GlassAccordionItem value="returns">
+    <GlassAccordionTrigger>Can I send something back?</GlassAccordionTrigger>
+    <GlassAccordionContent>Yes, within 30 days.</GlassAccordionContent>
+  </GlassAccordionItem>
+</GlassAccordion>
+```
+
+Closed, the tiles lie against each other as one block: only its outer corners are round. Press a question and its tile steps 10 px away from its neighbours, all four of its corners round, and the corners that face it round with them. Its height opens on a spring that goes about a tenth past its size and settles; closing, it sinks as far under its rest height and comes back, and the tiles below follow. The answer does not bounce: it clears from a 2 px blur as it fades in over 0.3 s. Press another question and the two move together. `bounce={false}` lets the height settle without going past its size.
+
+The tiles wear the glass of everything that opens over the page, Dialog's pane among them: a 60% tint (white, or black on a dark page), a 10 px frost and a rim that bends the page close to the edge. So put the accordion over something: a picture, a coloured section, a page of text. `tint`, `blur` and `optics` on `GlassAccordion` set your own, and the text follows the tone of the glass. The items must be the accordion's own children, since a tile looks at its neighbours.
+
+## More than one open
+
+One item is open at a time, and pressing the open one closes it. `multiple` lets several stay open: each open tile stands apart, and the closed ones between two of them round all four corners. `collapsible={false}` keeps one item open at all times. `value` and `onValueChange` control it; the value is always a list of the open items.
+
+```tsx
+const [open, setOpen] = useState(['profile'])
+
+<GlassAccordion multiple value={open} onValueChange={setOpen}>
+  <GlassAccordionItem value="profile">…</GlassAccordionItem>
+  <GlassAccordionItem value="billing">…</GlassAccordionItem>
+  <GlassAccordionItem value="team" disabled>…</GlassAccordionItem>
+</GlassAccordion>
+```
+
+## Answers the page can find
+
+A closed answer leaves the page. `keepMounted` keeps it in the HTML, hidden, so a crawler that runs no script still reads it; `hiddenUntilFound` also lets the browser's find in page match its text, and the item opens when it does. Set either on `GlassAccordion` for every item, or on one `GlassAccordionContent`.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value / defaultValue / onValueChange` | `string[] / string[] / (value: string[], details) => void` | — | On `GlassAccordion`: the values of the open items. Control them yourself, or let the accordion keep its own state. |
+| `multiple` | `boolean` | `false` | Whether several items can be open at once. |
+| `collapsible` | `boolean` | `true` | Whether pressing the open item closes it. `false` keeps one open. |
+| `disabled` | `boolean` | `false` | Stops every item from opening or closing. On `GlassAccordionItem`: that item. |
+| `bounce` | `boolean` | `true` | Whether the height goes a little past its size before it settles. |
+| `tint / blur / optics` | `number / number / GlassOptics` | `0.6 / 10.25` | The tiles' glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning. |
+| `keepMounted / hiddenUntilFound` | `boolean` | `false` | Keep closed answers in the page, hidden; let find in page open them. Also on `GlassAccordionContent`, for one item. |
+| `controller` | `AccordionController` | — | From `createAccordionController()`: opens, closes and toggles items from anywhere (`open(value)`, `closeAll()`). |
+| `GlassAccordionItem value` | `string` | — | Names the item in the accordion's `value`. `onOpenChange` runs before it opens or closes. |
+| `GlassAccordionItem className` | `string` | — | Classes for the tile: `px-6` by default. Its corners (18 px) and the space around an open tile (10 px) belong to the motion. |
+| `GlassAccordionTrigger / GlassAccordionContent className` | `string` | — | Classes for the question (`py-2.5 text-base font-semibold`) and for the answer (`pb-2.5 text-base leading-relaxed`). |
+
+## Accessibility
+
+- Every question is a `<button>` inside a heading (`h3`), with `aria-expanded` and `aria-controls`; its answer is a `region` named by the question.
+- Tab moves from question to question; Enter and Space open and close.
+- A closed answer is out of the page, or hidden with `keepMounted`, so it is never read or focused while closed.
+- With reduced motion nothing springs or blurs: a tile is open or closed at once. Without WebGL2 the tiles are plain frosted panels.
+
+Source: https://liquidglass.onemorethink.dev/docs/accordion
