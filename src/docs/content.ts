@@ -143,6 +143,13 @@ export const REGISTRY: RegistryItem[] = [
     entries: [liquid('glass-search.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'dialog',
+    title: 'GlassDialog',
+    description: 'Rise: a pane of frosted glass that rises over the whole page while the page dims and waits (GlassCard and GlassButton included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-dialog.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 // ── Pages ───────────────────────────────────────────────────────────────────
@@ -897,8 +904,8 @@ const [view, setView] = useState('week')
       {
         type: 'p',
         text: t(
-          'The rim pulls what is behind towards the card\'s centre, by 6.5% of the viewport, fading over half the card, so type and colour stretch along the edge. The face then frosts the bent picture with a 5 px blur (`blur`) and covers it with a tint (`tint`): 70% white on a light page, 70% black on a dark one. A 1.3 px white line runs inside the rim; there is no colour split or light, only a soft drop shadow. Unlike a button, the card stays still under the pointer: it holds content, it does not swell. Size and padding come from your classes, and the glass takes the card\'s corners: `rounded-[28px]` by default, any `rounded-*` class to change them. Text on clear glass follows the tone the glass ends up (`data-glass-tone`), so it reads on light and dark backdrops. For a coloured card, use `material="tinted"` with a `bg-*` class.',
-          'Kenar, arkada kalanı kartın merkezine doğru çeker (görüntü alanının %6.5\'i kadar) ve bu çekiş kartın yarısı boyunca söner; yazı ve renk kenar boyunca uzar. Ardından yüz, bükülmüş görüntüyü 5 px bulanıklıkla buzlar (`blur`) ve bir tonla örter (`tint`): açık sayfada %70 beyaz, koyu sayfada %70 siyah. Kenarın içinde 1.3 px beyaz bir çizgi uzanır; renk ayrışması ya da ışık yok, yalnız yumuşak bir gölge var. Butondan farklı olarak kart imlecin altında sabit kalır: içerik tutar, şişmez. Boyut ve iç boşluk senin sınıflarından gelir; cam kartın köşelerini alır: varsayılan `rounded-[28px]`, değiştirmek için herhangi bir `rounded-*` sınıfı. Berrak camdaki yazı, camın vardığı tonu izler (`data-glass-tone`); açık ve koyu zeminde okunur. Renkli bir kart için `material="tinted"` ile bir `bg-*` sınıfı kullan.',
+          'The rim pulls what is behind towards the card\'s centre, by 6.5% of the viewport, fading fast, close to the edge, so type and colour stretch along it. The face then frosts the bent picture with a 3 px blur (`blur`), makes its colours 1.5 times as vivid and covers it with a tint (`tint`): 60% white on a light page, 62% of a dark grey on a dark one. A hairline runs inside the rim, black on light glass and white on dark; there is no colour split or light, only a soft drop shadow. Unlike a button, the card stays still under the pointer: it holds content, it does not swell. Size and padding come from your classes, and the glass takes the card\'s corners: `rounded-[28px]` by default, any `rounded-*` class to change them. Text on clear glass follows the tone the glass ends up (`data-glass-tone`), so it reads on light and dark backdrops. For a coloured card, use `material="tinted"` with a `bg-*` class.',
+          'Kenar, arkada kalanı kartın merkezine doğru çeker (görüntü alanının %6.5\'i kadar) ve bu çekiş kenarın hemen yanında, hızla söner; yazı ve renk kenar boyunca uzar. Ardından yüz, bükülmüş görüntüyü 3 px bulanıklıkla buzlar (`blur`), renklerini 1.5 kat canlandırır ve bir tonla örter (`tint`): açık sayfada %60 beyaz, koyu sayfada %62 koyu gri. Kenarın içinde kıl inceliğinde bir çizgi uzanır; açık camda siyah, koyu camda beyaz. Renk ayrışması ya da ışık yok, yalnız yumuşak bir gölge var. Butondan farklı olarak kart imlecin altında sabit kalır: içerik tutar, şişmez. Boyut ve iç boşluk senin sınıflarından gelir; cam kartın köşelerini alır: varsayılan `rounded-[28px]`, değiştirmek için herhangi bir `rounded-*` sınıfı. Berrak camdaki yazı, camın vardığı tonu izler (`data-glass-tone`); açık ve koyu zeminde okunur. Renkli bir kart için `material="tinted"` ile bir `bg-*` sınıfı kullan.',
         ),
       },
       h('API reference', 'API referansı'),
@@ -907,8 +914,8 @@ const [view, setView] = useState('week')
         rows: [
           { name: 'children', type: 'ReactNode', description: t('The card\'s content.', 'Kartın içeriği.') },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('Clear bends what is behind; tinted uses the background colour.', 'Clear arkasında kalanı büker; tinted arka plan rengini kullanır.') },
-          { name: 'tint', type: 'number', default: '0.7', description: t('Clear glass only: how much tint covers the backdrop (0–1): white on a light page, black on a dark one.', 'Yalnız clear: renk tonunun arkayı ne kadar örttüğü (0–1): açık sayfada beyaz, koyu sayfada siyah.') },
-          { name: 'blur', type: 'number', default: '5', description: t('Clear glass only: how much the backdrop is frosted, in px like CSS `blur()`. `0` shows it sharp.', 'Yalnız clear: arkanın ne kadar buzlandığı, CSS `blur()` gibi px. `0` keskin gösterir.') },
+          { name: 'tint', type: 'number', default: '0.6 / 0.62', description: t('Clear glass only: how much tint covers the backdrop (0–1): white on a light page (0.6), a dark grey on a dark one (0.62). Yours applies to both.', 'Yalnız clear: renk tonunun arkayı ne kadar örttüğü (0–1): açık sayfada beyaz (0.6), koyu sayfada koyu gri (0.62). Verdiğin değer ikisine de uygulanır.') },
+          { name: 'blur', type: 'number', default: '3', description: t('Clear glass only: how much the backdrop is frosted, in px like CSS `blur()`. `0` shows it sharp.', 'Yalnız clear: arkanın ne kadar buzlandığı, CSS `blur()` gibi px. `0` keskin gösterir.') },
           { name: 'live', type: 'boolean', default: 'false', description: t('Repaint the backdrop every frame, for content that moves behind the card.', 'Kartın arkasında hareket eden içerik için arkayı her karede yeniden boya.') },
           { name: 'className', type: 'string', description: t('Size, padding, corners (`rounded-*`) and, for tinted glass, colour (`bg-*`).', 'Boyut, iç boşluk, köşeler (`rounded-*`) ve renkli camda renk (`bg-*`).') },
           { name: '…rest', type: 'div attributes', description: t('Passed to the `<div>` (`role`, `aria-label`, `onClick`…).', '`<div>`\'e aktarılır (`role`, `aria-label`, `onClick`…).') },
@@ -1596,8 +1603,8 @@ const popup = useGlassPopup()
       {
         type: 'p',
         text: t(
-          'The popover settles around the button, the button in its middle (`over="edge"` grows it from the button\'s own edge instead, downwards unless `side` says otherwise). Around the button it stays where it is instead of flipping, so keep the button away from the top and bottom of the screen. Opening, the label goes and a surface comes out of the button, in Card\'s glass from the first frame; its own weight throws it a little way and it comes up into place from below (`from="top"` on `GlassPopover`: down from above), it lands a little past its size and settles, and its corners come last. The content is inside from the start, moves with the glass on both sides, and fades up and sharpens as the glass arrives. The press\'s light grows with it and reaches the content, and the shadow goes along. Closing is a calmer motion of its own: the content fades first, the surface slides back into the button and slows as it lands, and the button swells a little as it takes it while its label comes back letter by letter. A press on a Close part lights the surface where it lands, and that light goes into the button with it and fades there. While it is out the button is hidden, so it closes by a press outside, Escape or a Close part.',
-          'Popover, buton ortasında kalacak şekilde çevresine oturur (`over="edge"` onu butonun kendi kenarından, `side` aksini söylemedikçe aşağı doğru büyütür). Çevresine oturduğunda yön değiştirmeden yerinde kalır; bu yüzden butonu ekranın üst ve alt kenarından uzak tut. Açılırken etiket kaybolur ve butondan, ilk kareden beri Card\'ın camını taşıyan bir yüzey çıkar; kendi ağırlığı onu hafifçe savurur ve yerine aşağıdan çıkar (`GlassPopover` üzerinde `from="top"`: yukarıdan iner), boyunu biraz aşıp yerine oturur, köşeleri en son gelir. İçerik baştan beri içeridedir, camla iki yönde birlikte hareket eder ve cam yerine vardıkça belirip netleşir. Basışın ışığı onunla büyür ve içeriğe de ulaşır, gölge de onunla gider. Kapanış kendi başına, daha sakin bir harekettir: önce içerik solar, yüzey butona geri girer ve yaklaşırken yavaşlar, buton da onu alırken hafifçe şişer ve yazısı harf harf geri gelir. Bir Close parçasına basmak yüzeyi basılan yerden aydınlatır; bu ışık yüzeyle birlikte butona girer ve orada söner. Dışarıdayken buton gizlidir; bu yüzden dışarı basarak, Escape ile ya da bir Close parçasıyla kapanır.',
+          'The popover settles around the button, the button in its middle (`over="edge"` grows it from the button\'s own edge instead, downwards unless `side` says otherwise). Around the button it stays where it is instead of flipping, so keep the button away from the top and bottom of the screen. Opening, the label goes and a surface comes out of the button, in its own frosted glass from the first frame; its own weight throws it a little way and it comes up into place from below (`from="top"` on `GlassPopover`: down from above), it lands a little past its size and settles, and its corners come last. The content is inside from the start, moves with the glass on both sides, and fades up and sharpens as the glass arrives. The press\'s light grows with it and reaches the content, and the shadow goes along. Closing is a calmer motion of its own: the content fades first, the surface slides back into the button and slows as it lands, and the button swells a little as it takes it while its label comes back letter by letter. A press on a Close part lights the surface where it lands, and that light goes into the button with it and fades there. While it is out the button is hidden, so it closes by a press outside, Escape or a Close part.',
+          'Popover, buton ortasında kalacak şekilde çevresine oturur (`over="edge"` onu butonun kendi kenarından, `side` aksini söylemedikçe aşağı doğru büyütür). Çevresine oturduğunda yön değiştirmeden yerinde kalır; bu yüzden butonu ekranın üst ve alt kenarından uzak tut. Açılırken etiket kaybolur ve butondan, ilk kareden beri kendi buzlu camını taşıyan bir yüzey çıkar; kendi ağırlığı onu hafifçe savurur ve yerine aşağıdan çıkar (`GlassPopover` üzerinde `from="top"`: yukarıdan iner), boyunu biraz aşıp yerine oturur, köşeleri en son gelir. İçerik baştan beri içeridedir, camla iki yönde birlikte hareket eder ve cam yerine vardıkça belirip netleşir. Basışın ışığı onunla büyür ve içeriğe de ulaşır, gölge de onunla gider. Kapanış kendi başına, daha sakin bir harekettir: önce içerik solar, yüzey butona geri girer ve yaklaşırken yavaşlar, buton da onu alırken hafifçe şişer ve yazısı harf harf geri gelir. Bir Close parçasına basmak yüzeyi basılan yerden aydınlatır; bu ışık yüzeyle birlikte butona girer ve orada söner. Dışarıdayken buton gizlidir; bu yüzden dışarı basarak, Escape ile ya da bir Close parçasıyla kapanır.',
         ),
       },
       h('Your own surface', 'Kendi yüzeyin'),
@@ -1965,6 +1972,172 @@ const popup = useGlassPopup({ opening: 'morph' })
       },
     ],
   },
+  {
+    slug: 'dialog',
+    group: 'components',
+    title: t('Dialog', 'Dialog'),
+    name: 'GlassDialog',
+    description: t(
+      'A pane of glass that rises over the whole page: the page dims and waits, the pane comes up in the middle of the screen in Card\'s frosted glass, a little past its size, then settled, and keeps the focus until it is closed.',
+      'Bütün sayfanın üstüne yükselen bir cam pano: sayfa kararıp bekler, pano ekranın ortasında Card\'ın buzlu camıyla yükselir, boyunu biraz aşıp yerine oturur ve kapanana kadar odağı kendinde tutar.',
+    ),
+    verb: t('Rise', 'Yüksel'),
+    signature: t('A pane of glass rises over the whole page, which dims and waits behind it.', 'Bir cam pano bütün sayfanın üstüne yükselir; sayfa kararır ve arkasında bekler.'),
+    hero: 'glass-dialog-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A task the rest of the page should wait for: renaming something, a short form, a choice that needs a sentence of context.', 'Sayfanın geri kalanının beklemesi gereken bir iş: bir şeyi yeniden adlandırmak, kısa bir form, bir cümlelik açıklama isteyen bir seçim.'),
+          t('Something that can be opened from anywhere: a menu item, a keyboard shortcut, your own code. It belongs to the page, not to one button.', 'Her yerden açılabilen bir şey: bir menü öğesi, bir klavye kısayolu, kendi kodun. Tek bir butona değil, sayfaya aittir.'),
+        ],
+        avoid: [
+          t('A little more about one control: use Popover, which comes out of its button and leaves the page usable.', 'Tek bir kontrol hakkında biraz daha fazlası: butonundan çıkan ve sayfayı kullanılabilir bırakan Popover kullan.'),
+          t('A list of actions: use Menu or Dropdown Menu. Picking a value: use Select.', 'Bir eylem listesi: Menu ya da Dropdown Menu kullan. Bir değer seçmek: Select kullan.'),
+          t('News that asks nothing of the visitor (saved, copied): do not take the page away for it.', 'Ziyaretçiden bir şey istemeyen haberler (kaydedildi, kopyalandı): bunun için sayfayı elinden alma.'),
+        ],
+      },
+      { type: 'install', item: 'dialog' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the top layer, the inert page, the focus trap, Escape, the outside press, forms, ARIA) comes from UI SDK, so Dialog needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (üst katman, etkisiz sayfa, odak tuzağı, Escape, dışarı basma, formlar, ARIA) UI SDK\'dan gelir; bu yüzden Dialog `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+  GlassDialogTrigger,
+} from '@/components/liquid-glass/glass-dialog'
+
+<GlassDialog>
+  <GlassDialogTrigger>Archive</GlassDialogTrigger>
+  <GlassDialogContent>
+    <GlassDialogTitle>Archive this board?</GlassDialogTitle>
+    <GlassDialogDescription>It leaves the sidebar. You can bring it back from Settings.</GlassDialogDescription>
+    <GlassDialogFooter>
+      <GlassDialogClose>Cancel</GlassDialogClose>
+      <GlassDialogClose variant="solid" onClick={archive}>Archive</GlassDialogClose>
+    </GlassDialogFooter>
+  </GlassDialogContent>
+</GlassDialog>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The page dims and stops answering, and the pane comes up in the middle of the screen: it fades up as it grows from a little under its size, lands a little past it and settles. It wears the glass of every surface that opens over the page (a Popover, a Menu, the list of a Select), tuned so that what is on the pane reads over a page of text: a 60% tint (white, or black on a dark page), a 10 px frost in place of Card\'s 3, and a rim that bends the page it covers, close to the edge. It takes Card\'s `tint`, `blur` and `optics`, and its text follows the tone of the glass. It only fades and grows about its own middle and never slides, so the page the glass shows is the page behind it at every moment. Closing is quicker than opening: the pane sinks a little and goes, and the dim lifts with it. A press on a Close part lights the pane where it lands. The trigger is a GlassButton and takes its props (`material`, `size`, `icon`); `asChild` puts it on an element of your own.',
+          'Sayfa kararır ve yanıt vermeyi bırakır, pano ekranın ortasında yükselir: boyunun biraz altından büyürken belirir, boyunu biraz aşar ve yerine oturur. Camı, sayfanın üstüne açılan her yüzeyin (Popover, Menu, Select\'in listesi) camıdır; panonun üstündeki yazı, yazı dolu bir sayfanın üstünde de okunsun diye ayarlandı: %60 ton (beyaz, koyu sayfada siyah), Card\'ın 3 px\'i yerine 10 px buz ve kapladığı sayfayı kenarın hemen yanında büken bir kenar. Card\'ın `tint`, `blur` ve `optics` değerlerini alır, yazısı da camın tonunu izler. Yalnızca belirir ve kendi ortası etrafında büyür, hiç kaymaz; böylece camın gösterdiği sayfa her an arkasındaki sayfadır. Kapanış açılıştan hızlıdır: pano biraz çöküp gider, karartı da onunla kalkar. Bir Close parçasına basmak panoyu basılan yerden aydınlatır. Tetikleyici bir GlassButton\'dır ve onun özelliklerini alır (`material`, `size`, `icon`); `asChild` onu kendi öğene koyar.',
+        ),
+      },
+      h('Forms', 'Formlar'),
+      {
+        type: 'p',
+        text: t(
+          'Put a `<form method="dialog">` in the pane and give the main action `type="submit"`: the form closes the dialog when it is submitted, and only once it is valid, so Enter in a field saves. The submit button\'s `value` comes back as `details.returnValue` in `onOpenChange`. Focus starts in the first field with its text selected; `initialFocus` on the content picks another place. The example at the top of the page is such a form.',
+          'Panoya bir `<form method="dialog">` koy ve ana eyleme `type="submit"` ver: form gönderilince, ancak geçerliyse, dialog\'u kapatır; böylece bir alanda Enter kaydeder. Gönder butonunun `value` değeri `onOpenChange` içinde `details.returnValue` olarak döner. Odak ilk alanda, metni seçili olarak başlar; içerikteki `initialFocus` başka bir yer seçer. Sayfanın başındaki örnek böyle bir formdur.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'rename.tsx',
+        code: `<GlassDialogContent>
+  <GlassDialogTitle>Rename board</GlassDialogTitle>
+  <form method="dialog" onSubmit={(event) => rename(new FormData(event.currentTarget))}>
+    <input name="name" required defaultValue={name} />
+    <GlassDialogFooter>
+      <GlassDialogClose>Cancel</GlassDialogClose>
+      <GlassDialogClose type="submit" variant="solid">Save</GlassDialogClose>
+    </GlassDialogFooter>
+  </form>
+</GlassDialogContent>`,
+      },
+      h('Opening it yourself', 'Kendin açmak'),
+      {
+        type: 'p',
+        text: t(
+          'A dialog does not need a trigger. Control it with `open` and `onOpenChange`, or create a controller and open it from anywhere: a menu item, a row of a table, your own code. `controller.open()` returns a Promise that resolves when the dialog closes, with the reason and the `returnValue`. Focus goes back to wherever it was before the dialog opened.',
+          'Dialog bir tetikleyiciye ihtiyaç duymaz. Onu `open` ve `onOpenChange` ile yönet ya da bir controller oluşturup her yerden aç: bir menü öğesinden, bir tablo satırından, kendi kodundan. `controller.open()`, dialog kapandığında nedeni ve `returnValue` değeriyle çözülen bir Promise döndürür. Odak, dialog açılmadan önce neredeyse oraya döner.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'from-a-menu.tsx',
+        code: `import { createDialogController, GlassDialog, GlassDialogContent } from '@/components/liquid-glass/glass-dialog'
+
+const [rename] = useState(() => createDialogController())
+
+<GlassMenu>
+  <GlassMenuTrigger aria-label="More" className="w-12 px-0"><Ellipsis /></GlassMenuTrigger>
+  <GlassMenuContent>
+    <GlassMenuItem onSelect={() => rename.open()}>Rename…</GlassMenuItem>
+  </GlassMenuContent>
+</GlassMenu>
+
+<GlassDialog controller={rename}>
+  <GlassDialogContent>…</GlassDialogContent>
+</GlassDialog>`,
+      },
+      h('Inside a frame', 'Bir çerçevenin içinde'),
+      {
+        type: 'p',
+        text: t(
+          '`inline` on `GlassDialogContent` keeps the pane and its dim inside the positioned box around the dialog instead of over the page: an app preview, a panel, a card. Pair it with `modal="trap-focus"`, which keeps Tab inside the pane and leaves the page around the frame usable.',
+          '`GlassDialogContent` üzerindeki `inline`, panoyu ve karartısını sayfanın üstü yerine dialog\'u saran konumlandırılmış kutunun içinde tutar: bir uygulama önizlemesi, bir panel, bir kart. Onu `modal="trap-focus"` ile birlikte kullan; Tab panonun içinde kalır, çerçevenin dışındaki sayfa kullanılabilir olur.',
+        ),
+      },
+      { type: 'demo', id: 'glass-dialog-inline', title: t('An album in its own frame', 'Kendi çerçevesinde bir albüm') },
+      h('Long content', 'Uzun içerik'),
+      {
+        type: 'p',
+        text: t(
+          'The pane is never a scroll box itself: the glass is drawn a little past its edge, and a scroll box would cut it. It is a column no taller than the screen, so give the part that should scroll `min-h-0 overflow-y-auto` and keep the title and the actions outside it.',
+          'Pano hiçbir zaman kendisi kaydırılan bir kutu değildir: cam kenarının biraz dışına çizilir ve kaydırma kutusu onu keserdi. Pano ekrandan uzun olmayan bir sütundur; bu yüzden kayması gereken bölüme `min-h-0 overflow-y-auto` ver, başlığı ve eylemleri onun dışında tut.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean, details) => void', description: t('On `GlassDialog`: control the dialog yourself, or let it keep its own state. `details.reason` says why it changed and `details.returnValue` what closed it.', '`GlassDialog` üzerinde: dialog\'u kendin yönet ya da kendi durumunu tutsun. `details.reason` neden değiştiğini, `details.returnValue` onu neyin kapattığını söyler.') },
+          { name: 'modal', type: "boolean | 'trap-focus'", default: 'true', description: t('`true`: the page is inert and does not scroll. `trap-focus`: Tab stays in the pane, the page still scrolls and takes presses. `false`: a pane beside the page, with no dim.', '`true`: sayfa etkisizdir ve kaymaz. `trap-focus`: Tab panoda kalır, sayfa kaymaya ve basışları almaya devam eder. `false`: sayfanın yanında duran, karartısız bir pano.') },
+          { name: 'dismissible', type: 'boolean', default: 'true', description: t('Whether Escape and a press outside close it. `false` while a form has unsaved changes; `onDismissAttempt` then tells you someone tried.', 'Escape ve dışarı basmanın onu kapatıp kapatmadığı. Formda kaydedilmemiş değişiklik varken `false`; o zaman `onDismissAttempt` birinin denediğini bildirir.') },
+          { name: 'controller', type: 'DialogController', description: t('From `createDialogController()`: opens and closes the dialog from anywhere, and connects triggers outside it.', '`createDialogController()` ile oluşturulur: dialog\'u her yerden açıp kapatır ve dışındaki tetikleyicileri ona bağlar.') },
+          { name: 'GlassDialogTrigger material / size / icon / iconPosition / tint / pull', type: 'GlassButton props', description: t('The trigger is a GlassButton: clear glass, `md`, by default.', 'Tetikleyici bir GlassButton\'dır: varsayılan olarak berrak cam, `md`.') },
+          { name: 'GlassDialogTrigger asChild', type: 'boolean', default: 'false', description: t('Put the trigger on its single child (your own button, a `GlassButtonGroupItem`) instead of a GlassButton.', 'Tetikleyiciyi bir GlassButton yerine tek çocuğuna (kendi butonun, bir `GlassButtonGroupItem`) koyar.') },
+          { name: 'GlassDialogTrigger shortcut', type: 'string', description: t('Keys that open it, as `mod+k` (Command on Apple platforms, Control elsewhere).', 'Onu açan tuşlar, `mod+k` biçiminde (Apple platformlarında Command, diğerlerinde Control).') },
+          { name: 'GlassDialogContent dim', type: 'number', default: '0.3', description: t('How dark the page goes behind the pane, 0–1. `0` leaves it as it is.', 'Panonun arkasında sayfanın ne kadar karardığı, 0–1. `0` onu olduğu gibi bırakır.') },
+          { name: 'GlassDialogContent tint / blur / optics', type: 'number / number / GlassOptics', default: '0.6 / 10.25', description: t('The pane\'s glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning.', 'Panonun camı, Card\'daki gibi: rengin sayfayı ne kadar örttüğü, ne kadar buzlandığı (px) ve ince ayarlar.') },
+          { name: 'GlassDialogContent inline', type: 'boolean', default: 'false', description: t('Keep the pane and its dim inside the positioned box around the dialog instead of over the page.', 'Panoyu ve karartısını sayfanın üstü yerine dialog\'u saran konumlandırılmış kutunun içinde tutar.') },
+          { name: 'GlassDialogContent initialFocus / finalFocus', type: 'string | Element | () => Element', description: t('Where focus goes as it opens (default: the first focusable element) and after it closes (default: where it was).', 'Açılırken odağın gittiği yer (varsayılan: odaklanabilir ilk öğe) ve kapandıktan sonra gittiği yer (varsayılan: önceden neredeyse).') },
+          { name: 'GlassDialogContent className', type: 'string', description: t('Classes for the pane: `w-[min(28rem,calc(100%-2rem))]`, `rounded-[28px]`, `p-6`, `gap-4` by default.', 'Pano için sınıflar: varsayılan olarak `w-[min(28rem,calc(100%-2rem))]`, `rounded-[28px]`, `p-6`, `gap-4`.') },
+          { name: 'GlassDialogTitle / GlassDialogDescription', type: 'className', description: t('Name the dialog and say what it is for.', 'Dialog\'u adlandırır ve ne için olduğunu söyler.') },
+          { name: 'GlassDialogFooter', type: 'className', description: t('The row of actions: side by side from the right, stacked on a phone.', 'Eylem satırı: sağdan yan yana, telefonda alt alta.') },
+          { name: 'GlassDialogClose variant', type: "'quiet' | 'solid'", default: "'quiet'", description: t('A soft button in the pane\'s own tone, or the main action. It closes the dialog; `onClick` runs as it does.', 'Panonun kendi tonunda yumuşak bir buton ya da ana eylem. Dialog\'u kapatır; `onClick` o sırada çalışır.') },
+          { name: 'GlassDialogClose type / value / action', type: "'submit' / string / () => unknown", description: t('`type="submit"` submits the `<form method="dialog">` around it. `value` is reported as the `returnValue`. An `action` that returns a Promise keeps the dialog open, and the button pending, until it settles.', '`type="submit"` kendisini saran `<form method="dialog">` formunu gönderir. `value`, `returnValue` olarak bildirilir. Promise döndüren bir `action`, sonuçlanana kadar dialog\'u açık, butonu beklemede tutar.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A modal `dialog` named by its title and described by its description: always give it a `GlassDialogTitle`.', 'Adını başlığından, açıklamasını açıklama parçasından alan kipli bir `dialog`: ona her zaman bir `GlassDialogTitle` ver.'),
+          t('Focus moves into the pane as it opens and Tab stays inside it; the rest of the page is inert and does not scroll.', 'Açılırken odak panoya geçer ve Tab içinde kalır; sayfanın geri kalanı etkisizdir ve kaymaz.'),
+          t('Escape, a press outside and every Close part close it, and focus returns to the trigger, or to where it was.', 'Escape, dışarı basma ve her Close parçası onu kapatır; odak tetikleyiciye ya da önceden neredeyse oraya döner.'),
+          t('An icon-only trigger or Close part needs an `aria-label`.', 'Yalnız ikonlu tetikleyici ya da Close parçası `aria-label` ister.'),
+          t('With reduced motion the pane only fades. Without WebGL2 it is a plain frosted panel.', 'Hareketi azalt açıksa pano yalnızca belirir. WebGL2 yoksa düz, buzlu bir paneldir.'),
+        ],
+      },
+    ],
+  },
 ]
 
 export const pageBySlug = (slug: string) => PAGES.find((p) => p.slug === slug)
@@ -1999,6 +2172,61 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 export const RELEASES: Release[] = [
+  {
+    version: '2.2.1',
+    date: '2026-11-30',
+    title: t('A new glass for Card, and one for everything that opens over the page.', 'Card için yeni bir cam, sayfanın üstüne açılan her şey için bir başkası.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'card',
+        text: t(
+          'Card has a new default glass, tuned in the lab beside Glisse\'s (MIT). The tint is lighter: 60% white on a light page and 62% of a dark grey (rgb(40 40 40)) on a dark one, in place of 70% white and black. The frost is 3 px in place of 5, what shows through is 1.5 times as vivid, and the rim\'s bend stays close to the edge instead of reaching half way in. The 1.3 px white line gives way to a 0.5 px hairline at 8%, black on light glass and white on dark. `tint` and `blur` still set your own, and a `tint` of yours applies to both themes.',
+          'Card\'ın varsayılan camı yenilendi; labda Glisse\'in camının (MIT) yanında ayarlandı. Ton daha hafif: açık sayfada %60 beyaz, koyu sayfada %62 koyu gri (rgb(40 40 40)); eskiden %70 beyaz ve siyahtı. Buz 5 yerine 3 px, arkadan görünen 1.5 kat daha canlı, kenardaki büküm de kartın yarısına kadar uzanmak yerine kenarın yanında kalıyor. 1.3 px beyaz çizginin yerini %8\'lik, 0.5 px bir çizgi aldı; açık camda siyah, koyu camda beyaz. `tint` ve `blur` hâlâ kendi değerini kurar; verdiğin `tint` iki temaya da uygulanır.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'dialog',
+        also: ['select', 'dropdown-menu', 'popover', 'menu'],
+        text: t(
+          'Everything that opens over the page wears one glass, tuned over a page of text: Dialog\'s pane, the list of a Select, a Dropdown Menu, a Popover, and a Menu with its submenus. A 10 px frost in place of 5 lets the lines behind sit back, so what is on the surface reads; 11% of the sharp page still shows through it. The tint is 60%, white on a light page and black on a dark one, what shows through is 1.5 times as vivid, and the bend stays close to the edge. The line at the edge is 0.3 px: black at 8% on light glass, white at 79% on dark. The controls these surfaces open from keep Button\'s glass, and `tint`, `blur` and `optics` on `GlassDialogContent` still set your own.',
+          'Sayfanın üstüne açılan her şey artık tek bir cam taşıyor; yazı dolu bir sayfanın üstünde ayarlandı: Dialog\'un panosu, Select\'in listesi, Dropdown Menu, Popover ve alt menüleriyle Menu. 5 yerine 10 px buz arkadaki satırları geride bırakır, yüzeydeki yazı okunur; keskin sayfanın %11\'i yine de içinden görünür. Ton %60; açık sayfada beyaz, koyu sayfada siyah. Arkadan görünen 1.5 kat daha canlı, büküm de kenarın hemen yanında kalır. Kenardaki çizgi 0.3 px: açık camda %8 siyah, koyu camda %79 beyaz. Bu yüzeyleri açan kontroller Button\'ın camını korur; `GlassDialogContent` üzerindeki `tint`, `blur` ve `optics` hâlâ kendi değerini kurar.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'search',
+        text: t(
+          'Search\'s rim is a button\'s: the faint white line it drew just inside its edge, under the rim light, is gone, so the light on its rim is as thin as on a Button. The dark hairline on its very edge stays.',
+          'Search\'ün kenarı artık bir butonunki gibi: kenarın hemen içine, kenar ışığının altına çizdiği soluk beyaz çizgi kalktı; kenarındaki ışık bir Button\'daki kadar ince. En dış kenardaki koyu ince çizgi duruyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'card',
+        text: t(
+          '`GlassOptics` has a third way to bend, `bendMode: \'bezel\'`: straight in from the rim, as light bends through a rounded bezel, by Glisse\'s own formula (github.com/0kzh/glisse, MIT). `bendDepth` is then the bevel\'s width as a share of half the glass, `refraction` how far it bends, and `zoom` and `rimShine` come with it; a bevel as wide as half the glass makes a lens. No component uses it by default. `optics.dark.tintColor` gives dark glass a tint colour of its own.',
+          '`GlassOptics`\'e üçüncü bir büküm geldi, `bendMode: \'bezel\'`: ışığın yuvarlak bir pahtan geçerken büküldüğü gibi kenardan dümdüz içeri, Glisse\'in kendi formülüyle (github.com/0kzh/glisse, MIT). O zaman `bendDepth` pahın genişliğinin camın yarısına oranı, `refraction` ne kadar büküldüğüdür; `zoom` ve `rimShine` da onunla gelir. Camın yarısı kadar geniş bir pah bir mercek yapar. Hiçbir bileşen onu varsayılan olarak kullanmaz. `optics.dark.tintColor` koyu cama kendi ton rengini verir.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.2.0',
+    date: '2026-11-30',
+    title: t('Dialog.', 'Dialog.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'dialog',
+        text: t(
+          'Dialog: a pane of glass that rises over the whole page. The page dims and waits; the pane comes up in the middle of the screen in Card\'s frosted glass, a little past its size, then settled, and sinks back faster than it came. It comes with a title, a description, a footer and Close parts, forms that close it once they are valid (`method="dialog"`), `inline` to keep it inside a frame, and a controller to open it from a menu item or from code. The inert page, the focus trap, Escape, the outside press and ARIA come from UI SDK.',
+          'Dialog: bütün sayfanın üstüne yükselen bir cam pano. Sayfa kararıp bekler; pano ekranın ortasında Card\'ın buzlu camıyla yükselir, boyunu biraz aşıp yerine oturur ve geldiğinden hızlı geri çekilir. Başlık, açıklama, alt satır ve Close parçalarıyla, geçerli olduklarında onu kapatan formlarla (`method="dialog"`), onu bir çerçevenin içinde tutan `inline` ile ve bir menü öğesinden ya da koddan açmak için bir controller ile gelir. Etkisiz sayfa, odak tuzağı, Escape, dışarı basma ve ARIA UI SDK\'dan gelir.',
+        ),
+      },
+    ],
+  },
   {
     version: '2.1.2',
     date: '2026-11-28',

@@ -93,8 +93,14 @@ export type GlassOptics = {
    * How the rim bends. `edge` (default): along the rim, as deep as the bevel. `radial`: towards
    * the centre, by 6.5% of the viewport × `refraction`, fading over half the glass (`bendCurve`
    * sets how fast, `bendDepth` how far), and the frost blurs the bent picture: the SVG card's rim.
+   * `bezel`: straight in from the rim, as light bends through a rounded bezel (Glisse's glass,
+   * github.com/0kzh/glisse, MIT). `bendDepth` is then the bevel's width as a share of half the
+   * glass's shorter side (0–1; 1 is a dome: a lens; left out: 0.3 of the shorter side, 36px at
+   * most), `refraction` how far the rim bends as a share of that width (default 2; half of it is
+   * the pull at the very edge; below 0 it bends the other way), `dispersion` how far the colours
+   * split (default 0.6) and `zoom` how much the middle magnifies. `bendCurve` and `magnify` are unused.
    */
-  bendMode?: 'edge' | 'radial'
+  bendMode?: 'edge' | 'radial' | 'bezel'
   /** × how far in from the rim the bend reaches (default 1). */
   bendDepth?: number
   /** How sharply the bend falls off from the rim inwards, an exponent (default 1.6; higher = tighter to the rim). */
@@ -103,6 +109,10 @@ export type GlassOptics = {
   dispersion?: number
   /** Magnification of the middle (default 0). */
   magnify?: number
+  /** With `bendMode: 'bezel'`: how many times larger the glass shows what is behind it, about its centre (default 1). */
+  zoom?: number
+  /** With `bendMode: 'bezel'`: the light on the rim, 0–1 (default 0): a white line 1.2px wide, lit from the upper left and, as its echo, the lower right. */
+  rimShine?: number
   /** Light on the glass, all of it (default 1). */
   light?: number
   /** × the rim light (default 1) and × its line's thickness (default 1). */
@@ -125,8 +135,8 @@ export type GlassOptics = {
   shadowOffset?: number
   /** `true`: the drop shadow begins right at the glass's edge, as a card's does. By default it comes up a little way off the edge. */
   shadowFlush?: boolean
-  /** Dark glass (a black tint, on a dark page): its own tint cover (in place of `tint`) and rim line. Unset values follow the rest. */
-  dark?: { tint?: number; borderColor?: string; borderAlpha?: number; outlineColor?: string; outlineAlpha?: number }
+  /** Dark glass (on a dark page): its own tint cover (in place of `tint`), tint colour (in place of black; `tintColor` still wins) and rim line. Unset values follow the rest. */
+  dark?: { tint?: number; tintColor?: string; borderColor?: string; borderAlpha?: number; outlineColor?: string; outlineAlpha?: number }
 }
 
 export type GlassLayerProps = {
@@ -477,8 +487,9 @@ export function GlassLayer({
           surface = [s[0], s[1], s[2]]
           if (clear) {
             const o = tuneRef.current.optics
-            const custom = o?.tintColor || getComputedStyle(host).getPropertyValue('--glass-tint').trim()
             const luminance = 0.2126 * surface[0] + 0.7152 * surface[1] + 0.0722 * surface[2]
+            // Yours first; on a dark page, the dark glass's own colour before plain black.
+            const custom = o?.tintColor || getComputedStyle(host).getPropertyValue('--glass-tint').trim() || (luminance > 0.5 ? '' : (o?.dark?.tintColor ?? ''))
             const t = custom ? engine.resolveColor(custom) : null
             const tc: Rgb = t ? [t[0], t[1], t[2]] : luminance > 0.5 ? [1, 1, 1] : [0, 0, 0]
             // Light or dark glass: lets the host pick a readable text colour (data-[glass-tone=…]:).
@@ -569,12 +580,17 @@ export function GlassLayer({
         const softly = (swell ? 34 : 34 * 0.6) * Math.max(0.05, tuned?.shadowSoftness ?? 1) * 1.5
         const below = ((swell ? 22 : 22 * 0.5) * Math.max(0, tuned?.shadowOffset ?? 1) * 1.6 + softly) / DESIGN_HEIGHT
         const beside = cast && (tuned?.shadowSoftness ?? 1) > 1 ? Math.ceil((sh * softly) / DESIGN_HEIGHT) + 8 : 0
-        const padX = Math.max(8, Math.ceil(reach * (1 + most) - w / 2 + 2), melt, swing, beside)
-        const padTop = Math.max(10, Math.ceil(hy * (1 + most) - h / 2 + 2), melt, Math.ceil(beside / 3))
+        // A bezel (see GlassOptics.bendMode): its bevel's width and the pull at the very edge, in px.
+        const bevelWidth = tuned?.bendMode !== 'bezel' ? 0 : tuned.bendDepth === undefined ? Math.min(0.3 * Math.min(w, h), 36) : (clamp(tuned.bendDepth) * Math.min(w, h)) / 2
+        const bezel = bevelWidth > 0 ? { depth: bevelWidth, bend: (tuned?.refraction ?? 2) * 0.5 * bevelWidth, zoom: tuned?.zoom, split: 0.2 * Math.max(0, tuned?.dispersion ?? 0.6), shine: tuned?.rimShine } : undefined
+        // (One that bends the other way reads the page past its own edge: room for that.)
+        const outward = bezel && bezel.bend < 0 ? Math.ceil(-bezel.bend) + 2 : 0
+        const padX = Math.max(8, Math.ceil(reach * (1 + most) - w / 2 + 2), melt, swing, beside, outward)
+        const padTop = Math.max(10, Math.ceil(hy * (1 + most) - h / 2 + 2), melt, Math.ceil(beside / 3), outward)
         // Below the glass the canvas keeps room for its drop shadow. Glass that casts none (a card:
         // its shadow is CSS) needs no more there than above it, and a canvas that much smaller is
         // that much less to paint, upload, shade and copy on every frame.
-        const padBottom = !cast ? padTop : Math.round(sh * Math.max(0.8, below + 0.08) + 4) + (beside ? 8 : 0)
+        const padBottom = Math.max(!cast ? padTop : Math.round(sh * Math.max(0.8, below + 0.08) + 4) + (beside ? 8 : 0), outward)
         const origin = `${padX + w / 2}px ${padTop + h / 2}px`
         const undo = px === 1 && py === 1 ? '' : `${(1 / px).toFixed(6)} ${(1 / py).toFixed(6)}`
         if (undo !== unstretched || (undo && origin !== unstretchedAt)) {
@@ -763,6 +779,7 @@ export function GlassLayer({
                 blur,
                 blurMix: o?.frostMix,
                 radial: o?.bendMode === 'radial' ? 0.065 * Math.max(0, o?.refraction ?? 1) : undefined,
+                bezel,
               }
             : undefined,
           screenX: rect.left + rect.width / 2,
