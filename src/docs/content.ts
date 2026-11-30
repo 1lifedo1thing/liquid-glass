@@ -72,7 +72,7 @@ export const REGISTRY: RegistryItem[] = [
   {
     name: 'liquid-glass',
     title: 'Liquid Glass (everything)',
-    description: 'GlassButton, GlassActionButton, GlassTabs, GlassBadge, GlassSlideToConfirm, GlassCard and GlassButtonGroup on one WebGL2 engine. GlassButton and GlassTabs need @ui-sdk/core and @ui-sdk/react.',
+    description: 'GlassButton, GlassActionButton, GlassTabs, GlassBadge, GlassSlideToConfirm, GlassCard and GlassButtonGroup on one WebGL2 engine. GlassButton, GlassTabs and GlassButtonGroup need @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('index.ts')],
     dependencies: ['@ui-sdk/core'],
     docs: 'introduction',
@@ -101,8 +101,9 @@ export const REGISTRY: RegistryItem[] = [
   {
     name: 'button-group',
     title: 'GlassButtonGroup',
-    description: 'Share: related actions in one body of glass, side by side or stacked, with separators and text.',
+    description: 'Share: related actions in one body of glass, side by side or stacked, with separators and text; a toolbar with one tab stop and arrow keys between its items. Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-button-group.tsx')],
+    dependencies: ['@ui-sdk/core'],
   },
   // The controls below are drawn by their own renderer (controls/glass), which needs `three`; their behaviour is UI SDK's.
   { name: 'slider', title: 'RangeSlider', description: 'Slide: a range slider whose glass thumb opens into a wide lens while held. Needs three, @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/RangeSlider.tsx')], dependencies: ['@ui-sdk/core'] },
@@ -146,8 +147,15 @@ export const REGISTRY: RegistryItem[] = [
   {
     name: 'dialog',
     title: 'GlassDialog',
-    description: 'Rise: a pane of frosted glass that rises over the whole page while the page dims and waits (GlassCard and GlassButton included). Needs @ui-sdk/core and @ui-sdk/react.',
+    description: 'Rise: a pane of frosted glass that rises over the whole page while the page dims and waits, as a dialog or an alert dialog that asks a question (GlassCard and GlassButton included). Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-dialog.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'accordion',
+    title: 'GlassAccordion',
+    description: 'Part: a block of glass tiles that part to let one open, its height on a spring that goes a little past its size while the answer clears from a blur. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-accordion.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
 ]
@@ -359,8 +367,8 @@ and do not modify the files in components/liquid-glass/.`,
       {
         type: 'p',
         text: t(
-          'One row per prop, its values next to each other: `material` (clear glass and three colours of tinted glass), `tint` at 0 and 1 over flat colour, the four of `size`, `icon` with `iconPosition`, and `pull`. The buttons of a row sit 10 px apart: hold one and pull it towards its neighbour, and the two melt into one body.',
-          'Her prop için bir satır, değerleri yan yana: `material` (berrak cam ve üç renkte renkli cam), düz renk üstünde 0 ve 1 değerleriyle `tint`, dört `size`, `iconPosition` ile `icon` ve `pull`. Bir satırdaki butonlar arasında 10 px var: birini basılı tutup komşusuna doğru çek, ikisi tek gövdede kaynaşır.',
+          'One row per prop, its values next to each other: `material` (clear glass and three colours of tinted glass), `tint` in five steps from 0 to 1 over flat colour, the four of `size`, `icon` with `iconPosition`, and `pull`. The buttons of a row sit 10 px apart: hold one and pull it towards its neighbour, and the two melt into one body.',
+          'Her prop için bir satır, değerleri yan yana: `material` (berrak cam ve üç renkte renkli cam), düz renk üstünde 0\'dan 1\'e beş adımda `tint`, dört `size`, `iconPosition` ile `icon` ve `pull`. Bir satırdaki butonlar arasında 10 px var: birini basılı tutup komşusuna doğru çek, ikisi tek gövdede kaynaşır.',
         ),
       },
       { type: 'demo', id: 'glass-button-tinted', title: t('Tinted colours and sizes', 'Renkli cam ve boyutlar') },
@@ -904,8 +912,8 @@ const [view, setView] = useState('week')
       {
         type: 'p',
         text: t(
-          'The rim pulls what is behind towards the card\'s centre, by 6.5% of the viewport, fading fast, close to the edge, so type and colour stretch along it. The face then frosts the bent picture with a 3 px blur (`blur`), makes its colours 1.5 times as vivid and covers it with a tint (`tint`): 60% white on a light page, 62% of a dark grey on a dark one. A hairline runs inside the rim, black on light glass and white on dark; there is no colour split or light, only a soft drop shadow. Unlike a button, the card stays still under the pointer: it holds content, it does not swell. Size and padding come from your classes, and the glass takes the card\'s corners: `rounded-[28px]` by default, any `rounded-*` class to change them. Text on clear glass follows the tone the glass ends up (`data-glass-tone`), so it reads on light and dark backdrops. For a coloured card, use `material="tinted"` with a `bg-*` class.',
-          'Kenar, arkada kalanı kartın merkezine doğru çeker (görüntü alanının %6.5\'i kadar) ve bu çekiş kenarın hemen yanında, hızla söner; yazı ve renk kenar boyunca uzar. Ardından yüz, bükülmüş görüntüyü 3 px bulanıklıkla buzlar (`blur`), renklerini 1.5 kat canlandırır ve bir tonla örter (`tint`): açık sayfada %60 beyaz, koyu sayfada %62 koyu gri. Kenarın içinde kıl inceliğinde bir çizgi uzanır; açık camda siyah, koyu camda beyaz. Renk ayrışması ya da ışık yok, yalnız yumuşak bir gölge var. Butondan farklı olarak kart imlecin altında sabit kalır: içerik tutar, şişmez. Boyut ve iç boşluk senin sınıflarından gelir; cam kartın köşelerini alır: varsayılan `rounded-[28px]`, değiştirmek için herhangi bir `rounded-*` sınıfı. Berrak camdaki yazı, camın vardığı tonu izler (`data-glass-tone`); açık ve koyu zeminde okunur. Renkli bir kart için `material="tinted"` ile bir `bg-*` sınıfı kullan.',
+          'The rim pulls what is behind towards the card\'s centre, by 6.5% of the viewport, fading fast, close to the edge, so type and colour stretch along it. The face then frosts the bent picture with a 3 px blur (`blur`), makes its colours 1.5 times as vivid and covers it with a tint (`tint`): 85% white on a light page, 62% of a dark grey on a dark one. A hairline runs inside the rim, black on light glass and white on dark; there is no colour split or light, only a soft drop shadow. Unlike a button, the card stays still under the pointer: it holds content, it does not swell. Size and padding come from your classes, and the glass takes the card\'s corners: `rounded-[28px]` by default, any `rounded-*` class to change them. Text on clear glass follows the tone the glass ends up (`data-glass-tone`), so it reads on light and dark backdrops. For a coloured card, use `material="tinted"` with a `bg-*` class.',
+          'Kenar, arkada kalanı kartın merkezine doğru çeker (görüntü alanının %6.5\'i kadar) ve bu çekiş kenarın hemen yanında, hızla söner; yazı ve renk kenar boyunca uzar. Ardından yüz, bükülmüş görüntüyü 3 px bulanıklıkla buzlar (`blur`), renklerini 1.5 kat canlandırır ve bir tonla örter (`tint`): açık sayfada %85 beyaz, koyu sayfada %62 koyu gri. Kenarın içinde kıl inceliğinde bir çizgi uzanır; açık camda siyah, koyu camda beyaz. Renk ayrışması ya da ışık yok, yalnız yumuşak bir gölge var. Butondan farklı olarak kart imlecin altında sabit kalır: içerik tutar, şişmez. Boyut ve iç boşluk senin sınıflarından gelir; cam kartın köşelerini alır: varsayılan `rounded-[28px]`, değiştirmek için herhangi bir `rounded-*` sınıfı. Berrak camdaki yazı, camın vardığı tonu izler (`data-glass-tone`); açık ve koyu zeminde okunur. Renkli bir kart için `material="tinted"` ile bir `bg-*` sınıfı kullan.',
         ),
       },
       h('API reference', 'API referansı'),
@@ -914,7 +922,7 @@ const [view, setView] = useState('week')
         rows: [
           { name: 'children', type: 'ReactNode', description: t('The card\'s content.', 'Kartın içeriği.') },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('Clear bends what is behind; tinted uses the background colour.', 'Clear arkasında kalanı büker; tinted arka plan rengini kullanır.') },
-          { name: 'tint', type: 'number', default: '0.6 / 0.62', description: t('Clear glass only: how much tint covers the backdrop (0–1): white on a light page (0.6), a dark grey on a dark one (0.62). Yours applies to both.', 'Yalnız clear: renk tonunun arkayı ne kadar örttüğü (0–1): açık sayfada beyaz (0.6), koyu sayfada koyu gri (0.62). Verdiğin değer ikisine de uygulanır.') },
+          { name: 'tint', type: 'number', default: '0.85 / 0.62', description: t('Clear glass only: how much tint covers the backdrop (0–1): white on a light page (0.85), a dark grey on a dark one (0.62). Yours applies to both.', 'Yalnız clear: renk tonunun arkayı ne kadar örttüğü (0–1): açık sayfada beyaz (0.85), koyu sayfada koyu gri (0.62). Verdiğin değer ikisine de uygulanır.') },
           { name: 'blur', type: 'number', default: '3', description: t('Clear glass only: how much the backdrop is frosted, in px like CSS `blur()`. `0` shows it sharp.', 'Yalnız clear: arkanın ne kadar buzlandığı, CSS `blur()` gibi px. `0` keskin gösterir.') },
           { name: 'live', type: 'boolean', default: 'false', description: t('Repaint the backdrop every frame, for content that moves behind the card.', 'Kartın arkasında hareket eden içerik için arkayı her karede yeniden boya.') },
           { name: 'className', type: 'string', description: t('Size, padding, corners (`rounded-*`) and, for tinted glass, colour (`bg-*`).', 'Boyut, iç boşluk, köşeler (`rounded-*`) ve renkli camda renk (`bg-*`).') },
@@ -1327,6 +1335,13 @@ const popup = useGlassPopup()
         ],
       },
       { type: 'install', item: 'button-group' },
+      {
+        type: 'note',
+        text: t(
+          'The group is a toolbar, and its behaviour (one tab stop, the arrow keys between its items, disabled items that stay reachable, ARIA) comes from UI SDK, so Button Group needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Grup bir araç çubuğudur ve davranışı (tek Tab durağı, öğeler arasında ok tuşları, erişilebilir kalan devre dışı öğeler, ARIA) UI SDK\'dan gelir; bu yüzden Button Group `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
       h('Usage', 'Kullanım'),
       {
         type: 'code',
@@ -1406,8 +1421,10 @@ const popup = useGlassPopup()
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Height of a horizontal group: 32, 40 or 48 px. The items follow.', 'Yatay grubun yüksekliği: 32, 40 ya da 48 px. Öğeler buna uyar.') },
           { name: 'material', type: "'tinted' | 'clear'", default: "'tinted'", description: t('Tinted is white, or the colour of your own `bg-*` class; clear bends the page.', 'Tinted beyazdır ya da kendi `bg-*` sınıfının rengini alır; clear sayfayı büker.') },
           { name: 'tint', type: 'number', default: '0.6', description: t('Clear glass only: how much tint covers the backdrop (0–1).', 'Yalnız clear: renk tonunun arkayı ne kadar örttüğü (0–1).') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Stops every item from being used. They stay reachable with the arrow keys, so the group keeps its tab stop.', 'Bütün öğeleri kullanılamaz yapar. Ok tuşlarıyla erişilebilir kalırlar; grup Tab durağını korur.') },
+          { name: 'loop', type: 'boolean', default: 'true', description: t('Whether the arrow keys wrap from the last item to the first. Set it on the outermost group.', 'Ok tuşlarının son öğeden ilkine dönüp dönmediği. En dıştaki gruba verilir.') },
           { name: '…rest', type: 'div attributes', description: t('Passed to the group (`aria-label`, `className`…).', 'Gruba aktarılır (`aria-label`, `className`…).') },
-          { name: 'GlassButtonGroupItem asChild', type: 'boolean', default: 'false', description: t('Render the item on its single child element (a router `<Link>`, a menu trigger) instead of a `<button>`. Otherwise it takes button attributes (`onClick`, `disabled`…).', 'Öğeyi `<button>` yerine tek çocuk öğesinde çizer (router `<Link>`, menü tetikleyicisi). Aksi halde buton özniteliklerini alır (`onClick`, `disabled`…).') },
+          { name: 'GlassButtonGroupItem asChild', type: 'boolean', default: 'false', description: t('Render the item on its single child element (a router `<Link>`, which stays a link) instead of a `<button>`. Otherwise it takes button attributes (`onClick`, `disabled`…); a disabled item stays reachable with the arrow keys and does nothing when pressed.', 'Öğeyi `<button>` yerine tek çocuk öğesinde çizer (router `<Link>`; bağlantı olarak kalır). Aksi halde buton özniteliklerini alır (`onClick`, `disabled`…); devre dışı bir öğe ok tuşlarıyla erişilebilir kalır, basılınca bir şey yapmaz.') },
           { name: 'GlassButtonGroupSeparator', type: 'className', description: t('A hairline between two items. It turns with the group.', 'İki öğe arasında ince bir çizgi. Grupla birlikte döner.') },
           { name: 'GlassButtonGroupText', type: 'span attributes', description: t('Text that is not a button.', 'Buton olmayan metin.') },
         ],
@@ -1416,8 +1433,9 @@ const popup = useGlassPopup()
       {
         type: 'list',
         items: [
-          t('The group has `role="group"`: name it with `aria-label` or `aria-labelledby`.', 'Grup `role="group"` taşır: `aria-label` ya da `aria-labelledby` ile adlandır.'),
-          t('Every item is a real `<button>`; Tab moves through them one by one, Enter and Space press.', 'Her öğe gerçek bir `<button>`; Tab aralarında tek tek gezer, Enter ve Space basar.'),
+          t('The group has `role="toolbar"`: name it with `aria-label` or `aria-labelledby`. A group nested in it is a `group` of the same toolbar.', 'Grup `role="toolbar"` taşır: `aria-label` ya da `aria-labelledby` ile adlandır. İçine konan bir grup aynı araç çubuğunun bir `group`\'udur.'),
+          t('Tab stops in the group once, on the item focused last. The arrow keys move between the items (up and down in a vertical group), Home and End go to the first and the last, and Tab leaves.', 'Tab grupta bir kez durur: en son odaklanan öğede. Ok tuşları öğeler arasında gezer (dikey grupta yukarı ve aşağı), Home ve End ilk ve son öğeye gider, Tab gruptan çıkar.'),
+          t('Every item is a real `<button>`: Enter and Space press it. A disabled item keeps its place among the arrow keys with `aria-disabled`, so a screen reader still finds it.', 'Her öğe gerçek bir `<button>`: Enter ve Space basar. Devre dışı bir öğe `aria-disabled` ile ok tuşlarının yolunda kalır; ekran okuyucu onu yine bulur.'),
           t('Icon-only items need an `aria-label`. Separators are `role="separator"`.', 'Yalnız ikonlu öğeler `aria-label` ister. Ayraçlar `role="separator"` taşır.'),
           t('Without WebGL2 it keeps its plain CSS colour.', 'WebGL2 yoksa düz CSS rengini korur.'),
         ],
@@ -2086,6 +2104,43 @@ const [rename] = useState(() => createDialogController())
   <GlassDialogContent>…</GlassDialogContent>
 </GlassDialog>`,
       },
+      h('A question that must be answered', 'Yanıtlanması gereken bir soru'),
+      {
+        type: 'p',
+        text: t(
+          '`alert` on `GlassDialog` makes it an alert dialog, for a question the visitor has to answer before anything happens: deleting something, leaving unsaved work. It is the same pane in the same glass. What changes is how it is left: a press outside does not close it, focus starts on the first Close part, so put the answer that loses nothing first, and screen readers hear it as an `alertdialog`. Escape still closes it, as that first answer would. `variant="destructive"` paints the Close part that deletes red.',
+          '`GlassDialog` üzerindeki `alert` onu bir uyarı dialog\'una çevirir: bir şey olmadan önce ziyaretçinin yanıtlaması gereken bir soru için; bir şeyi silmek, kaydedilmemiş işi bırakmak. Aynı pano, aynı cam. Değişen, ondan nasıl çıkıldığıdır: dışarı basmak onu kapatmaz, odak ilk Close parçasında başlar (bu yüzden hiçbir şey kaybettirmeyen yanıtı başa koy) ve ekran okuyucular onu `alertdialog` olarak duyar. Escape onu yine kapatır; o ilk yanıtın yapacağı gibi. `variant="destructive"` silen Close parçasını kırmızıya boyar.',
+        ),
+      },
+      { type: 'demo', id: 'glass-dialog-alert', title: t('Empty the trash?', 'Çöp boşaltılsın mı?') },
+      {
+        type: 'p',
+        text: t(
+          'To ask from code, create the question once with `createConfirm()`, give its `controller` to the dialog and `value="confirm"` to the Close part that agrees. Calling it opens the dialog and returns a Promise of the answer: `true` for that part, `false` for every other way out. Questions asked while one is open wait their turn.',
+          'Soruyu koddan sormak için onu `createConfirm()` ile bir kez oluştur, `controller` değerini dialog\'a, `value="confirm"` değerini de onaylayan Close parçasına ver. Onu çağırmak dialog\'u açar ve yanıtın Promise\'ini döndürür: o parça için `true`, diğer bütün çıkışlar için `false`. Biri açıkken sorulan sorular sırasını bekler.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'delete.tsx',
+        code: `import { createConfirm, GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+
+const [ask] = useState(() => createConfirm())
+
+async function remove() {
+  if (await ask()) await deleteBoard()
+}
+
+<GlassDialog alert controller={ask.controller}>
+  <GlassDialogContent>
+    <GlassDialogTitle>Delete this board?</GlassDialogTitle>
+    <GlassDialogFooter>
+      <GlassDialogClose>Cancel</GlassDialogClose>
+      <GlassDialogClose variant="destructive" value="confirm">Delete</GlassDialogClose>
+    </GlassDialogFooter>
+  </GlassDialogContent>
+</GlassDialog>`,
+      },
       h('Inside a frame', 'Bir çerçevenin içinde'),
       {
         type: 'p',
@@ -2108,6 +2163,7 @@ const [rename] = useState(() => createDialogController())
         type: 'props',
         rows: [
           { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean, details) => void', description: t('On `GlassDialog`: control the dialog yourself, or let it keep its own state. `details.reason` says why it changed and `details.returnValue` what closed it.', '`GlassDialog` üzerinde: dialog\'u kendin yönet ya da kendi durumunu tutsun. `details.reason` neden değiştiğini, `details.returnValue` onu neyin kapattığını söyler.') },
+          { name: 'alert', type: 'boolean', default: 'false', description: t('An alert dialog: always modal, a press outside does not close it, focus starts on the first Close part, and its role is `alertdialog`. Its controller comes from `createAlertDialogController()` or `createConfirm()`.', 'Bir uyarı dialog\'u: her zaman kiplidir, dışarı basmak onu kapatmaz, odak ilk Close parçasında başlar ve rolü `alertdialog` olur. Controller\'ı `createAlertDialogController()` ya da `createConfirm()` ile gelir.') },
           { name: 'modal', type: "boolean | 'trap-focus'", default: 'true', description: t('`true`: the page is inert and does not scroll. `trap-focus`: Tab stays in the pane, the page still scrolls and takes presses. `false`: a pane beside the page, with no dim.', '`true`: sayfa etkisizdir ve kaymaz. `trap-focus`: Tab panoda kalır, sayfa kaymaya ve basışları almaya devam eder. `false`: sayfanın yanında duran, karartısız bir pano.') },
           { name: 'dismissible', type: 'boolean', default: 'true', description: t('Whether Escape and a press outside close it. `false` while a form has unsaved changes; `onDismissAttempt` then tells you someone tried.', 'Escape ve dışarı basmanın onu kapatıp kapatmadığı. Formda kaydedilmemiş değişiklik varken `false`; o zaman `onDismissAttempt` birinin denediğini bildirir.') },
           { name: 'controller', type: 'DialogController', description: t('From `createDialogController()`: opens and closes the dialog from anywhere, and connects triggers outside it.', '`createDialogController()` ile oluşturulur: dialog\'u her yerden açıp kapatır ve dışındaki tetikleyicileri ona bağlar.') },
@@ -2121,7 +2177,7 @@ const [rename] = useState(() => createDialogController())
           { name: 'GlassDialogContent className', type: 'string', description: t('Classes for the pane: `w-[min(28rem,calc(100%-2rem))]`, `rounded-[28px]`, `p-6`, `gap-4` by default.', 'Pano için sınıflar: varsayılan olarak `w-[min(28rem,calc(100%-2rem))]`, `rounded-[28px]`, `p-6`, `gap-4`.') },
           { name: 'GlassDialogTitle / GlassDialogDescription', type: 'className', description: t('Name the dialog and say what it is for.', 'Dialog\'u adlandırır ve ne için olduğunu söyler.') },
           { name: 'GlassDialogFooter', type: 'className', description: t('The row of actions: side by side from the right, stacked on a phone.', 'Eylem satırı: sağdan yan yana, telefonda alt alta.') },
-          { name: 'GlassDialogClose variant', type: "'quiet' | 'solid'", default: "'quiet'", description: t('A soft button in the pane\'s own tone, or the main action. It closes the dialog; `onClick` runs as it does.', 'Panonun kendi tonunda yumuşak bir buton ya da ana eylem. Dialog\'u kapatır; `onClick` o sırada çalışır.') },
+          { name: 'GlassDialogClose variant', type: "'quiet' | 'solid' | 'destructive'", default: "'quiet'", description: t('A soft button in the pane\'s own tone, the main action, or the main action in red when it deletes. It closes the dialog; `onClick` runs as it does.', 'Panonun kendi tonunda yumuşak bir buton, ana eylem ya da sildiğinde kırmızı ana eylem. Dialog\'u kapatır; `onClick` o sırada çalışır.') },
           { name: 'GlassDialogClose type / value / action', type: "'submit' / string / () => unknown", description: t('`type="submit"` submits the `<form method="dialog">` around it. `value` is reported as the `returnValue`. An `action` that returns a Promise keeps the dialog open, and the button pending, until it settles.', '`type="submit"` kendisini saran `<form method="dialog">` formunu gönderir. `value`, `returnValue` olarak bildirilir. Promise döndüren bir `action`, sonuçlanana kadar dialog\'u açık, butonu beklemede tutar.') },
         ],
       },
@@ -2129,11 +2185,136 @@ const [rename] = useState(() => createDialogController())
       {
         type: 'list',
         items: [
-          t('A modal `dialog` named by its title and described by its description: always give it a `GlassDialogTitle`.', 'Adını başlığından, açıklamasını açıklama parçasından alan kipli bir `dialog`: ona her zaman bir `GlassDialogTitle` ver.'),
+          t('A modal `dialog` (an `alertdialog` with `alert`) named by its title and described by its description: always give it a `GlassDialogTitle`.', 'Adını başlığından, açıklamasını açıklama parçasından alan kipli bir `dialog` (`alert` ile bir `alertdialog`): ona her zaman bir `GlassDialogTitle` ver.'),
           t('Focus moves into the pane as it opens and Tab stays inside it; the rest of the page is inert and does not scroll.', 'Açılırken odak panoya geçer ve Tab içinde kalır; sayfanın geri kalanı etkisizdir ve kaymaz.'),
-          t('Escape, a press outside and every Close part close it, and focus returns to the trigger, or to where it was.', 'Escape, dışarı basma ve her Close parçası onu kapatır; odak tetikleyiciye ya da önceden neredeyse oraya döner.'),
+          t('Escape, a press outside and every Close part close it, and focus returns to the trigger, or to where it was. An alert dialog is not closed by a press outside.', 'Escape, dışarı basma ve her Close parçası onu kapatır; odak tetikleyiciye ya da önceden neredeyse oraya döner. Uyarı dialog\'unu dışarı basmak kapatmaz.'),
           t('An icon-only trigger or Close part needs an `aria-label`.', 'Yalnız ikonlu tetikleyici ya da Close parçası `aria-label` ister.'),
           t('With reduced motion the pane only fades. Without WebGL2 it is a plain frosted panel.', 'Hareketi azalt açıksa pano yalnızca belirir. WebGL2 yoksa düz, buzlu bir paneldir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'accordion',
+    group: 'components',
+    title: t('Accordion', 'Accordion'),
+    name: 'GlassAccordion',
+    description: t(
+      'A block of glass tiles that part to let one open: the tile steps away from its neighbours, its corners round, and its height springs open a little past its size while the answer clears from a blur.',
+      'Biri açılsın diye ayrılan cam karolardan bir blok: karo komşularından uzaklaşır, köşeleri yuvarlanır ve boyu, cevap bulanıktan netleşirken, kendini biraz aşan bir yayla açılır.',
+    ),
+    verb: t('Part', 'Ayrıl'),
+    signature: t('A block of glass tiles parts to let one of them open.', 'Cam karolardan bir blok, biri açılsın diye ayrılır.'),
+    hero: 'glass-accordion-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Questions and answers, or any list of headings where only a few are read: a FAQ, the sections of a settings page, the details of an order.', 'Sorular ve cevaplar ya da yalnızca birkaçı okunan bir başlık listesi: bir SSS, bir ayarlar sayfasının bölümleri, bir siparişin ayrıntıları.'),
+          t('Content that should stay on the page for search engines and find in page, folded away until it is asked for.', 'Arama motorları ve sayfada bul için sayfada kalması gereken, istenene kadar katlanmış duran içerik.'),
+        ],
+        avoid: [
+          t('Switching between views of the same thing, where one is always shown: use Tabs.', 'Aynı şeyin, biri hep görünen görünümleri arasında geçiş: Tabs kullan.'),
+          t('Actions, or a value to pick: use Menu, Dropdown Menu or Select.', 'Eylemler ya da seçilecek bir değer: Menu, Dropdown Menu ya da Select kullan.'),
+          t('Content everyone needs to read: do not hide it behind a press.', 'Herkesin okuması gereken içerik: onu bir basışın arkasına saklama.'),
+        ],
+      },
+      { type: 'install', item: 'accordion' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (which items are open, the keyboard, the headings, ARIA, find in page) comes from UI SDK, so Accordion needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (hangi öğelerin açık olduğu, klavye, başlıklar, ARIA, sayfada bul) UI SDK\'dan gelir; bu yüzden Accordion `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import {
+  GlassAccordion,
+  GlassAccordionContent,
+  GlassAccordionItem,
+  GlassAccordionTrigger,
+} from '@/components/liquid-glass/glass-accordion'
+
+<GlassAccordion defaultValue={['shipping']}>
+  <GlassAccordionItem value="shipping">
+    <GlassAccordionTrigger>How long does shipping take?</GlassAccordionTrigger>
+    <GlassAccordionContent>Two to four working days.</GlassAccordionContent>
+  </GlassAccordionItem>
+  <GlassAccordionItem value="returns">
+    <GlassAccordionTrigger>Can I send something back?</GlassAccordionTrigger>
+    <GlassAccordionContent>Yes, within 30 days.</GlassAccordionContent>
+  </GlassAccordionItem>
+</GlassAccordion>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Closed, the tiles lie against each other as one block: only its outer corners are round. Press a question and its tile steps 10 px away from its neighbours, all four of its corners round, and the corners that face it round with them. Its height opens on a spring that goes about a tenth past its size and settles; closing, it sinks as far under its rest height and comes back, and the tiles below follow. The answer does not bounce: it clears from a 2 px blur as it fades in over 0.3 s. Press another question and the two move together. `bounce={false}` lets the height settle without going past its size.',
+          'Kapalıyken karolar tek bir blok gibi birbirine yaslanır: yalnızca dış köşeleri yuvarlaktır. Bir soruya bas; karosu komşularından 10 px uzaklaşır, dört köşesi de yuvarlanır, ona bakan köşeler de onunla yuvarlanır. Boyu, kendini onda bir kadar aşıp oturan bir yayla açılır; kapanırken dinlenme boyunun o kadar altına çöküp geri gelir, alttaki karolar da onu izler. Cevap sekmez: 0,3 saniyede, 2 px bulanıklıktan netleşerek belirir. Başka bir soruya bas; ikisi birlikte hareket eder. `bounce={false}` boyun kendini aşmadan oturmasını sağlar.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'The tiles wear the glass of everything that opens over the page, Dialog\'s pane among them: a 60% tint (white, or black on a dark page), a 10 px frost and a rim that bends the page close to the edge. So put the accordion over something: a picture, a coloured section, a page of text. `tint`, `blur` and `optics` on `GlassAccordion` set your own, and the text follows the tone of the glass. The items must be the accordion\'s own children, since a tile looks at its neighbours.',
+          'Karolar, sayfanın üstüne açılan her şeyin camını taşır; Dialog\'un panosu da onlardan biri: %60 ton (beyaz, koyu sayfada siyah), 10 px buz ve sayfayı kenarın hemen yanında büken bir kenar. Bu yüzden accordion\'u bir şeyin üstüne koy: bir görsel, renkli bir bölüm, yazı dolu bir sayfa. `GlassAccordion` üzerindeki `tint`, `blur` ve `optics` kendi değerini kurar; yazı da camın tonunu izler. Öğeler accordion\'un kendi çocukları olmalı; çünkü bir karo komşularına bakar.',
+        ),
+      },
+      h('More than one open', 'Birden fazlası açık'),
+      {
+        type: 'p',
+        text: t(
+          'One item is open at a time, and pressing the open one closes it. `multiple` lets several stay open: each open tile stands apart, and the closed ones between two of them round all four corners. `collapsible={false}` keeps one item open at all times. `value` and `onValueChange` control it; the value is always a list of the open items.',
+          'Aynı anda tek öğe açıktır ve açık olana basmak onu kapatır. `multiple` birkaçının açık kalmasına izin verir: açık her karo ayrı durur, ikisinin arasında kalan kapalı karoların dört köşesi de yuvarlanır. `collapsible={false}` her zaman bir öğeyi açık tutar. `value` ve `onValueChange` onu yönetir; değer her zaman açık öğelerin listesidir.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'settings.tsx',
+        code: `const [open, setOpen] = useState(['profile'])
+
+<GlassAccordion multiple value={open} onValueChange={setOpen}>
+  <GlassAccordionItem value="profile">…</GlassAccordionItem>
+  <GlassAccordionItem value="billing">…</GlassAccordionItem>
+  <GlassAccordionItem value="team" disabled>…</GlassAccordionItem>
+</GlassAccordion>`,
+      },
+      h('Answers the page can find', 'Sayfanın bulabildiği cevaplar'),
+      {
+        type: 'p',
+        text: t(
+          'A closed answer leaves the page. `keepMounted` keeps it in the HTML, hidden, so a crawler that runs no script still reads it; `hiddenUntilFound` also lets the browser\'s find in page match its text, and the item opens when it does. Set either on `GlassAccordion` for every item, or on one `GlassAccordionContent`.',
+          'Kapalı bir cevap sayfadan çıkar. `keepMounted` onu gizli olarak HTML\'de tutar; betik çalıştırmayan bir tarayıcı botu da onu okur. `hiddenUntilFound` ayrıca tarayıcının sayfada bul özelliğinin metnini bulmasına izin verir; bulduğunda öğe açılır. İkisini de bütün öğeler için `GlassAccordion` üzerinde ya da tek bir `GlassAccordionContent` üzerinde ver.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value / defaultValue / onValueChange', type: 'string[] / string[] / (value: string[], details) => void', description: t('On `GlassAccordion`: the values of the open items. Control them yourself, or let the accordion keep its own state.', '`GlassAccordion` üzerinde: açık öğelerin değerleri. Onları kendin yönet ya da accordion kendi durumunu tutsun.') },
+          { name: 'multiple', type: 'boolean', default: 'false', description: t('Whether several items can be open at once.', 'Aynı anda birkaç öğenin açık olup olamayacağı.') },
+          { name: 'collapsible', type: 'boolean', default: 'true', description: t('Whether pressing the open item closes it. `false` keeps one open.', 'Açık öğeye basmanın onu kapatıp kapatmadığı. `false` birini açık tutar.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Stops every item from opening or closing. On `GlassAccordionItem`: that item.', 'Bütün öğelerin açılıp kapanmasını durdurur. `GlassAccordionItem` üzerinde: o öğeyi.') },
+          { name: 'bounce', type: 'boolean', default: 'true', description: t('Whether the height goes a little past its size before it settles.', 'Boyun oturmadan önce kendini biraz aşıp aşmadığı.') },
+          { name: 'tint / blur / optics', type: 'number / number / GlassOptics', default: '0.6 / 10.25', description: t('The tiles\' glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning.', 'Karoların camı, Card\'daki gibi: rengin sayfayı ne kadar örttüğü, ne kadar buzlandığı (px) ve ince ayarlar.') },
+          { name: 'keepMounted / hiddenUntilFound', type: 'boolean', default: 'false', description: t('Keep closed answers in the page, hidden; let find in page open them. Also on `GlassAccordionContent`, for one item.', 'Kapalı cevapları gizli olarak sayfada tutar; sayfada bul onları açabilir. Tek öğe için `GlassAccordionContent` üzerinde de verilir.') },
+          { name: 'controller', type: 'AccordionController', description: t('From `createAccordionController()`: opens, closes and toggles items from anywhere (`open(value)`, `closeAll()`).', '`createAccordionController()` ile oluşturulur: öğeleri her yerden açar, kapatır ve değiştirir (`open(value)`, `closeAll()`).') },
+          { name: 'GlassAccordionItem value', type: 'string', description: t('Names the item in the accordion\'s `value`. `onOpenChange` runs before it opens or closes.', 'Öğeyi accordion\'un `value` değerinde adlandırır. `onOpenChange` açılmadan ya da kapanmadan önce çalışır.') },
+          { name: 'GlassAccordionItem className', type: 'string', description: t('Classes for the tile: `px-6` by default. Its corners (18 px) and the space around an open tile (10 px) belong to the motion.', 'Karo için sınıflar: varsayılan olarak `px-6`. Köşeleri (18 px) ve açık karonun çevresindeki boşluk (10 px) harekete aittir.') },
+          { name: 'GlassAccordionTrigger / GlassAccordionContent className', type: 'string', description: t('Classes for the question (`py-2.5 text-base font-semibold`) and for the answer (`pb-2.5 text-base leading-relaxed`).', 'Soru (`py-2.5 text-base font-semibold`) ve cevap (`pb-2.5 text-base leading-relaxed`) için sınıflar.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('Every question is a `<button>` inside a heading (`h3`), with `aria-expanded` and `aria-controls`; its answer is a `region` named by the question.', 'Her soru bir başlığın (`h3`) içindeki bir `<button>`\'dır; `aria-expanded` ve `aria-controls` taşır. Cevabı, adını sorudan alan bir `region`\'dır.'),
+          t('Tab moves from question to question; Enter and Space open and close.', 'Tab sorudan soruya geçer; Enter ve Space açıp kapatır.'),
+          t('A closed answer is out of the page, or hidden with `keepMounted`, so it is never read or focused while closed.', 'Kapalı bir cevap sayfanın dışındadır ya da `keepMounted` ile gizlidir; kapalıyken okunmaz ve odaklanmaz.'),
+          t('With reduced motion nothing springs or blurs: a tile is open or closed at once. Without WebGL2 the tiles are plain frosted panels.', 'Hareketi azalt açıksa hiçbir şey yaylanmaz ve bulanıklaşmaz: karo bir anda açılır ya da kapanır. WebGL2 yoksa karolar düz, buzlu panellerdir.'),
         ],
       },
     ],
@@ -2172,6 +2353,84 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 export const RELEASES: Release[] = [
+  {
+    version: '2.3.0',
+    date: '2026-12-01',
+    title: t('Accordion.', 'Accordion.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'accordion',
+        text: t(
+          'Accordion: a block of glass tiles that part to let one open. The tile steps 10 px away from its neighbours and its corners round, with the corners that face it; its height opens on a spring that goes a little past its size, and sinks as far under it when it closes, while the answer clears from a blur. The tiles wear the glass of Dialog\'s pane. One item or several open, `bounce={false}` for a height that only settles, and `hiddenUntilFound` so find in page can open an answer. The open items, the keyboard, the headings and ARIA come from UI SDK.',
+          'Accordion: biri açılsın diye ayrılan cam karolardan bir blok. Karo komşularından 10 px uzaklaşır, köşeleri ve ona bakan köşeler yuvarlanır; boyu kendini biraz aşan bir yayla açılır, kapanırken o kadar altına çöker, cevap da bulanıktan netleşir. Karolar Dialog\'un panosunun camını taşır. Tek ya da birkaç öğe açık olabilir; `bounce={false}` yalnızca oturan bir boy içindir, `hiddenUntilFound` ile sayfada bul bir cevabı açabilir. Açık öğeler, klavye, başlıklar ve ARIA UI SDK\'dan gelir.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'button',
+        text: t(
+          'The example on the Button page shows `tint` in five steps, 0, 0.25, 0.5, 0.75 and 1, each over a flat disc of its own. It showed only the two ends.',
+          'Button sayfasındaki örnek `tint` değerini beş adımda gösteriyor: 0, 0.25, 0.5, 0.75 ve 1; her biri kendi düz renkli diskinin üstünde. Eskiden yalnızca iki ucu gösteriyordu.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'card',
+        text: t(
+          'A glass whose corners differ keeps each its own. The glass took the top left corner for all four; now `rounded-t-3xl` on a Card, or any radius set corner by corner, is drawn as it is written.',
+          'Köşeleri farklı olan bir cam artık her birini ayrı tutuyor. Cam dört köşe için de sol üst köşeyi alıyordu; artık bir Card üzerindeki `rounded-t-3xl` ya da köşe köşe verilen herhangi bir yarıçap yazıldığı gibi çiziliyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'card',
+        text: t(
+          'Card\'s glass is whiter on a light page: its tint covers 85% in place of 60%, so what is on the card reads over any colour behind it. The dark card keeps its 62% grey, and a `tint` of yours still applies to both.',
+          'Card\'ın camı açık sayfada daha beyaz: tonu %60 yerine %85 örtüyor; böylece kartın üstündeki, arkasındaki her rengin üstünde okunuyor. Koyu kart %62 grisini koruyor; verdiğin `tint` yine ikisine de uygulanıyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'button',
+        text: t(
+          'The `tint` of clear glass covers it to its edge when the glass lies on a picture. Over a photo or a coloured block, the rim took what was under the glass for a neighbour and mirrored it over the tint, so only the middle looked tinted. The rim now mirrors what differs from what the glass lies on: a neighbour beside it shows as before, and glass on a plain page has not changed.',
+          'Berrak camın `tint`\'i, cam bir resmin üstünde dururken de onu kenarına kadar örtüyor. Bir fotoğrafın ya da renkli bir bloğun üstünde kenar, camın altındakini komşu sanıp tint\'in üstüne yansıtıyordu; yalnızca orta tint\'li görünüyordu. Kenar artık camın üstünde durduğu şeyden farklı olanı yansıtıyor: yanındaki komşu eskisi gibi görünür, düz bir sayfadaki cam değişmedi.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.2.2',
+    date: '2026-12-01',
+    title: t('Button Group is a toolbar, and Dialog can ask a question.', 'Button Group bir araç çubuğu oldu, Dialog da soru sorabiliyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'button-group',
+        text: t(
+          'Button Group is now a toolbar, on UI SDK. Tab stops in it once, on the item focused last; the arrow keys move between its items (up and down in a vertical group), Home and End go to the ends. Nested groups share that one tab stop. A disabled item stays reachable with the arrow keys and does nothing when pressed, and `disabled` on the group does the same for all of them; `loop={false}` stops the arrow keys from wrapping. The glass has not changed. Button Group now needs `@ui-sdk/core` and `@ui-sdk/react`: the install command adds them.',
+          'Button Group artık UI SDK üstünde bir araç çubuğu. Tab onda bir kez durur: en son odaklanan öğede. Ok tuşları öğeler arasında gezer (dikey grupta yukarı ve aşağı), Home ve End uçlara gider. İç içe gruplar bu tek Tab durağını paylaşır. Devre dışı bir öğe ok tuşlarıyla erişilebilir kalır ve basılınca bir şey yapmaz; gruptaki `disabled` aynısını hepsi için yapar, `loop={false}` ok tuşlarının başa dönmesini durdurur. Cam değişmedi. Button Group artık `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar: kurulum komutu onları ekler.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'button-group',
+        text: t(
+          'The separator of a horizontal group is drawn again. Its height was a share of a row that has no height of its own, which came to nothing; it is now half an item tall, in each size.',
+          'Yatay grubun ayracı yeniden çiziliyor. Boyu, kendi yüksekliği olmayan bir satırın payıydı ve sıfıra iniyordu; artık her boyutta bir öğenin yarısı kadar.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'dialog',
+        text: t(
+          'Dialog can be an alert dialog. `alert` on `GlassDialog` is for a question that must be answered: a press outside does not close it, focus starts on the first Close part, and screen readers hear an `alertdialog`. `createConfirm()` asks it from code, `if (await ask()) remove()`, and `variant="destructive"` on a Close part paints the answer that deletes red. The pane and its glass are the same.',
+          'Dialog artık bir uyarı dialog\'u olabiliyor. `GlassDialog` üzerindeki `alert`, yanıtlanması gereken bir soru içindir: dışarı basmak onu kapatmaz, odak ilk Close parçasında başlar ve ekran okuyucular bir `alertdialog` duyar. `createConfirm()` soruyu koddan sorar, `if (await ask()) remove()`; bir Close parçasındaki `variant="destructive"` de silen yanıtı kırmızıya boyar. Pano ve camı aynı.',
+        ),
+      },
+    ],
+  },
   {
     version: '2.2.1',
     date: '2026-11-30',

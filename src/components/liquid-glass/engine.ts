@@ -34,6 +34,8 @@ export type GlassLens = {
   hx: number
   hy: number
   radius: number
+  /** The radius of each corner where they differ: top left, top right, bottom right, bottom left (CSS px). Omit it and all four are `radius`. */
+  corners?: [number, number, number, number]
   /** Horizontal shift of the body (it pulls back while a droplet separates). */
   bodyX: number
   /** Separated droplet: centre x relative to the lens centre, radius, gooey bridge softness. */
@@ -377,6 +379,14 @@ export const MIRROR = {
   gain: 1.8,
   /** How much a darker neighbour dims the rim (× the above; 0 = not at all). */
   dim: 0.65,
+  /**
+   * Glass that lies on a picture (a photo, a coloured block) mirrors what differs from that
+   * picture, not from the page: what is under it shows through and is no neighbour, so the tint
+   * covers the glass to its edge. The picture counts from this much difference from the page's
+   * surface (0–1; below it, it is a neighbour's colour reaching in), and in full from `underFull`.
+   */
+  under: 0.08,
+  underFull: 0.24,
   /** How far the rim's edge looks: this × the glass's height, between `reachMin` and `reachMax` px. */
   reach: 0.55,
   reachMin: 24,
@@ -796,6 +806,10 @@ const FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec2 uSize, uCenter, uHalf, uLightDir;
 uniform float uUnit, uDevicePx, uRadius, uBevel, uBodyX, uBand, uFieldRadius;
+// The body's four corners, where they differ (GlassLens.corners): top left, top right, bottom
+// right, bottom left. uCorners is their radius, uFieldCorners the radius the bend follows at each
+// (as uRadius and uFieldRadius, which all four equal on every other glass).
+uniform vec4 uCorners, uFieldCorners;
 uniform vec3 uDrop;
 // More droplets (GlassLens.droplets), four at most: centre, radius, bridge softness.
 uniform vec4 uDrops[4];
@@ -839,6 +853,7 @@ uniform float uAroundScale, uReach;
 uniform vec4 uMirror, uSeen;
 uniform vec2 uBounce;
 uniform float uFall, uSoft;
+uniform vec2 uUnder;
 // The glass this one melts into (COHESION), up to four, in this glass's design units. uNear: centre
 // (from the lens centre) and half size. uNearShape: corner radius, the radius its bend follows (as
 // uFieldRadius), the bridge's softness, bevel. What the two share across the bridge: uNearTint
@@ -900,13 +915,18 @@ float roundRect(vec2 p, vec2 b, float r) {
   vec2 q = abs(p) - b + r;
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
+// The body: a rounded box with a radius of its own in each corner. (The four distances agree
+// where the quadrants meet: away from a corner, a rounded box does not depend on its radius.)
+float bodyRect(vec2 p, vec4 r) {
+  return roundRect(p, uHalf, p.x < 0.0 ? (p.y < 0.0 ? r.x : r.w) : (p.y < 0.0 ? r.y : r.z));
+}
 float melt(float a, float b, float k) {
   float h = clamp(0.5 + 0.5 * (a - b) / k, 0.0, 1.0);
   return mix(a, b, h) - k * h * (1.0 - h);
 }
 // The glass shape: a pill body, smoothly unioned with a separating droplet.
 float bodyShape(vec2 p) {
-  float body = roundRect(p - vec2(uBodyX, 0.0), uHalf, uRadius);
+  float body = bodyRect(p - vec2(uBodyX, 0.0), uCorners);
   if (uDrop.y > 0.0) {
     float d = length(p - vec2(uDrop.x, 0.0)) - uDrop.y;
     float k = max(uDrop.z, 1e-3);
@@ -961,7 +981,7 @@ float caster(vec2 p) {
 }
 // The body with corners at least as round as the bend is deep (see uBand in main).
 float field(vec2 p) {
-  float f = roundRect(p - vec2(uBodyX, 0.0), uHalf, uFieldRadius);
+  float f = bodyRect(p - vec2(uBodyX, 0.0), uFieldCorners);
   if (uBlobShape.y > 0.0) f = melt(roundRect(p - uBlob.xy, uBlob.zw, uBlobShape.x), f, blobSoft(p));
   for (int i = 0; i < 4; i++) {
     if (float(i) >= uNearCount) break;
@@ -1153,7 +1173,7 @@ void main() {
     if (uGlowHalo.x > 0.5) {
       // Past that edge it brightens the page the same way: the page's own colour at its
       // brightest, laid over just thick enough to lift the surface colour to L^(1 / (1 + halo)).
-      float edgeDist = uGlowHalo.x > 1.5 ? roundRect(local - uBlob.xy, uBlob.zw, uBlobShape.x) : roundRect(local - vec2(uBodyX, 0.0), uHalf, uRadius);
+      float edgeDist = uGlowHalo.x > 1.5 ? roundRect(local - uBlob.xy, uBlob.zw, uBlobShape.x) : bodyRect(local - vec2(uBodyX, 0.0), uCorners);
       float halo = glowAt * uGlowHalo.y * exp(-max(edgeDist, 0.0) / 28.0) * smoothstep(0.0, 14.0, border);
       float pageL = max(dot(uSurface, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
       float pageMax = max(max(uSurface.r, uSurface.g), uSurface.b);
@@ -1194,7 +1214,7 @@ void main() {
   // The lighting belongs to the body. A melted blob takes none of it (no reflection, inner
   // shading, rim light or caustic): its face stays flat, and the light fades out where it begins.
   float lit = 1.0;
-  if (uBlobShape.y > 0.0) lit = 1.0 - smoothstep(-2.0, 8.0, roundRect(local - vec2(uBodyX, 0.0), uHalf, uRadius));
+  if (uBlobShape.y > 0.0) lit = 1.0 - smoothstep(-2.0, 8.0, bodyRect(local - vec2(uBodyX, 0.0), uCorners));
   // A blob with a glass of its own: its tint, frost and bend take over where the light leaves.
   float own = (1.0 - lit) * uBlobLine.z;
   float frostCover = mix(uFrost, uBlobMat.x, own);
@@ -1394,15 +1414,30 @@ void main() {
   // where it is nearest and thinner as the rim turns away from it: a crescent on a round glass,
   // on a pill a band that tapers round the ends. Each point gathers a soft patch of the
   // surroundings (uSoft wide) at three places along its look, so the picture has no hard edge.
+  // What the glass lies on is gathered the same way on the rim's inner side, as far in as the
+  // look goes out (no further than the glass's shorter half): the mirror shows what differs from
+  // that, so a picture the glass lies on is not taken for a neighbour. It counts once it differs
+  // from the page's surface by more than a neighbour's colour can reach in through those soft
+  // patches (uUnder: from where, and where in full): on a plain page it is the surface itself.
   float into = clamp(-dist / mirrorShape.x, 0.0, 1.0);
   float look = mirrorShape.y * (1.0 - into);
   vec2 rimAt = uCenter + local - dir * dist;
   vec2 across = vec2(-dir.y, dir.x) * mirrorShape.z * 0.7;
+  bool mirrors = uMirror.x + uMirror.y > 0.0 && into < 1.0;
+  float inside = min(uHalf.x, uHalf.y);
   vec3 seen = vec3(0.0);
+  vec3 under = mirrors ? vec3(0.0) : uSurface;
   for (int i = 0; i < 3; i++) {
-    vec2 at = rimAt + dir * look * (0.4 + 0.3 * float(i));
+    float ahead = look * (0.4 + 0.3 * float(i));
+    vec2 at = rimAt + dir * ahead;
     seen += (around(at, mirrorShape.z) * 0.4 + around(at + across, mirrorShape.z) * 0.3 + around(at - across, mirrorShape.z) * 0.3) * uSeen[i];
+    if (mirrors) {
+      vec2 below = rimAt - dir * min(ahead, inside);
+      under += (around(below, mirrorShape.z) * 0.4 + around(below + across, mirrorShape.z) * 0.3 + around(below - across, mirrorShape.z) * 0.3) * uSeen[i];
+    }
   }
+  vec3 lies = abs(under - uSurface);
+  under = mix(uSurface, under, smoothstep(uUnder.x, uUnder.y, max(max(lies.r, lies.g), lies.b)));
   // The light is white where it lands; the far side and the bottom are lit by what bounces back
   // from the surroundings, and take their colour (white from anything dark or grey).
   float seenMax = max(max(seen.r, seen.g), seen.b);
@@ -1411,21 +1446,23 @@ void main() {
   rimCol = mix(rimCol, bounce * uBounce.x, back * 0.85);
   glass += rimCol * (rimLine * rimDir * uRim + fresnel * front * uFresnel * step(0.001, uRim)) * lit;
 
-  // Reflection: the rim mirrors what differs from the surface the glass sits on. A neighbour
-  // of another colour shows on the rim that faces it; a darker one dims it a little.
+  // Reflection: the rim mirrors what differs from what the glass lies on (the page's surface, or
+  // the picture under it). A neighbour of another colour shows on the rim that faces it; a darker
+  // one dims it a little. What lies under the glass itself shows through it and is mirrored
+  // nowhere: the tint covers the glass to its edge.
   // (uMirror: on the line, in the band inside it, that band's depth, the dimming. uSeen.w: the gain.)
-  // much: how far what is seen differs from the surface; hue: that difference at full strength.
-  vec3 differs = (seen - uSurface) * uSeen.w;
+  // much: how far what is seen differs from what is under; hue: that difference at full strength.
+  vec3 differs = (seen - under) * uSeen.w;
   float much = max(max(abs(differs.r), abs(differs.g)), abs(differs.b));
   vec3 hue = differs / max(much, 1e-4);
   much = min(much, 1.0);
   // On the rim it is the rim light's own line, no thicker; the band begins inside that line.
   float band = pow(1.0 - into, uFall) * uMirror.y * smoothstep(0.0, rimW * 1.8, -dist);
   float mirror = min(lit * max(rimLine * uMirror.x, band), 1.0) * much * mirrorShare;
-  // What it lacks of the surface's colour is taken out of the glass; then the glass is lifted
-  // towards the neighbour's colour: dark glass mirrors it on any page.
+  // What it lacks of the colour under the glass is taken out of the glass; then the glass is
+  // lifted towards the neighbour's colour: dark glass mirrors it on any page.
   glass *= 1.0 - max(-hue, 0.0) * mirror * uMirror.w;
-  glass += max(clamp(uSurface + hue, 0.0, 1.0) - glass, 0.0) * mirror;
+  glass += max(clamp(under + hue, 0.0, 1.0) - glass, 0.0) * mirror;
 
   // Glow: light let in at one point, fading smoothly with distance. It brightens whatever glass
   // is near, evenly from the middle to the rim, a melted blob included (the halo is above),
@@ -2331,7 +2368,12 @@ function createEngine(): GlassEngine | null {
     // (A bezel turns its way in round corners at least as round as it is wide.)
     const band = r ? (bezel ? bezel.depth / unit : (m.band ?? 0)) : 0
     set('uBand', band)
-    set('uFieldRadius', Math.min(Math.max(radius, band), Math.max(0, (Math.min(m.hx, m.hy) - 0.5) / unit)))
+    const field = (corner: number) => Math.min(Math.max(corner, band), Math.max(0, (Math.min(m.hx, m.hy) - 0.5) / unit))
+    set('uFieldRadius', field(radius))
+    // Each corner's own radius, where the lens gives one; the body's radius in all four otherwise.
+    const [tl, tr, br, bl] = m.corners ? m.corners.map((corner) => Math.max(0, Math.min(corner, m.hx - 0.5, m.hy - 0.5) / unit)) : [radius, radius, radius, radius]
+    set('uCorners', tl, tr, br, bl)
+    set('uFieldCorners', field(tl), field(tr), field(br), field(bl))
     set('uBodyX', m.bodyX / unit)
     set('uDrop', (m.droplet?.x ?? 0) / unit, (m.droplet?.r ?? 0) / unit, (m.droplet?.k ?? 0) / unit)
     const drops = m.droplets
@@ -2368,6 +2410,7 @@ function createEngine(): GlassEngine | null {
     // The far side of the rim light takes the surroundings' colour on clear glass only.
     set('uBounce', Math.max(0, MIRROR.bounce), clamp(MIRROR.tint) * clear)
     set('uFall', Math.max(0.05, MIRROR.fall))
+    set('uUnder', Math.max(0, MIRROR.under), Math.max(MIRROR.under + 1e-3, MIRROR.underFull))
     set('uBendCurve', Math.max(0.05, k.bendCurve ?? 1.6))
     set('uEdgeBand', 0.35 * Math.max(0.05, k.bendDepth ?? 1))
     set('uSaturation', Math.max(0, k.saturation ?? 1))

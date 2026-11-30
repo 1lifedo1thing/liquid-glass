@@ -298,6 +298,8 @@ export function GlassLayer({
     let hasDroplet = false
     /** The host's own corner radius in px; null = a pill. */
     let corner: number | null = null
+    /** Its four corners where they differ (top left, top right, bottom right, bottom left), in px; null = all `corner`. */
+    let corners: [number, number, number, number] | null = null
     let surface: Rgb = [1, 1, 1]
     // Colours come from the host's own CSS (rest, hover, selected…) and cross-fade.
     let color: [Rgb, Rgb] = [
@@ -463,9 +465,13 @@ export function GlassLayer({
           w = host.offsetWidth
           h = host.offsetHeight
           // The glass takes the host's corners (`rounded-lg`); round enough is a pill.
-          const rounding = getComputedStyle(host).borderTopLeftRadius
-          const px = rounding.endsWith('%') ? (Math.min(w, h) * parseFloat(rounding)) / 100 : parseFloat(rounding) || 0
+          const style = getComputedStyle(host)
+          const pxOf = (rounding: string) => (rounding.endsWith('%') ? (Math.min(w, h) * parseFloat(rounding)) / 100 : parseFloat(rounding) || 0)
+          const px = pxOf(style.borderTopLeftRadius)
           corner = px >= Math.min(w, h) / 2 - 0.5 ? null : px
+          // A host whose corners differ (`rounded-t-2xl`) keeps each its own.
+          const four: [number, number, number, number] = [px, pxOf(style.borderTopRightRadius), pxOf(style.borderBottomRightRadius), pxOf(style.borderBottomLeftRadius)]
+          corners = corner !== null && four.some((r) => Math.abs(r - px) > 0.01) ? four : null
           // The droplet: a direct child marked `data-glass-drop`, laid out by its owner at the end.
           const had = hasDroplet
           const marked = dropletRef.current === 'none' ? [] : ([...host.children].filter((c) => c.hasAttribute('data-glass-drop')) as HTMLElement[])
@@ -603,6 +609,7 @@ export function GlassLayer({
         const bevel = lerp(DESIGN_HEIGHT * 0.42, 62, pc)
         // Square corners swell with the glass.
         const radius = corner === null ? 999 : corner * (hy / (h / 2))
+        const each = corners ? (corners.map((r) => r * (hy / (h / 2))) as [number, number, number, number]) : undefined
         const { tint, blur, optics: o } = tuneRef.current
         // The engine scales the shadow with the light too; divide it back out, so they tune apart.
         const strength = Math.max(clamp(o?.light ?? 1, 0, 3), 1e-4)
@@ -638,6 +645,7 @@ export function GlassLayer({
           hx: ((w / 2 - pull / 2) * k + grow * growX.x) * px,
           hy: hy * py,
           radius,
+          corners: each,
           bodyX: (-pull / 2) * k * px,
           droplets,
           droplet:

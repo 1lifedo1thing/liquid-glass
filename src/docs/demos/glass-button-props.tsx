@@ -31,15 +31,17 @@ export default function Demo() {
         </GlassButton>
       </Row>
 
-      {/* Clear glass only: 0 lets what lies behind it through, 1 covers it. A flat disc to see it by. */}
+      {/* Clear glass only: 0 lets what lies behind it through, 1 covers it, and the steps between
+          cover it by that much. A flat disc behind each to see it by, the page at both its ends. */}
       <Row prop="tint">
-        <span aria-hidden className="absolute top-6 left-[25px] -z-10 size-20 -translate-y-1/2 rounded-full bg-[#ff6b35]" />
-        <GlassButton size="lg" tint={0}>
-          0
-        </GlassButton>
-        <GlassButton size="lg" tint={1}>
-          1
-        </GlassButton>
+        {[0, 0.25, 0.5, 0.75, 1].map((tint) => (
+          <span key={tint} className="relative isolate">
+            <span aria-hidden className="absolute top-1/2 left-1/2 -z-10 size-16 -translate-1/2 rounded-full bg-[#ff6b35]" />
+            <GlassButton size="lg" tint={tint} className="w-20 px-0">
+              {tint}
+            </GlassButton>
+          </span>
+        ))}
       </Row>
 
       <Row prop="size">

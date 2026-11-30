@@ -21,10 +21,16 @@
 // yourself with `open` / `onOpenChange` or a controller (`createDialogController`).
 // `inline` on the content keeps the dialog and its dim inside the positioned box around it
 // (an app preview) instead of over the page; pair it with `modal="trap-focus"`.
+// `alert` on GlassDialog makes it an alert dialog, for a question that must be answered
+// ("Delete this board?"): a press outside does not close it, and focus starts on its first Close
+// part, the least destructive answer. `createConfirm()` asks it from code:
+// `if (await ask()) remove()`, with `controller={ask.controller}` on the dialog and
+// `value="confirm"` on the Close part that agrees.
 // UI SDK owns the behaviour (the top layer, the inert page, the focus trap, Escape, the outside
 // press, ARIA); the kit's engine owns the material. Needs @ui-sdk/core and @ui-sdk/react.
 // Without WebGL2 it is a plain frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
+import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, type AlertDialogProps } from '@ui-sdk/react/alert-dialog'
 import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, type DialogProps } from '@ui-sdk/react/dialog'
 import { Children, createContext, useContext, useMemo, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
 
@@ -32,10 +38,15 @@ import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import type { GlassOptics } from './glass-layer'
 
+export { createAlertDialogController, createConfirm } from '@ui-sdk/react/alert-dialog'
 export { createDialogController } from '@ui-sdk/react/dialog'
 
-/** The dialog is always a pane in the middle: a sheet is another component's motion. */
-export type GlassDialogProps = Omit<DialogProps, 'presentation'>
+/**
+ * The dialog is always a pane in the middle: a sheet is another component's motion.
+ * `alert` makes it an alert dialog: always modal, a press outside does not close it, and its
+ * controller is `createAlertDialogController()` or the `controller` of a `createConfirm()`.
+ */
+export type GlassDialogProps = (Omit<DialogProps, 'presentation'> & { alert?: false }) | (AlertDialogProps & { alert: true })
 
 export type GlassDialogTriggerProps = {
   children?: ReactNode
@@ -58,8 +69,8 @@ export type GlassDialogContentProps = {
   Omit<ComponentProps<typeof DialogContent>, 'children' | 'className' | 'render'>
 
 export type GlassDialogCloseProps = {
-  /** `quiet`: a soft button in the pane's own tone. `solid`: the main action. */
-  variant?: 'quiet' | 'solid'
+  /** `quiet`: a soft button in the pane's own tone. `solid`: the main action. `destructive`: the main action, when it deletes. */
+  variant?: 'quiet' | 'solid' | 'destructive'
   className?: string
 } & Omit<ComponentProps<typeof DialogClose>, 'className' | 'render'>
 
@@ -91,12 +102,28 @@ const LOOK = {
   quiet: 'bg-current/10 hover:bg-current/15',
   solid:
     'bg-neutral-900 text-white hover:bg-neutral-800 group-data-[glass-tone=dark]/glass:bg-white group-data-[glass-tone=dark]/glass:text-neutral-900 group-data-[glass-tone=dark]/glass:hover:bg-neutral-200',
+  destructive: 'bg-red-600 text-white hover:bg-red-700',
 }
+
+/** The parts the dialog is made of: a dialog's, or an alert dialog's. The glass is the same. */
+const DIALOG = { Trigger: DialogTrigger, Backdrop: DialogBackdrop, Content: DialogContent, Title: DialogTitle, Description: DialogDescription, Close: DialogClose }
+// (Only the type of the controller a trigger outside takes differs.)
+const ALERT: typeof DIALOG = { Trigger: AlertDialogTrigger as typeof DialogTrigger, Backdrop: AlertDialogBackdrop, Content: AlertDialogContent, Title: AlertDialogTitle, Description: AlertDialogDescription, Close: AlertDialogClose }
+const Parts = createContext(DIALOG)
 
 /** How the dialog shares the page: beside it (`modal={false}`), nothing is dimmed. */
 const Modal = createContext<DialogProps['modal']>(true)
 
-export function GlassDialog({ children, modal = true, ...options }: GlassDialogProps) {
+export function GlassDialog(props: GlassDialogProps) {
+  if (props.alert) {
+    const { alert: _, children, ...options } = props
+    return (
+      <AlertDialog {...options}>
+        <Parts.Provider value={ALERT}>{children}</Parts.Provider>
+      </AlertDialog>
+    )
+  }
+  const { alert: _, children, modal = true, ...options } = props
   return (
     <Dialog modal={modal} {...options}>
       <Modal.Provider value={modal}>{children}</Modal.Provider>
@@ -106,6 +133,7 @@ export function GlassDialog({ children, modal = true, ...options }: GlassDialogP
 
 /** The button that opens the dialog: a GlassButton, with its props. Outside the dialog, connect it with `controller`. */
 export function GlassDialogTrigger({ children, asChild = false, className, material, size, icon, iconPosition, tint, pull, ...rest }: GlassDialogTriggerProps) {
+  const { Trigger: DialogTrigger } = useContext(Parts)
   if (asChild) return <DialogTrigger render={Children.only(children) as ReactElement} {...rest} />
   return (
     <DialogTrigger render={<GlassButton material={material} size={size} icon={icon} iconPosition={iconPosition} tint={tint} pull={pull} className={className} />} {...rest}>
@@ -121,6 +149,7 @@ export function GlassDialogTrigger({ children, asChild = false, className, mater
  */
 export function GlassDialogContent({ children, className = '', dim = DIM, tint = TINT, blur = BLUR, optics, inline = false, ...rest }: GlassDialogContentProps) {
   const modal = useContext(Modal)
+  const { Backdrop: DialogBackdrop, Content: DialogContent } = useContext(Parts)
   // Yours over the pane's own; a line colour or opacity of yours applies to dark glass too.
   const glass = useMemo<GlassOptics>(
     () => ({ ...PANE, ...optics, dark: { ...PANE_DARK, ...(optics?.borderColor ? { borderColor: optics.borderColor } : null), ...(optics?.borderAlpha !== undefined ? { borderAlpha: optics.borderAlpha } : null), ...optics?.dark } }),
@@ -161,11 +190,13 @@ export function GlassDialogContent({ children, className = '', dim = DIM, tint =
 
 /** Names the dialog (an `h2`). */
 export function GlassDialogTitle({ className = '', ...rest }: { className?: string } & Omit<ComponentProps<typeof DialogTitle>, 'className' | 'render'>) {
+  const { Title: DialogTitle } = useContext(Parts)
   return <DialogTitle className={`text-lg leading-snug font-semibold tracking-tight ${className}`} {...rest} />
 }
 
 /** Says what the dialog is for (a `p`). */
 export function GlassDialogDescription({ className = '', ...rest }: { className?: string } & Omit<ComponentProps<typeof DialogDescription>, 'className' | 'render'>) {
+  const { Description: DialogDescription } = useContext(Parts)
   return <DialogDescription className={`-mt-2.5 text-sm leading-relaxed opacity-70 ${className}`} {...rest} />
 }
 
@@ -181,6 +212,7 @@ export function GlassDialogFooter({ className = '', ...rest }: { className?: str
  * form closes the dialog once it is valid.
  */
 export function GlassDialogClose({ variant = 'quiet', className = '', type, action, ...rest }: GlassDialogCloseProps) {
+  const { Close: DialogClose } = useContext(Parts)
   const look = `${ACTION} ${LOOK[variant]} ${className}`
   // A press lights the pane where it lands, as a choice in a menu does.
   if (type === 'submit') return <button data-glass-pick="" type="submit" className={look} {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)} />
