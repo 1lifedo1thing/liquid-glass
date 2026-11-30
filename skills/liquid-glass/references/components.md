@@ -1416,7 +1416,7 @@ export default function Demo() {
 
 Over a still backdrop, like the wallpaper here, the card needs no `live`. Like every glass in the kit it repaints only when something changes, and draws nothing at rest. Turn `live` on only when content moves behind the card, as with the rows of colour above: the card then draws every frame while it is on screen.
 
-The rim pulls what is behind towards the card's centre, by 6.5% of the viewport, fading over half the card, so type and colour stretch along the edge. The face then frosts the bent picture with a 5 px blur (`blur`) and covers it with a tint (`tint`): 70% white on a light page, 70% black on a dark one. A 1.3 px white line runs inside the rim; there is no colour split or light, only a soft drop shadow. Unlike a button, the card stays still under the pointer: it holds content, it does not swell. Size and padding come from your classes, and the glass takes the card's corners: `rounded-[28px]` by default, any `rounded-*` class to change them. Text on clear glass follows the tone the glass ends up (`data-glass-tone`), so it reads on light and dark backdrops. For a coloured card, use `material="tinted"` with a `bg-*` class.
+The rim pulls what is behind towards the card's centre, by 6.5% of the viewport, fading fast, close to the edge, so type and colour stretch along it. The face then frosts the bent picture with a 3 px blur (`blur`), makes its colours 1.5 times as vivid and covers it with a tint (`tint`): 60% white on a light page, 62% of a dark grey on a dark one. A hairline runs inside the rim, black on light glass and white on dark; there is no colour split or light, only a soft drop shadow. Unlike a button, the card stays still under the pointer: it holds content, it does not swell. Size and padding come from your classes, and the glass takes the card's corners: `rounded-[28px]` by default, any `rounded-*` class to change them. Text on clear glass follows the tone the glass ends up (`data-glass-tone`), so it reads on light and dark backdrops. For a coloured card, use `material="tinted"` with a `bg-*` class.
 
 ## API reference
 
@@ -1424,8 +1424,8 @@ The rim pulls what is behind towards the card's centre, by 6.5% of the viewport,
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | — | The card's content. |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | Clear bends what is behind; tinted uses the background colour. |
-| `tint` | `number` | `0.7` | Clear glass only: how much tint covers the backdrop (0–1): white on a light page, black on a dark one. |
-| `blur` | `number` | `5` | Clear glass only: how much the backdrop is frosted, in px like CSS `blur()`. `0` shows it sharp. |
+| `tint` | `number` | `0.6 / 0.62` | Clear glass only: how much tint covers the backdrop (0–1): white on a light page (0.6), a dark grey on a dark one (0.62). Yours applies to both. |
+| `blur` | `number` | `3` | Clear glass only: how much the backdrop is frosted, in px like CSS `blur()`. `0` shows it sharp. |
 | `live` | `boolean` | `false` | Repaint the backdrop every frame, for content that moves behind the card. |
 | `className` | `string` | — | Size, padding, corners (`rounded-*`) and, for tinted glass, colour (`bg-*`). |
 | `…rest` | `div attributes` | — | Passed to the `<div>` (`role`, `aria-label`, `onClick`…). |
@@ -2537,7 +2537,7 @@ import {
 </GlassPopover>
 ```
 
-The popover settles around the button, the button in its middle (`over="edge"` grows it from the button's own edge instead, downwards unless `side` says otherwise). Around the button it stays where it is instead of flipping, so keep the button away from the top and bottom of the screen. Opening, the label goes and a surface comes out of the button, in Card's glass from the first frame; its own weight throws it a little way and it comes up into place from below (`from="top"` on `GlassPopover`: down from above), it lands a little past its size and settles, and its corners come last. The content is inside from the start, moves with the glass on both sides, and fades up and sharpens as the glass arrives. The press's light grows with it and reaches the content, and the shadow goes along. Closing is a calmer motion of its own: the content fades first, the surface slides back into the button and slows as it lands, and the button swells a little as it takes it while its label comes back letter by letter. A press on a Close part lights the surface where it lands, and that light goes into the button with it and fades there. While it is out the button is hidden, so it closes by a press outside, Escape or a Close part.
+The popover settles around the button, the button in its middle (`over="edge"` grows it from the button's own edge instead, downwards unless `side` says otherwise). Around the button it stays where it is instead of flipping, so keep the button away from the top and bottom of the screen. Opening, the label goes and a surface comes out of the button, in its own frosted glass from the first frame; its own weight throws it a little way and it comes up into place from below (`from="top"` on `GlassPopover`: down from above), it lands a little past its size and settles, and its corners come last. The content is inside from the start, moves with the glass on both sides, and fades up and sharpens as the glass arrives. The press's light grows with it and reaches the content, and the shadow goes along. Closing is a calmer motion of its own: the content fades first, the surface slides back into the button and slows as it lands, and the button swells a little as it takes it while its label comes back letter by letter. A press on a Close part lights the surface where it lands, and that light goes into the button with it and fades there. While it is out the button is hidden, so it closes by a press outside, Escape or a Close part.
 
 ## Your own surface
 
@@ -3219,3 +3219,242 @@ const layers: GlassSearchLayer[] = [
 - Without WebGL2 it is a plain frosted field with round buttons at its end.
 
 Source: https://liquidglass.onemorethink.dev/docs/search
+
+# GlassDialog
+
+> A pane of glass that rises over the whole page: the page dims and waits, the pane comes up in the middle of the screen in Card's frosted glass, a little past its size, then settled, and keeps the focus until it is closed.
+
+```tsx
+import { Pencil } from 'lucide-react'
+import { useState } from 'react'
+
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Press it: the page dims and a pane of glass rises in the middle of the screen, a little past
+// its size, then settled. Focus lands in the field with the name selected; Enter saves, and
+// Escape, Cancel or a press outside closes it and gives focus back to the button.
+// Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [name, setName] = useState('Spring launch')
+  return (
+    <div className="relative isolate flex h-[22rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassDialog>
+        <GlassDialogTrigger size="lg" icon={<Pencil />} iconPosition="start">
+          {name}
+        </GlassDialogTrigger>
+        <GlassDialogContent>
+          <GlassDialogTitle>Rename board</GlassDialogTitle>
+          <GlassDialogDescription>Everyone on the team will see the new name.</GlassDialogDescription>
+          {/* A form with method="dialog" closes the dialog when it is submitted, and only if it is valid. */}
+          <form method="dialog" className="flex flex-col gap-4" onSubmit={(event) => setName(String(new FormData(event.currentTarget).get('name')).trim())}>
+            <input
+              name="name"
+              aria-label="Board name"
+              defaultValue={name}
+              required
+              autoComplete="off"
+              className="h-11 rounded-2xl bg-current/8 px-4 outline-none placeholder:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF]"
+            />
+            <GlassDialogFooter>
+              <GlassDialogClose>Cancel</GlassDialogClose>
+              <GlassDialogClose type="submit" variant="solid">
+                Save
+              </GlassDialogClose>
+            </GlassDialogFooter>
+          </form>
+        </GlassDialogContent>
+      </GlassDialog>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A task the rest of the page should wait for: renaming something, a short form, a choice that needs a sentence of context.
+- Something that can be opened from anywhere: a menu item, a keyboard shortcut, your own code. It belongs to the page, not to one button.
+
+**Not for**
+
+- A little more about one control: use Popover, which comes out of its button and leaves the page usable.
+- A list of actions: use Menu or Dropdown Menu. Picking a value: use Select.
+- News that asks nothing of the visitor (saved, copied): do not take the page away for it.
+
+```bash
+npx shadcn@latest add https://liquidglass.onemorethink.dev/r/dialog.json
+```
+
+> The behaviour (the top layer, the inert page, the focus trap, Escape, the outside press, forms, ARIA) comes from UI SDK, so Dialog needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+  GlassDialogTrigger,
+} from '@/components/liquid-glass/glass-dialog'
+
+<GlassDialog>
+  <GlassDialogTrigger>Archive</GlassDialogTrigger>
+  <GlassDialogContent>
+    <GlassDialogTitle>Archive this board?</GlassDialogTitle>
+    <GlassDialogDescription>It leaves the sidebar. You can bring it back from Settings.</GlassDialogDescription>
+    <GlassDialogFooter>
+      <GlassDialogClose>Cancel</GlassDialogClose>
+      <GlassDialogClose variant="solid" onClick={archive}>Archive</GlassDialogClose>
+    </GlassDialogFooter>
+  </GlassDialogContent>
+</GlassDialog>
+```
+
+The page dims and stops answering, and the pane comes up in the middle of the screen: it fades up as it grows from a little under its size, lands a little past it and settles. It wears the glass of every surface that opens over the page (a Popover, a Menu, the list of a Select), tuned so that what is on the pane reads over a page of text: a 60% tint (white, or black on a dark page), a 10 px frost in place of Card's 3, and a rim that bends the page it covers, close to the edge. It takes Card's `tint`, `blur` and `optics`, and its text follows the tone of the glass. It only fades and grows about its own middle and never slides, so the page the glass shows is the page behind it at every moment. Closing is quicker than opening: the pane sinks a little and goes, and the dim lifts with it. A press on a Close part lights the pane where it lands. The trigger is a GlassButton and takes its props (`material`, `size`, `icon`); `asChild` puts it on an element of your own.
+
+## Forms
+
+Put a `<form method="dialog">` in the pane and give the main action `type="submit"`: the form closes the dialog when it is submitted, and only once it is valid, so Enter in a field saves. The submit button's `value` comes back as `details.returnValue` in `onOpenChange`. Focus starts in the first field with its text selected; `initialFocus` on the content picks another place. The example at the top of the page is such a form.
+
+```tsx
+<GlassDialogContent>
+  <GlassDialogTitle>Rename board</GlassDialogTitle>
+  <form method="dialog" onSubmit={(event) => rename(new FormData(event.currentTarget))}>
+    <input name="name" required defaultValue={name} />
+    <GlassDialogFooter>
+      <GlassDialogClose>Cancel</GlassDialogClose>
+      <GlassDialogClose type="submit" variant="solid">Save</GlassDialogClose>
+    </GlassDialogFooter>
+  </form>
+</GlassDialogContent>
+```
+
+## Opening it yourself
+
+A dialog does not need a trigger. Control it with `open` and `onOpenChange`, or create a controller and open it from anywhere: a menu item, a row of a table, your own code. `controller.open()` returns a Promise that resolves when the dialog closes, with the reason and the `returnValue`. Focus goes back to wherever it was before the dialog opened.
+
+```tsx
+import { createDialogController, GlassDialog, GlassDialogContent } from '@/components/liquid-glass/glass-dialog'
+
+const [rename] = useState(() => createDialogController())
+
+<GlassMenu>
+  <GlassMenuTrigger aria-label="More" className="w-12 px-0"><Ellipsis /></GlassMenuTrigger>
+  <GlassMenuContent>
+    <GlassMenuItem onSelect={() => rename.open()}>Rename…</GlassMenuItem>
+  </GlassMenuContent>
+</GlassMenu>
+
+<GlassDialog controller={rename}>
+  <GlassDialogContent>…</GlassDialogContent>
+</GlassDialog>
+```
+
+## Inside a frame
+
+`inline` on `GlassDialogContent` keeps the pane and its dim inside the positioned box around the dialog instead of over the page: an app preview, a panel, a card. Pair it with `modal="trap-focus"`, which keeps Tab inside the pane and leaves the page around the frame usable.
+
+### An album in its own frame
+
+```tsx
+import { Link2 } from 'lucide-react'
+import { useState } from 'react'
+
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
+
+const photos = ['#0a84ff', '#ff6b3d', '#ffd60a', '#30d158', '#bf5af2', '#ff375f', '#64d2ff', '#ff9f0a']
+
+// An album in a frame of its own, as an app preview would be. `inline` keeps the dialog and its
+// dim inside the frame (the nearest positioned box), and `modal="trap-focus"` leaves the page
+// around it usable. The pane's rim bends the photos it covers: flat colour, plain DOM.
+// (The frame clips instead of hiding its overflow: a box that hides it can still be scrolled,
+// and focus moving to the button would scroll it by the few px its glass reaches past the edge.)
+export default function Demo() {
+  const [copied, setCopied] = useState(false)
+  return (
+    <div className="relative isolate flex h-[26rem] w-full max-w-xl items-end justify-center overflow-clip rounded-[28px] bg-white pb-8 text-neutral-900 dark:bg-neutral-900 dark:text-white">
+      <div aria-hidden className="absolute inset-0 -z-10 flex flex-col p-5">
+        <div className="flex items-baseline justify-between px-1 pb-4">
+          <span className="text-lg font-semibold tracking-tight">Lisbon, May</span>
+          <span className="text-sm opacity-60">8 photos</span>
+        </div>
+        <div className="grid flex-1 grid-cols-4 gap-3">
+          {photos.map((colour) => (
+            <span key={colour} className="rounded-2xl" style={{ background: colour }} />
+          ))}
+        </div>
+      </div>
+      <GlassDialog modal="trap-focus">
+        <GlassDialogTrigger size="lg" icon={<Link2 />} iconPosition="start">
+          {copied ? 'Link copied' : 'Share album'}
+        </GlassDialogTrigger>
+        <GlassDialogContent inline>
+          <GlassDialogTitle>Share this album</GlassDialogTitle>
+          <GlassDialogDescription>Anyone with the link can see all 8 photos. You can turn it off at any time.</GlassDialogDescription>
+          <GlassDialogFooter>
+            <GlassDialogClose>Not now</GlassDialogClose>
+            <GlassDialogClose variant="solid" onClick={() => setCopied(true)}>
+              Copy link
+            </GlassDialogClose>
+          </GlassDialogFooter>
+        </GlassDialogContent>
+      </GlassDialog>
+    </div>
+  )
+}
+```
+
+## Long content
+
+The pane is never a scroll box itself: the glass is drawn a little past its edge, and a scroll box would cut it. It is a column no taller than the screen, so give the part that should scroll `min-h-0 overflow-y-auto` and keep the title and the actions outside it.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean, details) => void` | — | On `GlassDialog`: control the dialog yourself, or let it keep its own state. `details.reason` says why it changed and `details.returnValue` what closed it. |
+| `modal` | `boolean \| 'trap-focus'` | `true` | `true`: the page is inert and does not scroll. `trap-focus`: Tab stays in the pane, the page still scrolls and takes presses. `false`: a pane beside the page, with no dim. |
+| `dismissible` | `boolean` | `true` | Whether Escape and a press outside close it. `false` while a form has unsaved changes; `onDismissAttempt` then tells you someone tried. |
+| `controller` | `DialogController` | — | From `createDialogController()`: opens and closes the dialog from anywhere, and connects triggers outside it. |
+| `GlassDialogTrigger material / size / icon / iconPosition / tint / pull` | `GlassButton props` | — | The trigger is a GlassButton: clear glass, `md`, by default. |
+| `GlassDialogTrigger asChild` | `boolean` | `false` | Put the trigger on its single child (your own button, a `GlassButtonGroupItem`) instead of a GlassButton. |
+| `GlassDialogTrigger shortcut` | `string` | — | Keys that open it, as `mod+k` (Command on Apple platforms, Control elsewhere). |
+| `GlassDialogContent dim` | `number` | `0.3` | How dark the page goes behind the pane, 0–1. `0` leaves it as it is. |
+| `GlassDialogContent tint / blur / optics` | `number / number / GlassOptics` | `0.6 / 10.25` | The pane's glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning. |
+| `GlassDialogContent inline` | `boolean` | `false` | Keep the pane and its dim inside the positioned box around the dialog instead of over the page. |
+| `GlassDialogContent initialFocus / finalFocus` | `string \| Element \| () => Element` | — | Where focus goes as it opens (default: the first focusable element) and after it closes (default: where it was). |
+| `GlassDialogContent className` | `string` | — | Classes for the pane: `w-[min(28rem,calc(100%-2rem))]`, `rounded-[28px]`, `p-6`, `gap-4` by default. |
+| `GlassDialogTitle / GlassDialogDescription` | `className` | — | Name the dialog and say what it is for. |
+| `GlassDialogFooter` | `className` | — | The row of actions: side by side from the right, stacked on a phone. |
+| `GlassDialogClose variant` | `'quiet' \| 'solid'` | `'quiet'` | A soft button in the pane's own tone, or the main action. It closes the dialog; `onClick` runs as it does. |
+| `GlassDialogClose type / value / action` | `'submit' / string / () => unknown` | — | `type="submit"` submits the `<form method="dialog">` around it. `value` is reported as the `returnValue`. An `action` that returns a Promise keeps the dialog open, and the button pending, until it settles. |
+
+## Accessibility
+
+- A modal `dialog` named by its title and described by its description: always give it a `GlassDialogTitle`.
+- Focus moves into the pane as it opens and Tab stays inside it; the rest of the page is inert and does not scroll.
+- Escape, a press outside and every Close part close it, and focus returns to the trigger, or to where it was.
+- An icon-only trigger or Close part needs an `aria-label`.
+- With reduced motion the pane only fades. Without WebGL2 it is a plain frosted panel.
+
+Source: https://liquidglass.onemorethink.dev/docs/dialog

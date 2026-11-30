@@ -62,10 +62,13 @@ export type GlassLens = {
     fade?: { amount: number; reach: number }
     /**
      * The blob's own glass, when it is not the body's: tint cover (0–1), frost in CSS px, the
-     * bend's falloff and depth (as `tune.bendCurve` / `tune.bendDepth`) and a white rim line
+     * bend's falloff and depth (as `tune.bendCurve` / `tune.bendDepth`) and a rim line
      * (opacity, width in CSS px). It casts no shadow then, and the two glasses melt at the neck.
+     * `color` is its tint colour (left out: the body's `color`), `saturation` how vivid what
+     * shows through it is (left out: the lens's own) and `borderShade` the line's grey, from
+     * 0 black to 1 white (left out: white).
      */
-    material?: { frost: number; blur: number; bendCurve: number; bendDepth: number; borderAlpha: number; borderWidth: number }
+    material?: { frost: number; blur: number; bendCurve: number; bendDepth: number; borderAlpha: number; borderWidth: number; color?: Rgb; saturation?: number; borderShade?: number }
   }
   /** Bevel width (design units). */
   bevel: number
@@ -118,6 +121,17 @@ export type GlassLens = {
      * and the frost blurs the bent picture. `refract`, `magnify` and the bend band are then unused.
      */
     radial?: number
+    /**
+     * Bezel bend, as Glisse's glass bends a picture (github.com/0kzh/glisse, MIT): a point a share
+     * x of the bevel's width in from the edge shows what lies `bend × (1 − √((2 − x) x))` further
+     * in, along the way in from the rim. `depth` is the bevel's width and `bend` the pull at the
+     * very edge, both in CSS px (a bevel as wide as half the glass is a dome: a lens; a negative
+     * bend pulls outwards). `zoom` magnifies about the centre (1 = not at all). `split` is how far
+     * apart the colours are read along the bend, as a share of it (Glisse: 0.2 × its dispersion).
+     * `shine` is the light on the rim, 0–1: a white line 1.2px wide, lit from the upper left and,
+     * as its echo, the lower right. `refract`, `magnify`, `radial` and the bend band are then unused.
+     */
+    bezel?: { depth: number; bend: number; zoom?: number; split?: number; shine?: number }
   }
   /**
    * What the rim mirrors, while the glass is clear: the page around it (see MIRROR). `paint` draws it into a context
@@ -800,12 +814,15 @@ uniform sampler2D uBack, uFront;
 uniform float uTextured, uRefract, uMag, uDisp, uBlurCenter, uBlurEdge, uBlurShift, uFrost, uFrostBlur, uFrostMix;
 uniform float uFrostEdge, uSaturation, uBendCurve, uEdgeBand;
 uniform vec2 uRadial;
+uniform vec4 uBezel;
+uniform float uBezelShine;
 uniform vec4 uGlow;
 uniform vec2 uGlowHalo;
 uniform float uGlowBlob;
 uniform vec4 uLight;
 uniform vec4 uBlobMat;
-uniform vec3 uBlobLine;
+uniform vec4 uBlobLine;
+uniform vec4 uBlobLook;
 // The frost of large glass, worked out beforehand at a fraction of the size (FROST_PASS in the
 // engine). uFrostPass.x: 0 = no such picture, the frost is worked out here as ever; 1 = this draw
 // is that picture; 2 = this draw reads it. Then how many pixels one of its texels covers each
@@ -1195,7 +1212,56 @@ void main() {
   vec2 dir = normalize(vec2(shape(local + vec2(e, 0.0)) - dist, shape(local + vec2(0.0, e)) - dist) + 1e-6);
 
   vec3 glass;
-  if (uTextured > 0.5 && (uRadial.x > 0.0 || uRadial.y > 0.0)) {
+  if (uTextured > 0.5 && uBezel.x > 0.0) {
+    // Bezel bend (Glisse's optics, MIT). uBezel: the bevel's width, the pull at the very edge
+    // (design units), the zoom, and how far apart the colours are read along the pull.
+    // The way in from the rim turns smoothly round each corner: that of a shape whose corners
+    // are at least as round as the bevel is wide (the field; see uFieldRadius).
+    float fd = field(local);
+    vec2 way = normalize(vec2(field(local + vec2(e, 0.0)) - fd, field(local + vec2(0.0, e)) - fd) + 1e-6);
+    float x = clamp(-dist / uBezel.x, 0.0, 1.0);
+    float pull = uBezel.y * (1.0 - sqrt((2.0 - x) * x));
+    vec2 middle = uCenter + vec2(uBodyX, 0.0);
+    vec2 base = middle + (local - vec2(uBodyX, 0.0)) / uBezel.z - way * pull;
+    vec2 spread = way * pull * uBezel.w;
+    // (Read apart by under a fifth of a device px, the colours are one reading.)
+    bool split = dot(spread, spread) * uUnit * uUnit >= 0.04;
+    if (frostBlur > 0.0 && dist < frostReach) {
+      // Frosted: each colour gathers its own patch, where the weight of its readings lies.
+      // (Deep in large glass it is read from the frost's own picture, as on every other bend.)
+      float deep = frostDeep(dist);
+      vec3 frost = deep > 0.0 ? frostPicture() : vec3(0.0);
+      if (deep < 1.0) {
+        vec3 here = split
+          ? vec3(frosted(base + spread * 0.7778, frostBlur).r, frosted(base, frostBlur).g, frosted(base - spread * 0.7778, frostBlur).b)
+          : frosted(base, frostBlur);
+        frost = mix(here, frost, deep);
+      }
+      if (pre) {
+        outColor = vec4(frost, 1.0);
+        return;
+      }
+      glass = frost;
+    } else if (split) {
+      // Seven readings along the bend: red weighted to the far end, blue to the near, green
+      // between, each as soft as the readings are apart, so the colours run into each other.
+      float wide = max(log2(max(length(spread) * uUnit / 3.0, 1.0)), 0.0);
+      vec3 a = backdrop(toUv(base + spread), wide);
+      vec3 b = backdrop(toUv(base + spread * 0.6667), wide);
+      vec3 c = backdrop(toUv(base + spread * 0.3333), wide);
+      vec3 d = backdrop(toUv(base), wide);
+      vec3 f = backdrop(toUv(base - spread * 0.3333), wide);
+      vec3 g = backdrop(toUv(base - spread * 0.6667), wide);
+      vec3 k = backdrop(toUv(base - spread), wide);
+      glass = vec3(
+        (a.r + b.r * 0.6667 + c.r * 0.3333) * 0.5,
+        (b.g * 0.3333 + c.g * 0.6667 + d.g + f.g * 0.6667 + g.g * 0.3333) / 3.0,
+        (f.b * 0.3333 + g.b * 0.6667 + k.b) * 0.5);
+    } else {
+      glass = backdrop(toUv(base), 0.0);
+    }
+    if (uSaturation != 1.0) glass = max(mix(vec3(dot(glass, vec3(0.2126, 0.7152, 0.0722))), glass, uSaturation), 0.0);
+  } else if (uTextured > 0.5 && (uRadial.x > 0.0 || uRadial.y > 0.0)) {
     // Radial bend, then frost: the old SVG card's rim.
     float ratio = radialRatio(dist);
     float sharpLod = max(uBlurShift, 0.0);
@@ -1243,8 +1309,9 @@ void main() {
     } else {
       glass = bent(at, bend, split, lod);
     }
-    // Vibrancy: what shows through, more (or less) saturated.
-    if (uSaturation != 1.0) glass = max(mix(vec3(dot(glass, vec3(0.2126, 0.7152, 0.0722))), glass, uSaturation), 0.0);
+    // Vibrancy: what shows through, more (or less) saturated; a blob's own glass has its own.
+    float vivid = mix(uSaturation, uBlobLook.w, own);
+    if (vivid != 1.0) glass = max(mix(vec3(dot(glass, vec3(0.2126, 0.7152, 0.0722))), glass, vivid), 0.0);
   } else {
     // Tinted glass: its own colour in the middle, thinning towards the rim.
     glass = mix(uSurface, uColor, 1.0 - edge * uEdgeClear);
@@ -1263,7 +1330,7 @@ void main() {
   vec3 seenThrough = glass;
 
   // Frosted resting state: a still lens is the flat highlight colour.
-  glass = mix(glass, uColor, frostCover * step(0.5, uTextured));
+  glass = mix(glass, mix(uColor, uBlobLook.rgb, own), frostCover * step(0.5, uTextured));
   // Melted into a neighbour (COHESION), the glass turns into that one's tint or colour across the
   // bridge. Clear glass beside tinted turns all the way by the line, for the tinted side cannot
   // draw what lies behind: that one keeps its own look, and the clear side meets it there.
@@ -1382,8 +1449,17 @@ void main() {
   glass = mix(glass, lineColor, smoothstep(-lineWidth - aa, -lineWidth + aa, dist) * lineAlpha);
   // An outline on the very edge, over that line: what is left of the line shows just inside it.
   if (uOutlineWidth > 0.0) glass = mix(glass, uOutline.rgb, smoothstep(-uOutlineWidth - aa, -uOutlineWidth + aa, dist) * uOutline.a);
-  // ...and the white line of a blob with its own glass.
-  glass = mix(glass, vec3(1.0), smoothstep(-uBlobLine.x - aa, -uBlobLine.x + aa, dist) * uBlobLine.y * own);
+  // The light on a bezel's rim (Glisse's, as iOS draws it): a line brightest at the very edge
+  // and gone 1.22px in, slightly bowed. A light from the upper left lights the left side and the
+  // top, its echo the right side and the bottom; it fades out over the corners between and is a
+  // little wider on the two it faces.
+  if (uBezelShine > 0.0) {
+    float toLight = abs(dir.x + dir.y);
+    float along = max(-dist, 0.0) / (1.22 * uCssPx * sqrt(max(1.0, toLight)));
+    if (along < 1.0) glass = mix(glass, vec3(1.0), uBezelShine * pow(min(1.0, toLight), 1.5) * (1.0 - pow(along, 1.5)));
+  }
+  // ...and the line of a blob with its own glass, in its own shade.
+  glass = mix(glass, vec3(uBlobLine.w), smoothstep(-uBlobLine.x - aa, -uBlobLine.x + aa, dist) * uBlobLine.y * own);
   vec4 col = mix(outsideCol, vec4(clamp(glass, 0.0, 1.0), 1.0), mask * cover);
   // Front layer (selected labels) sits on the frosted pill and fades as the lens clears.
   vec4 fg = texture(uFront, gl_FragCoord.xy / uSize) * mask * cover * uFrost * step(0.5, uTextured);
@@ -2240,6 +2316,10 @@ function createEngine(): GlassEngine | null {
     // Radial bend: a share of the viewport per axis, as the SVG card's map was.
     const radial = Math.max(0, r?.radial ?? 0)
     set('uRadial', (radial * window.innerWidth) / unit, (radial * window.innerHeight) / unit)
+    // Bezel bend: the bevel's width and the pull at the edge, in design units.
+    const bezel = r?.bezel && r.bezel.depth > 0 ? r.bezel : undefined
+    set('uBezel', bezel ? bezel.depth / unit : 0, bezel ? bezel.bend / unit : 0, bezel ? clamp(bezel.zoom ?? 1, 0.25, 8) : 1, bezel ? Math.max(0, bezel.split ?? 0) : 0)
+    set('uBezelShine', bezel ? clamp(bezel.shine ?? 0) : 0)
     set('uCssPx', 1 / unit)
     set('uSize', devW, devH)
     set('uUnit', unit * dpr)
@@ -2248,7 +2328,8 @@ function createEngine(): GlassEngine | null {
     set('uHalf', Math.max(m.hx / unit, 0.5), Math.max(m.hy / unit, 0.5))
     const radius = Math.max(0, Math.min(m.radius, m.hx - 0.5, m.hy - 0.5) / unit)
     set('uRadius', radius)
-    const band = r ? (m.band ?? 0) : 0
+    // (A bezel turns its way in round corners at least as round as it is wide.)
+    const band = r ? (bezel ? bezel.depth / unit : (m.band ?? 0)) : 0
     set('uBand', band)
     set('uFieldRadius', Math.min(Math.max(radius, band), Math.max(0, (Math.min(m.hx, m.hy) - 0.5) / unit)))
     set('uBodyX', m.bodyX / unit)
@@ -2264,7 +2345,10 @@ function createEngine(): GlassEngine | null {
     set('uBlobFade', blob?.fade?.amount ?? 0, blob?.fade?.reach ?? 0.5)
     const mat = blob?.material
     set('uBlobMat', clamp(mat?.frost ?? 0), Math.max(0, mat?.blur ?? 0) / unit, Math.max(0.05, mat?.bendCurve ?? 1.6), 0.35 * Math.max(0.05, mat?.bendDepth ?? 1))
-    set('uBlobLine', Math.max(0, mat?.borderWidth ?? 0) / unit, clamp(mat?.borderAlpha ?? 0), mat ? 1 : 0)
+    set('uBlobLine', Math.max(0, mat?.borderWidth ?? 0) / unit, clamp(mat?.borderAlpha ?? 0), mat ? 1 : 0, clamp(mat?.borderShade ?? 1))
+    // (Without a colour or a saturation of its own, the blob's glass has the body's.)
+    const look = mat?.color ?? m.color
+    set('uBlobLook', look[0], look[1], look[2], Math.max(0, mat?.saturation ?? m.tune?.saturation ?? 1))
     set('uBevel', Math.max(m.bevel, 2))
     const k = m.tune ?? {}
     set('uRim', 0.55 * m.strength * (k.rim ?? 1))

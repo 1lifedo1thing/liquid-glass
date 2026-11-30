@@ -106,8 +106,8 @@ const defaults = () => ({
   'glass.outlineAlpha': 0.13,
   'glass.outlineAlphaDark': 0.13,
   'glass.outlineWidth': 0.85,
-  'glass.borderAlpha': 0.27,
-  'glass.borderAlphaDark': 0.27,
+  'glass.borderAlpha': 0,
+  'glass.borderAlphaDark': 0,
   'glass.borderWidth': 0,
   'glass.shadow': 1.74,
   'glass.shadowSoftness': 4.17,
@@ -270,7 +270,7 @@ const COPY = {
 }
 
 // Bumped when the set of values changes, so stale saved ones do not override the kit's.
-const STORE = 'glass-search-tuning-21'
+const STORE = 'glass-search-tuning-22'
 
 const files = ['Friday khutbah notes.md', 'Hajj checklist.pdf', 'Nawawi forty hadith.pdf', 'Ramadan plan.md', 'Sirah reading list.md', 'Zakat sheet.xlsx']
 
