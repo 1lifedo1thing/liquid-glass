@@ -10,11 +10,11 @@
 //     <GlassAccordionPrevious />
 //     <GlassAccordionNext />
 //     <GlassAccordionList>
-//       <GlassAccordionItem value="display">
-//         <GlassAccordionTrigger>Display</GlassAccordionTrigger>
-//         <GlassAccordionContent>Brighter, with deeper blacks.</GlassAccordionContent>
+//       <GlassAccordionItem value="salah">
+//         <GlassAccordionTrigger>Salah</GlassAccordionTrigger>
+//         <GlassAccordionContent>Five prayers a day, facing the Kaaba.</GlassAccordionContent>
 //       </GlassAccordionItem>
-//       <GlassAccordionItem value="battery">…</GlassAccordionItem>
+//       <GlassAccordionItem value="sawm">…</GlassAccordionItem>
 //     </GlassAccordionList>
 //     <GlassAccordionClose />
 //   </GlassAccordion>
@@ -27,10 +27,10 @@
 // and part to let one open, for questions and answers. Its items are the accordion's own
 // children, with no list and no buttons, and pressing an open tile closes it:
 //
-//   <GlassAccordion variant="tiles" defaultValue={['shipping']}>
-//     <GlassAccordionItem value="shipping">
-//       <GlassAccordionTrigger>How long does shipping take?</GlassAccordionTrigger>
-//       <GlassAccordionContent>Two to four working days.</GlassAccordionContent>
+//   <GlassAccordion variant="tiles" defaultValue={['hours']}>
+//     <GlassAccordionItem value="hours">
+//       <GlassAccordionTrigger>When does the fast begin and end?</GlassAccordionTrigger>
+//       <GlassAccordionContent>From dawn until sunset.</GlassAccordionContent>
 //     </GlassAccordionItem>
 //   </GlassAccordion>
 //

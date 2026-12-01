@@ -2210,7 +2210,7 @@ async function remove() {
       {
         type: 'when',
         use: [
-          t('A short list of things to look at one at a time, each with a few lines to say: the features of a product on a landing page, the steps of a tour beside a picture.', 'Teker teker bakılacak, her birinin söyleyecek birkaç satırı olan kısa bir liste: tanıtım sayfasında bir ürünün özellikleri, bir görselin yanında bir turun adımları.'),
+          t('A short list of things to look at one at a time, each with a few lines to say: the five pillars of Islam, the features of a product on a landing page, the steps of a tour beside a picture.', 'Teker teker bakılacak, her birinin söyleyecek birkaç satırı olan kısa bir liste: İslam\'ın beş şartı, tanıtım sayfasında bir ürünün özellikleri, bir görselin yanında bir turun adımları.'),
           t('Questions and answers, the sections of a settings page, the details of an order: use the tiles (`variant="tiles"`).', 'Sorular ve cevaplar, bir ayarlar sayfasının bölümleri, bir siparişin ayrıntıları: karoları kullan (`variant="tiles"`).'),
         ],
         avoid: [
@@ -2247,13 +2247,13 @@ async function remove() {
   <GlassAccordionNext />
 
   <GlassAccordionList>
-    <GlassAccordionItem value="display">
-      <GlassAccordionTrigger>Display</GlassAccordionTrigger>
-      <GlassAccordionContent>Brighter, with deeper blacks.</GlassAccordionContent>
+    <GlassAccordionItem value="salah">
+      <GlassAccordionTrigger>Salah</GlassAccordionTrigger>
+      <GlassAccordionContent>Five prayers a day, facing the Kaaba.</GlassAccordionContent>
     </GlassAccordionItem>
-    <GlassAccordionItem value="battery">
-      <GlassAccordionTrigger>Battery</GlassAccordionTrigger>
-      <GlassAccordionContent>A full day and most of the next.</GlassAccordionContent>
+    <GlassAccordionItem value="sawm">
+      <GlassAccordionTrigger>Sawm</GlassAccordionTrigger>
+      <GlassAccordionContent>The fast of Ramadan, from dawn until sunset.</GlassAccordionContent>
     </GlassAccordionItem>
   </GlassAccordionList>
 
@@ -2293,14 +2293,14 @@ async function remove() {
       {
         type: 'code',
         title: 'faq.tsx',
-        code: `<GlassAccordion variant="tiles" defaultValue={['shipping']}>
-  <GlassAccordionItem value="shipping">
-    <GlassAccordionTrigger>How long does shipping take?</GlassAccordionTrigger>
-    <GlassAccordionContent>Two to four working days.</GlassAccordionContent>
+        code: `<GlassAccordion variant="tiles" defaultValue={['hours']}>
+  <GlassAccordionItem value="hours">
+    <GlassAccordionTrigger>When does the fast begin and end?</GlassAccordionTrigger>
+    <GlassAccordionContent>From dawn until sunset.</GlassAccordionContent>
   </GlassAccordionItem>
-  <GlassAccordionItem value="returns">
-    <GlassAccordionTrigger>Can I send something back?</GlassAccordionTrigger>
-    <GlassAccordionContent>Yes, within 30 days.</GlassAccordionContent>
+  <GlassAccordionItem value="fitr">
+    <GlassAccordionTrigger>What is zakat al-fitr?</GlassAccordionTrigger>
+    <GlassAccordionContent>A charity given before the Eid prayer.</GlassAccordionContent>
   </GlassAccordionItem>
 </GlassAccordion>`,
       },

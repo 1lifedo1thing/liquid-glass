@@ -18,12 +18,12 @@ const fade = (col: number, row: number) => {
   return Math.min(1, Math.max(0, (1 - distance) / 0.45))
 }
 
-const features = [
-  { value: 'display', title: 'Display', text: 'Brighter outdoors, with deeper blacks and a refresh rate that follows what is on screen.' },
-  { value: 'camera', title: 'Camera', text: 'A larger sensor takes in twice the light, so a dim room still gives a sharp picture.' },
-  { value: 'battery', title: 'Battery', text: 'A full day and most of the next one. Half an hour on the charger brings back half of it.' },
-  { value: 'chip', title: 'Chip', text: 'Fast enough to cut a film on the train, and cool enough to do it on your lap.' },
-  { value: 'sound', title: 'Sound', text: 'Four speakers that follow how you hold it, and three microphones that leave the wind out.' },
+const pillars = [
+  { value: 'shahada', title: 'Shahada', text: 'The testimony that there is no god but Allah, and that Muhammad is His messenger.' },
+  { value: 'salah', title: 'Salah', text: 'Five prayers a day, at dawn, noon, afternoon, sunset and night, facing the Kaaba.' },
+  { value: 'zakat', title: 'Zakat', text: 'One fortieth of the savings held for a year, given to those in need.' },
+  { value: 'sawm', title: 'Sawm', text: 'The fast of Ramadan: no food or drink from dawn until sunset, for a month.' },
+  { value: 'hajj', title: 'Hajj', text: 'The pilgrimage to Mecca, once in a lifetime for those who are able to make it.' },
 ]
 
 // Press a pill: it grows into a card with its text while the others make room. The arrows step
@@ -42,16 +42,16 @@ export default function Demo() {
         ))}
       </div>
       <div className="flex flex-col gap-5">
-        <GlassAccordionPrevious aria-label="Previous feature" />
-        <GlassAccordionNext aria-label="Next feature" />
+        <GlassAccordionPrevious aria-label="Previous pillar" />
+        <GlassAccordionNext aria-label="Next pillar" />
       </div>
-      <GlassAccordionList aria-label="Features">
-        {features.map((feature) => (
-          <GlassAccordionItem key={feature.value} value={feature.value}>
-            <GlassAccordionTrigger>{feature.title}</GlassAccordionTrigger>
+      <GlassAccordionList aria-label="The five pillars of Islam">
+        {pillars.map((pillar) => (
+          <GlassAccordionItem key={pillar.value} value={pillar.value}>
+            <GlassAccordionTrigger>{pillar.title}</GlassAccordionTrigger>
             <GlassAccordionContent>
               <p>
-                <span className="font-medium">{feature.title}.</span> {feature.text}
+                <span className="font-medium">{pillar.title}.</span> {pillar.text}
               </p>
             </GlassAccordionContent>
           </GlassAccordionItem>
