@@ -3584,12 +3584,12 @@ const fade = (col: number, row: number) => {
   return Math.min(1, Math.max(0, (1 - distance) / 0.45))
 }
 
-const features = [
-  { value: 'display', title: 'Display', text: 'Brighter outdoors, with deeper blacks and a refresh rate that follows what is on screen.' },
-  { value: 'camera', title: 'Camera', text: 'A larger sensor takes in twice the light, so a dim room still gives a sharp picture.' },
-  { value: 'battery', title: 'Battery', text: 'A full day and most of the next one. Half an hour on the charger brings back half of it.' },
-  { value: 'chip', title: 'Chip', text: 'Fast enough to cut a film on the train, and cool enough to do it on your lap.' },
-  { value: 'sound', title: 'Sound', text: 'Four speakers that follow how you hold it, and three microphones that leave the wind out.' },
+const pillars = [
+  { value: 'shahada', title: 'Shahada', text: 'The testimony that there is no god but Allah, and that Muhammad is His messenger.' },
+  { value: 'salah', title: 'Salah', text: 'Five prayers a day, at dawn, noon, afternoon, sunset and night, facing the Kaaba.' },
+  { value: 'zakat', title: 'Zakat', text: 'One fortieth of the savings held for a year, given to those in need.' },
+  { value: 'sawm', title: 'Sawm', text: 'The fast of Ramadan: no food or drink from dawn until sunset, for a month.' },
+  { value: 'hajj', title: 'Hajj', text: 'The pilgrimage to Mecca, once in a lifetime for those who are able to make it.' },
 ]
 
 // Press a pill: it grows into a card with its text while the others make room. The arrows step
@@ -3608,16 +3608,16 @@ export default function Demo() {
         ))}
       </div>
       <div className="flex flex-col gap-5">
-        <GlassAccordionPrevious aria-label="Previous feature" />
-        <GlassAccordionNext aria-label="Next feature" />
+        <GlassAccordionPrevious aria-label="Previous pillar" />
+        <GlassAccordionNext aria-label="Next pillar" />
       </div>
-      <GlassAccordionList aria-label="Features">
-        {features.map((feature) => (
-          <GlassAccordionItem key={feature.value} value={feature.value}>
-            <GlassAccordionTrigger>{feature.title}</GlassAccordionTrigger>
+      <GlassAccordionList aria-label="The five pillars of Islam">
+        {pillars.map((pillar) => (
+          <GlassAccordionItem key={pillar.value} value={pillar.value}>
+            <GlassAccordionTrigger>{pillar.title}</GlassAccordionTrigger>
             <GlassAccordionContent>
               <p>
-                <span className="font-medium">{feature.title}.</span> {feature.text}
+                <span className="font-medium">{pillar.title}.</span> {pillar.text}
               </p>
             </GlassAccordionContent>
           </GlassAccordionItem>
@@ -3631,7 +3631,7 @@ export default function Demo() {
 
 **Use it for**
 
-- A short list of things to look at one at a time, each with a few lines to say: the features of a product on a landing page, the steps of a tour beside a picture.
+- A short list of things to look at one at a time, each with a few lines to say: the five pillars of Islam, the features of a product on a landing page, the steps of a tour beside a picture.
 - Questions and answers, the sections of a settings page, the details of an order: use the tiles (`variant="tiles"`).
 
 **Not for**
@@ -3665,13 +3665,13 @@ import {
   <GlassAccordionNext />
 
   <GlassAccordionList>
-    <GlassAccordionItem value="display">
-      <GlassAccordionTrigger>Display</GlassAccordionTrigger>
-      <GlassAccordionContent>Brighter, with deeper blacks.</GlassAccordionContent>
+    <GlassAccordionItem value="salah">
+      <GlassAccordionTrigger>Salah</GlassAccordionTrigger>
+      <GlassAccordionContent>Five prayers a day, facing the Kaaba.</GlassAccordionContent>
     </GlassAccordionItem>
-    <GlassAccordionItem value="battery">
-      <GlassAccordionTrigger>Battery</GlassAccordionTrigger>
-      <GlassAccordionContent>A full day and most of the next.</GlassAccordionContent>
+    <GlassAccordionItem value="sawm">
+      <GlassAccordionTrigger>Sawm</GlassAccordionTrigger>
+      <GlassAccordionContent>The fast of Ramadan, from dawn until sunset.</GlassAccordionContent>
     </GlassAccordionItem>
   </GlassAccordionList>
 
@@ -3703,24 +3703,24 @@ const fade = (col: number, row: number) => {
 
 const questions = [
   {
-    value: 'shipping',
-    question: 'How long does shipping take?',
-    answer: 'Two to four working days inside the country. You get a tracking link the moment the parcel leaves us.',
+    value: 'hours',
+    question: 'When does the fast begin and end?',
+    answer: 'It begins at dawn, with the call to the fajr prayer, and ends at sunset, with the call to maghrib.',
   },
   {
-    value: 'returns',
-    question: 'Can I send something back?',
-    answer: 'Yes, within 30 days and for any reason. The return label is in the box, and the refund goes out the day the parcel arrives.',
+    value: 'excused',
+    question: 'Who may leave the fast?',
+    answer: 'The sick and the traveller may leave it and make up the days later. Those who cannot fast at all feed a person in need for each day.',
   },
   {
-    value: 'gift',
-    question: 'Do you wrap gifts?',
-    answer: 'Tick the box at checkout. We wrap it in paper, add your note by hand and leave the price off the slip.',
+    value: 'fitr',
+    question: 'What is zakat al-fitr?',
+    answer: 'A small charity given for every member of the household before the Eid prayer, so that no one goes without on the day of Eid.',
   },
   {
-    value: 'help',
-    question: 'How do I reach a person?',
-    answer: 'Write to us from the order page. Someone answers within a working day, usually much sooner.',
+    value: 'zakat',
+    question: 'How is zakat worked out?',
+    answer: 'One fortieth of the savings above the nisab that have been held for a lunar year.',
   },
 ]
 
@@ -3739,7 +3739,7 @@ export default function Demo() {
           </span>
         ))}
       </div>
-      <GlassAccordion variant="tiles" defaultValue={['shipping']} className="max-w-md">
+      <GlassAccordion variant="tiles" defaultValue={['hours']} className="max-w-md">
         {questions.map((item) => (
           <GlassAccordionItem key={item.value} value={item.value}>
             <GlassAccordionTrigger>{item.question}</GlassAccordionTrigger>
@@ -3755,14 +3755,14 @@ export default function Demo() {
 `variant="tiles"` is the accordion for questions and answers. Its items are the accordion's own children, with no list and no buttons. Closed, the tiles lie against each other as one block: only its outer corners are round. Press a question and its tile steps 10 px away from its neighbours, all four of its corners round, and the corners that face it round with them. Its height opens on a spring that goes about a tenth past its size and settles; closing, it sinks as far under its rest height and comes back. The answer clears from a 2 px blur as it fades in. Pressing the open tile closes it, and `bounce={false}` lets the height settle without going past its size.
 
 ```tsx
-<GlassAccordion variant="tiles" defaultValue={['shipping']}>
-  <GlassAccordionItem value="shipping">
-    <GlassAccordionTrigger>How long does shipping take?</GlassAccordionTrigger>
-    <GlassAccordionContent>Two to four working days.</GlassAccordionContent>
+<GlassAccordion variant="tiles" defaultValue={['hours']}>
+  <GlassAccordionItem value="hours">
+    <GlassAccordionTrigger>When does the fast begin and end?</GlassAccordionTrigger>
+    <GlassAccordionContent>From dawn until sunset.</GlassAccordionContent>
   </GlassAccordionItem>
-  <GlassAccordionItem value="returns">
-    <GlassAccordionTrigger>Can I send something back?</GlassAccordionTrigger>
-    <GlassAccordionContent>Yes, within 30 days.</GlassAccordionContent>
+  <GlassAccordionItem value="fitr">
+    <GlassAccordionTrigger>What is zakat al-fitr?</GlassAccordionTrigger>
+    <GlassAccordionContent>A charity given before the Eid prayer.</GlassAccordionContent>
   </GlassAccordionItem>
 </GlassAccordion>
 ```

@@ -11,24 +11,24 @@ const fade = (col: number, row: number) => {
 
 const questions = [
   {
-    value: 'shipping',
-    question: 'How long does shipping take?',
-    answer: 'Two to four working days inside the country. You get a tracking link the moment the parcel leaves us.',
+    value: 'hours',
+    question: 'When does the fast begin and end?',
+    answer: 'It begins at dawn, with the call to the fajr prayer, and ends at sunset, with the call to maghrib.',
   },
   {
-    value: 'returns',
-    question: 'Can I send something back?',
-    answer: 'Yes, within 30 days and for any reason. The return label is in the box, and the refund goes out the day the parcel arrives.',
+    value: 'excused',
+    question: 'Who may leave the fast?',
+    answer: 'The sick and the traveller may leave it and make up the days later. Those who cannot fast at all feed a person in need for each day.',
   },
   {
-    value: 'gift',
-    question: 'Do you wrap gifts?',
-    answer: 'Tick the box at checkout. We wrap it in paper, add your note by hand and leave the price off the slip.',
+    value: 'fitr',
+    question: 'What is zakat al-fitr?',
+    answer: 'A small charity given for every member of the household before the Eid prayer, so that no one goes without on the day of Eid.',
   },
   {
-    value: 'help',
-    question: 'How do I reach a person?',
-    answer: 'Write to us from the order page. Someone answers within a working day, usually much sooner.',
+    value: 'zakat',
+    question: 'How is zakat worked out?',
+    answer: 'One fortieth of the savings above the nisab that have been held for a lunar year.',
   },
 ]
 
@@ -47,7 +47,7 @@ export default function Demo() {
           </span>
         ))}
       </div>
-      <GlassAccordion variant="tiles" defaultValue={['shipping']} className="max-w-md">
+      <GlassAccordion variant="tiles" defaultValue={['hours']} className="max-w-md">
         {questions.map((item) => (
           <GlassAccordionItem key={item.value} value={item.value}>
             <GlassAccordionTrigger>{item.question}</GlassAccordionTrigger>
