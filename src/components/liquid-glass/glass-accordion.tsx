@@ -89,6 +89,14 @@ const OPTICS: GlassOptics = {
   shadow: 0,
 }
 const DARK = { tintColor: '#000000', borderColor: '#ffffff', borderAlpha: 0.79 }
+/**
+ * The tiles travel over a page that stays where it is. Each takes its picture of that page this
+ * many px wider than itself and reads from it while it moves, instead of picturing the page
+ * again on every frame of the spring; a tile that goes further takes one more. The other tiles
+ * are left out of the picture: they lie beside it, not behind it, and they move too.
+ */
+const SLACK = 128
+const TILES = '[data-glass-accordion-item]'
 
 /**
  * A tile at rest, in CSS, so the first paint is right before any script runs. Alone at an end of
@@ -308,7 +316,7 @@ export function GlassAccordionItem({ children, className = '', style, ...rest }:
   return (
     <AccordionItem data-glass-host="" data-glass-accordion-item="" className={`${TILE} ${FALLBACK} ${className}`} style={{ ...glass?.look, ...(style as CSSProperties) }} {...rest}>
       {/* The glass layer must be the host's first child. */}
-      <GlassLayer material="clear" tint={glass?.tint ?? TINT} blur={glass?.blur ?? BLUR} swell={false} optics={glass?.optics ?? OPTICS} />
+      <GlassLayer material="clear" tint={glass?.tint ?? TINT} blur={glass?.blur ?? BLUR} swell={false} slack={SLACK} except={TILES} optics={glass?.optics ?? OPTICS} />
       {/* A slight shadow, under the glass: an outer box-shadow never paints inside its own box. */}
       <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[0_1px_2px_rgb(0_0_0/0.05)]" style={{ zIndex: -2 }} />
       {children}
