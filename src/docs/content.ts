@@ -154,7 +154,7 @@ export const REGISTRY: RegistryItem[] = [
   {
     name: 'accordion',
     title: 'GlassAccordion',
-    description: 'Part: a block of glass tiles that part to let one open, its height on a spring that goes a little past its size while the answer clears from a blur. Needs @ui-sdk/core and @ui-sdk/react.',
+    description: 'Expand: a list of glass pills that each expand into a card while the others make room, with up, down and close buttons; or, as tiles, a block that parts to let one open. Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-accordion.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
@@ -594,8 +594,8 @@ const [view, setView] = useState('week')
       {
         type: 'p',
         text: t(
-          'When the selection changes, the highlight leaves its option, becomes clear glass that bends the labels it passes, and settles as a flat pill again. Press and hold to open the lens in place; drag and release to choose.',
-          'Seçim değişince vurgu seçeneğinden ayrılır, geçtiği etiketleri büken berrak bir cama dönüşür ve yine düz bir hap olarak oturur. Basılı tutunca mercek yerinde açılır; sürükleyip bırakarak seçersin.',
+          'When the selection changes, the highlight leaves its option, becomes clear glass that bends the labels it passes, and settles as a flat pill again. Press and hold, and the glass opens where the press lands: on the selected option the lens opens in place; on another, glass grows out of the press while the highlight fades, and settles there when you let go. Drag it and release to choose.',
+          'Seçim değişince vurgu seçeneğinden ayrılır, geçtiği etiketleri büken berrak bir cama dönüşür ve yine düz bir hap olarak oturur. Basılı tutunca cam bastığın yerde açılır: seçili seçenekte mercek yerinde açılır; başka bir seçenekte cam bastığın noktadan büyürken vurgu solar, bırakınca cam oraya oturur. Sürükleyip bırakarak da seçersin.',
         ),
       },
       h('Your own markup', 'Kendi işaretlemen'),
@@ -2200,18 +2200,18 @@ async function remove() {
     title: t('Accordion', 'Accordion'),
     name: 'GlassAccordion',
     description: t(
-      'A block of glass tiles that part to let one open: the tile steps away from its neighbours, its corners round, and its height springs open a little past its size while the answer clears from a blur.',
-      'Biri açılsın diye ayrılan cam karolardan bir blok: karo komşularından uzaklaşır, köşeleri yuvarlanır ve boyu, cevap bulanıktan netleşirken, kendini biraz aşan bir yayla açılır.',
+      'A list of glass pills that each open into a card: the pill grows in width and height into a card with its content while the others make room, and up and down buttons step from card to card. A block of tiles that part is its other form.',
+      'Her biri bir karta açılan cam haplardan bir liste: hap, diğerleri yer açarken eni ve boyuyla içeriğini taşıyan bir karta büyür; yukarı ve aşağı düğmeleri karttan karta geçer. Ayrılan karolardan bir blok da öbür biçimidir.',
     ),
-    verb: t('Part', 'Ayrıl'),
-    signature: t('A block of glass tiles parts to let one of them open.', 'Cam karolardan bir blok, biri açılsın diye ayrılır.'),
+    verb: t('Expand', 'Genişle'),
+    signature: t('A glass pill expands into a card while the others make room.', 'Cam bir hap, diğerleri yer açarken bir karta genişler.'),
     hero: 'glass-accordion-basic',
     blocks: [
       {
         type: 'when',
         use: [
-          t('Questions and answers, or any list of headings where only a few are read: a FAQ, the sections of a settings page, the details of an order.', 'Sorular ve cevaplar ya da yalnızca birkaçı okunan bir başlık listesi: bir SSS, bir ayarlar sayfasının bölümleri, bir siparişin ayrıntıları.'),
-          t('Content that should stay on the page for search engines and find in page, folded away until it is asked for.', 'Arama motorları ve sayfada bul için sayfada kalması gereken, istenene kadar katlanmış duran içerik.'),
+          t('A short list of things to look at one at a time, each with a few lines to say: the features of a product on a landing page, the steps of a tour beside a picture.', 'Teker teker bakılacak, her birinin söyleyecek birkaç satırı olan kısa bir liste: tanıtım sayfasında bir ürünün özellikleri, bir görselin yanında bir turun adımları.'),
+          t('Questions and answers, the sections of a settings page, the details of an order: use the tiles (`variant="tiles"`).', 'Sorular ve cevaplar, bir ayarlar sayfasının bölümleri, bir siparişin ayrıntıları: karoları kullan (`variant="tiles"`).'),
         ],
         avoid: [
           t('Switching between views of the same thing, where one is always shown: use Tabs.', 'Aynı şeyin, biri hep görünen görünümleri arasında geçiş: Tabs kullan.'),
@@ -2233,12 +2233,67 @@ async function remove() {
         title: 'app.tsx',
         code: `import {
   GlassAccordion,
+  GlassAccordionClose,
   GlassAccordionContent,
   GlassAccordionItem,
+  GlassAccordionList,
+  GlassAccordionNext,
+  GlassAccordionPrevious,
   GlassAccordionTrigger,
 } from '@/components/liquid-glass/glass-accordion'
 
-<GlassAccordion defaultValue={['shipping']}>
+<GlassAccordion>
+  <GlassAccordionPrevious />
+  <GlassAccordionNext />
+
+  <GlassAccordionList>
+    <GlassAccordionItem value="display">
+      <GlassAccordionTrigger>Display</GlassAccordionTrigger>
+      <GlassAccordionContent>Brighter, with deeper blacks.</GlassAccordionContent>
+    </GlassAccordionItem>
+    <GlassAccordionItem value="battery">
+      <GlassAccordionTrigger>Battery</GlassAccordionTrigger>
+      <GlassAccordionContent>A full day and most of the next.</GlassAccordionContent>
+    </GlassAccordionItem>
+  </GlassAccordionList>
+
+  <GlassAccordionClose />
+</GlassAccordion>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Closed, every item is a pill as wide as its label. Press one and it grows into a card over 0.45 s, width and height together, while the pills above and below make room. Its label leaves at once; the content arrives once the card has room for it, rising a little. Press another pill and the two change places. The motion is that of Chánh Đại\'s Apple Accordion (MIT), written on the engine\'s frame so each pill\'s glass is drawn at the size the pill has on that frame.',
+          'Kapalıyken her öğe etiketi kadar geniş bir haptır. Birine bas; 0,45 saniyede eni ve boyuyla birlikte bir karta büyür, üstündeki ve altındaki haplar yer açar. Etiketi hemen çekilir; içerik, kartta ona yer açılınca biraz yükselerek gelir. Başka bir hapa bas; ikisi yer değiştirir. Hareket Chánh Đại\'nin Apple Accordion\'ından (MIT) alındı ve motorun karesinde yazılıyor; böylece her hapın camı, hapın o karedeki boyutuyla çizilir.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'A card is closed by Escape, by `GlassAccordionClose`, or by opening another: its own label is gone while it is open. `GlassAccordionPrevious` and `GlassAccordionNext` open the item above or below without closing the card, and skip disabled items. The three buttons show only while a card is open and are yours to place, with classes; leave them out if you do not need them. The items go inside `GlassAccordionList`, and a card is at most 400 px wide and never wider than the accordion less 80 px. `value` and `onValueChange` say which card is open (a list, as UI SDK keeps it), to show something beside the list that goes with it.',
+          'Bir kartı Escape, `GlassAccordionClose` ya da başka birini açmak kapatır: açıkken kendi etiketi görünmez. `GlassAccordionPrevious` ve `GlassAccordionNext` kartı kapatmadan üstteki ya da alttaki öğeyi açar, devre dışı öğeleri atlar. Üç düğme yalnızca bir kart açıkken görünür ve onları sınıflarla sen yerleştirirsin; gerekmiyorsa hiç koyma. Öğeler `GlassAccordionList` içine girer; bir kart en çok 400 px genişliğindedir ve accordion\'un 80 px eksiğinden geniş olmaz. `value` ve `onValueChange` hangi kartın açık olduğunu söyler (UI SDK\'nın tuttuğu gibi bir liste); listenin yanında ona eşlik eden bir şey göstermek için.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'The pills wear the glass of everything that opens over the page, Dialog\'s pane among them: a 60% tint (white, or black on a dark page), a 10 px frost and a rim that bends the page close to the edge. So put the accordion over something: a picture, a coloured section, a page of text. `tint`, `blur` and `optics` on `GlassAccordion` set your own, and the text follows the tone of the glass.',
+          'Haplar, sayfanın üstüne açılan her şeyin camını taşır; Dialog\'un panosu da onlardan biri: %60 ton (beyaz, koyu sayfada siyah), 10 px buz ve sayfayı kenarın hemen yanında büken bir kenar. Bu yüzden accordion\'u bir şeyin üstüne koy: bir görsel, renkli bir bölüm, yazı dolu bir sayfa. `GlassAccordion` üzerindeki `tint`, `blur` ve `optics` kendi değerini kurar; yazı da camın tonunu izler.',
+        ),
+      },
+      h('Tiles', 'Karolar'),
+      { type: 'demo', id: 'glass-accordion-tiles', title: t('A block of tiles that part (variant="tiles")', 'Ayrılan karolardan bir blok (variant="tiles")') },
+      {
+        type: 'p',
+        text: t(
+          '`variant="tiles"` is the accordion for questions and answers. Its items are the accordion\'s own children, with no list and no buttons. Closed, the tiles lie against each other as one block: only its outer corners are round. Press a question and its tile steps 10 px away from its neighbours, all four of its corners round, and the corners that face it round with them. Its height opens on a spring that goes about a tenth past its size and settles; closing, it sinks as far under its rest height and comes back. The answer clears from a 2 px blur as it fades in. Pressing the open tile closes it, and `bounce={false}` lets the height settle without going past its size.',
+          '`variant="tiles"` sorular ve cevaplar için olan accordion\'dur. Öğeleri accordion\'un kendi çocuklarıdır; liste ve düğme yoktur. Kapalıyken karolar tek bir blok gibi birbirine yaslanır: yalnızca dış köşeleri yuvarlaktır. Bir soruya bas; karosu komşularından 10 px uzaklaşır, dört köşesi de yuvarlanır, ona bakan köşeler de onunla yuvarlanır. Boyu, kendini onda bir kadar aşıp oturan bir yayla açılır; kapanırken dinlenme boyunun o kadar altına çöküp geri gelir. Cevap 2 px bulanıklıktan netleşerek belirir. Açık karoya basmak onu kapatır; `bounce={false}` boyun kendini aşmadan oturmasını sağlar.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'faq.tsx',
+        code: `<GlassAccordion variant="tiles" defaultValue={['shipping']}>
   <GlassAccordionItem value="shipping">
     <GlassAccordionTrigger>How long does shipping take?</GlassAccordionTrigger>
     <GlassAccordionContent>Two to four working days.</GlassAccordionContent>
@@ -2249,26 +2304,12 @@ async function remove() {
   </GlassAccordionItem>
 </GlassAccordion>`,
       },
-      {
-        type: 'p',
-        text: t(
-          'Closed, the tiles lie against each other as one block: only its outer corners are round. Press a question and its tile steps 10 px away from its neighbours, all four of its corners round, and the corners that face it round with them. Its height opens on a spring that goes about a tenth past its size and settles; closing, it sinks as far under its rest height and comes back, and the tiles below follow. The answer does not bounce: it clears from a 2 px blur as it fades in over 0.3 s. Press another question and the two move together. `bounce={false}` lets the height settle without going past its size.',
-          'Kapalıyken karolar tek bir blok gibi birbirine yaslanır: yalnızca dış köşeleri yuvarlaktır. Bir soruya bas; karosu komşularından 10 px uzaklaşır, dört köşesi de yuvarlanır, ona bakan köşeler de onunla yuvarlanır. Boyu, kendini onda bir kadar aşıp oturan bir yayla açılır; kapanırken dinlenme boyunun o kadar altına çöküp geri gelir, alttaki karolar da onu izler. Cevap sekmez: 0,3 saniyede, 2 px bulanıklıktan netleşerek belirir. Başka bir soruya bas; ikisi birlikte hareket eder. `bounce={false}` boyun kendini aşmadan oturmasını sağlar.',
-        ),
-      },
-      {
-        type: 'p',
-        text: t(
-          'The tiles wear the glass of everything that opens over the page, Dialog\'s pane among them: a 60% tint (white, or black on a dark page), a 10 px frost and a rim that bends the page close to the edge. So put the accordion over something: a picture, a coloured section, a page of text. `tint`, `blur` and `optics` on `GlassAccordion` set your own, and the text follows the tone of the glass. The items must be the accordion\'s own children, since a tile looks at its neighbours.',
-          'Karolar, sayfanın üstüne açılan her şeyin camını taşır; Dialog\'un panosu da onlardan biri: %60 ton (beyaz, koyu sayfada siyah), 10 px buz ve sayfayı kenarın hemen yanında büken bir kenar. Bu yüzden accordion\'u bir şeyin üstüne koy: bir görsel, renkli bir bölüm, yazı dolu bir sayfa. `GlassAccordion` üzerindeki `tint`, `blur` ve `optics` kendi değerini kurar; yazı da camın tonunu izler. Öğeler accordion\'un kendi çocukları olmalı; çünkü bir karo komşularına bakar.',
-        ),
-      },
       h('More than one open', 'Birden fazlası açık'),
       {
         type: 'p',
         text: t(
-          'One item is open at a time, and pressing the open one closes it. `multiple` lets several stay open: each open tile stands apart, and the closed ones between two of them round all four corners. `collapsible={false}` keeps one item open at all times. `value` and `onValueChange` control it; the value is always a list of the open items.',
-          'Aynı anda tek öğe açıktır ve açık olana basmak onu kapatır. `multiple` birkaçının açık kalmasına izin verir: açık her karo ayrı durur, ikisinin arasında kalan kapalı karoların dört köşesi de yuvarlanır. `collapsible={false}` her zaman bir öğeyi açık tutar. `value` ve `onValueChange` onu yönetir; değer her zaman açık öğelerin listesidir.',
+          'One item is open at a time. `multiple` lets several stay open: each pill is its own card, and each open tile stands apart. `collapsible={false}` keeps one item open at all times. `value` and `onValueChange` control it; the value is always a list of the open items.',
+          'Aynı anda tek öğe açıktır. `multiple` birkaçının açık kalmasına izin verir: her hap kendi kartıdır, açık her karo da ayrı durur. `collapsible={false}` her zaman bir öğeyi açık tutar. `value` ve `onValueChange` onu yönetir; değer her zaman açık öğelerin listesidir.',
         ),
       },
       {
@@ -2276,45 +2317,49 @@ async function remove() {
         title: 'settings.tsx',
         code: `const [open, setOpen] = useState(['profile'])
 
-<GlassAccordion multiple value={open} onValueChange={setOpen}>
+<GlassAccordion variant="tiles" multiple value={open} onValueChange={setOpen}>
   <GlassAccordionItem value="profile">…</GlassAccordionItem>
   <GlassAccordionItem value="billing">…</GlassAccordionItem>
   <GlassAccordionItem value="team" disabled>…</GlassAccordionItem>
 </GlassAccordion>`,
       },
-      h('Answers the page can find', 'Sayfanın bulabildiği cevaplar'),
+      h('Content the page can find', 'Sayfanın bulabildiği içerik'),
       {
         type: 'p',
         text: t(
-          'A closed answer leaves the page. `keepMounted` keeps it in the HTML, hidden, so a crawler that runs no script still reads it; `hiddenUntilFound` also lets the browser\'s find in page match its text, and the item opens when it does. Set either on `GlassAccordion` for every item, or on one `GlassAccordionContent`.',
-          'Kapalı bir cevap sayfadan çıkar. `keepMounted` onu gizli olarak HTML\'de tutar; betik çalıştırmayan bir tarayıcı botu da onu okur. `hiddenUntilFound` ayrıca tarayıcının sayfada bul özelliğinin metnini bulmasına izin verir; bulduğunda öğe açılır. İkisini de bütün öğeler için `GlassAccordion` üzerinde ya da tek bir `GlassAccordionContent` üzerinde ver.',
+          'Closed content leaves the page. `keepMounted` keeps it in the HTML, hidden, so a crawler that runs no script still reads it; `hiddenUntilFound` also lets the browser\'s find in page match its text, and the item opens when it does. Set either on `GlassAccordion` for every item, or on one `GlassAccordionContent`.',
+          'Kapalı içerik sayfadan çıkar. `keepMounted` onu gizli olarak HTML\'de tutar; betik çalıştırmayan bir tarayıcı botu da onu okur. `hiddenUntilFound` ayrıca tarayıcının sayfada bul özelliğinin metnini bulmasına izin verir; bulduğunda öğe açılır. İkisini de bütün öğeler için `GlassAccordion` üzerinde ya da tek bir `GlassAccordionContent` üzerinde ver.',
         ),
       },
       h('API reference', 'API referansı'),
       {
         type: 'props',
         rows: [
+          { name: 'variant', type: "'pills' | 'tiles'", default: "'pills'", description: t('Pills that each open into a card, or a block of tiles that part to let one open.', 'Her biri bir karta açılan haplar ya da biri açılsın diye ayrılan karolardan bir blok.') },
           { name: 'value / defaultValue / onValueChange', type: 'string[] / string[] / (value: string[], details) => void', description: t('On `GlassAccordion`: the values of the open items. Control them yourself, or let the accordion keep its own state.', '`GlassAccordion` üzerinde: açık öğelerin değerleri. Onları kendin yönet ya da accordion kendi durumunu tutsun.') },
           { name: 'multiple', type: 'boolean', default: 'false', description: t('Whether several items can be open at once.', 'Aynı anda birkaç öğenin açık olup olamayacağı.') },
-          { name: 'collapsible', type: 'boolean', default: 'true', description: t('Whether pressing the open item closes it. `false` keeps one open.', 'Açık öğeye basmanın onu kapatıp kapatmadığı. `false` birini açık tutar.') },
+          { name: 'collapsible', type: 'boolean', default: 'true', description: t('Whether the open item can close. `false` keeps one open.', 'Açık öğenin kapanıp kapanamayacağı. `false` birini açık tutar.') },
           { name: 'disabled', type: 'boolean', default: 'false', description: t('Stops every item from opening or closing. On `GlassAccordionItem`: that item.', 'Bütün öğelerin açılıp kapanmasını durdurur. `GlassAccordionItem` üzerinde: o öğeyi.') },
-          { name: 'bounce', type: 'boolean', default: 'true', description: t('Whether the height goes a little past its size before it settles.', 'Boyun oturmadan önce kendini biraz aşıp aşmadığı.') },
-          { name: 'tint / blur / optics', type: 'number / number / GlassOptics', default: '0.6 / 10.25', description: t('The tiles\' glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning.', 'Karoların camı, Card\'daki gibi: rengin sayfayı ne kadar örttüğü, ne kadar buzlandığı (px) ve ince ayarlar.') },
-          { name: 'keepMounted / hiddenUntilFound', type: 'boolean', default: 'false', description: t('Keep closed answers in the page, hidden; let find in page open them. Also on `GlassAccordionContent`, for one item.', 'Kapalı cevapları gizli olarak sayfada tutar; sayfada bul onları açabilir. Tek öğe için `GlassAccordionContent` üzerinde de verilir.') },
+          { name: 'bounce', type: 'boolean', default: 'true', description: t('Tiles: whether the height goes a little past its size before it settles.', 'Karolar: boyun oturmadan önce kendini biraz aşıp aşmadığı.') },
+          { name: 'tint / blur / optics', type: 'number / number / GlassOptics', default: '0.6 / 10.25', description: t('The glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning.', 'Cam, Card\'daki gibi: rengin sayfayı ne kadar örttüğü, ne kadar buzlandığı (px) ve ince ayarlar.') },
+          { name: 'keepMounted / hiddenUntilFound', type: 'boolean', default: 'false', description: t('Keep closed content in the page, hidden; let find in page open it. Also on `GlassAccordionContent`, for one item.', 'Kapalı içeriği gizli olarak sayfada tutar; sayfada bul onu açabilir. Tek öğe için `GlassAccordionContent` üzerinde de verilir.') },
           { name: 'controller', type: 'AccordionController', description: t('From `createAccordionController()`: opens, closes and toggles items from anywhere (`open(value)`, `closeAll()`).', '`createAccordionController()` ile oluşturulur: öğeleri her yerden açar, kapatır ve değiştirir (`open(value)`, `closeAll()`).') },
-          { name: 'GlassAccordionItem value', type: 'string', description: t('Names the item in the accordion\'s `value`. `onOpenChange` runs before it opens or closes.', 'Öğeyi accordion\'un `value` değerinde adlandırır. `onOpenChange` açılmadan ya da kapanmadan önce çalışır.') },
-          { name: 'GlassAccordionItem className', type: 'string', description: t('Classes for the tile: `px-6` by default. Its corners (18 px) and the space around an open tile (10 px) belong to the motion.', 'Karo için sınıflar: varsayılan olarak `px-6`. Köşeleri (18 px) ve açık karonun çevresindeki boşluk (10 px) harekete aittir.') },
-          { name: 'GlassAccordionTrigger / GlassAccordionContent className', type: 'string', description: t('Classes for the question (`py-2.5 text-base font-semibold`) and for the answer (`pb-2.5 text-base leading-relaxed`).', 'Soru (`py-2.5 text-base font-semibold`) ve cevap (`pb-2.5 text-base leading-relaxed`) için sınıflar.') },
+          { name: 'GlassAccordionList className', type: 'string', description: t('Pills: the column the items stand in (`flex flex-col items-start gap-3`).', 'Haplar: öğelerin dizildiği sütun (`flex flex-col items-start gap-3`).') },
+          { name: 'GlassAccordionItem value', type: 'string', description: t('Names the item in the accordion\'s `value`; the up and down buttons step only to items that have one. `onOpenChange` runs before it opens or closes.', 'Öğeyi accordion\'un `value` değerinde adlandırır; yukarı ve aşağı düğmeleri yalnızca değeri olan öğelere geçer. `onOpenChange` açılmadan ya da kapanmadan önce çalışır.') },
+          { name: 'GlassAccordionItem className', type: 'string', description: t('Classes for the pill (its corners are 28 px; its size belongs to the motion) or for the tile (`px-6` by default; its 18 px corners and the 10 px around an open tile belong to the motion).', 'Hap (köşeleri 28 px; boyutu harekete aittir) ya da karo (varsayılan `px-6`; 18 px köşeleri ve açık karonun çevresindeki 10 px harekete aittir) için sınıflar.') },
+          { name: 'GlassAccordionTrigger / GlassAccordionContent className', type: 'string', description: t('Classes for the label (a pill\'s: `h-14 ps-3.5 pe-8 text-base font-medium`) and for the content (a card\'s: `p-7 text-base`).', 'Etiket (hapınki: `h-14 ps-3.5 pe-8 text-base font-medium`) ve içerik (kartınki: `p-7 text-base`) için sınıflar.') },
+          { name: 'GlassAccordionPrevious / Next / Close', type: 'button props', description: t('Pills: the kit\'s own `GlassButton`, as 36 px discs. `className` places them, `aria-label` names them in your language (default `Previous`, `Next`, `Close`), and `children` replaces the icon.', 'Haplar: kitin kendi `GlassButton`\'ı, 36 px diskler olarak. `className` onları yerleştirir, `aria-label` kendi dilinde adlandırır (varsayılan `Previous`, `Next`, `Close`), `children` ikonun yerini alır.') },
         ],
       },
       h('Accessibility', 'Erişilebilirlik'),
       {
         type: 'list',
         items: [
-          t('Every question is a `<button>` inside a heading (`h3`), with `aria-expanded` and `aria-controls`; its answer is a `region` named by the question.', 'Her soru bir başlığın (`h3`) içindeki bir `<button>`\'dır; `aria-expanded` ve `aria-controls` taşır. Cevabı, adını sorudan alan bir `region`\'dır.'),
-          t('Tab moves from question to question; Enter and Space open and close.', 'Tab sorudan soruya geçer; Enter ve Space açıp kapatır.'),
-          t('A closed answer is out of the page, or hidden with `keepMounted`, so it is never read or focused while closed.', 'Kapalı bir cevap sayfanın dışındadır ya da `keepMounted` ile gizlidir; kapalıyken okunmaz ve odaklanmaz.'),
-          t('With reduced motion nothing springs or blurs: a tile is open or closed at once. Without WebGL2 the tiles are plain frosted panels.', 'Hareketi azalt açıksa hiçbir şey yaylanmaz ve bulanıklaşmaz: karo bir anda açılır ya da kapanır. WebGL2 yoksa karolar düz, buzlu panellerdir.'),
+          t('Every label is a `<button>` inside a heading (`h3`), with `aria-expanded` and `aria-controls`; its content is a `region` named by the label.', 'Her etiket bir başlığın (`h3`) içindeki bir `<button>`\'dır; `aria-expanded` ve `aria-controls` taşır. İçeriği, adını etiketten alan bir `region`\'dır.'),
+          t('Pills: focus moves into the card as it opens, and Escape or Close returns it to the pill. The up and down buttons keep focus, so pressing one again keeps stepping; at an end they are `aria-disabled`, not removed.', 'Haplar: kart açılırken odak karta geçer; Escape ya da Close onu hapa geri verir. Yukarı ve aşağı düğmeleri odağı tutar, böylece yeniden basmak adımlamayı sürdürür; uçta kaldırılmazlar, `aria-disabled` olurlar.'),
+          t('Tiles: Tab moves from question to question; Enter and Space open and close.', 'Karolar: Tab sorudan soruya geçer; Enter ve Space açıp kapatır.'),
+          t('Closed content is out of the page, or hidden with `keepMounted`, so it is never read or focused while closed.', 'Kapalı içerik sayfanın dışındadır ya da `keepMounted` ile gizlidir; kapalıyken okunmaz ve odaklanmaz.'),
+          t('With reduced motion a card or a tile takes its size at once and the content only fades. Without WebGL2 the pills and the tiles are plain frosted panels.', 'Hareketi azalt açıksa kart ya da karo boyutunu bir anda alır, içerik yalnızca belirir. WebGL2 yoksa haplar ve karolar düz, buzlu panellerdir.'),
         ],
       },
     ],
@@ -2353,6 +2398,89 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 export const RELEASES: Release[] = [
+  {
+    version: '2.3.4',
+    date: '2026-12-01',
+    title: t('Accordion: pills that open into cards.', 'Accordion: karta açılan haplar.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'accordion',
+        text: t(
+          'Accordion is now a list of glass pills that each expand into a card: the pill grows in width and height over 0.45 s while the others make room, its label leaves and the content rises in. `GlassAccordionPrevious` and `GlassAccordionNext` step from card to card without closing one, `GlassAccordionClose` or Escape hands the card back to its pill, and focus follows the card. The items now go inside `GlassAccordionList`. The motion and the behaviour are those of Chánh Đại\'s Apple Accordion (MIT), on UI SDK\'s accordion and the kit\'s engine.',
+          'Accordion artık her biri bir karta genişleyen cam haplardan bir liste: hap 0,45 saniyede eni ve boyuyla büyür, diğerleri yer açar, etiketi çekilir ve içerik yükselerek gelir. `GlassAccordionPrevious` ve `GlassAccordionNext` kartı kapatmadan karttan karta geçer, `GlassAccordionClose` ya da Escape kartı hapına geri verir, odak da kartı izler. Öğeler artık `GlassAccordionList` içine girer. Hareket ve davranış Chánh Đại\'nin Apple Accordion\'ından (MIT) alındı; UI SDK\'nın accordion\'u ve kitin motoru üzerinde.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'accordion',
+        text: t(
+          'The block of tiles that part is still here, as `variant="tiles"`. Unchanged otherwise: add the prop to an accordion you already have to keep it as it was.',
+          'Ayrılan karolardan blok hâlâ burada: `variant="tiles"`. Başka hiçbir şeyi değişmedi: elindeki accordion\'u olduğu gibi tutmak için bu prop\'u ekle.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.3.3',
+    date: '2026-12-01',
+    title: t('Accordion runs smoothly on a phone.', 'Accordion telefonda akıcı çalışıyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'accordion',
+        text: t(
+          'Accordion no longer hitches on a mid-range phone. A tap made every tile picture the page behind it again at once, the tiles did it several more times after they had come to rest, and a tile whose answer wrapped to more lines ran out of its picture half way and took another. Now nothing is pictured while the tiles move: a tile reads the picture it has, with room above and below only and twice as much of it, a sticky header nearby no longer counts as the page having moved, and once every tile is at rest they take their new pictures one at a time. Its canvas grows in steps instead of on every frame, and scrolling past an accordion draws nothing. On a phone-sized page with the processor slowed six times, four toggles went from 84 pictures of the page to 16, all of them after the motion, and from 11 frames later than 34 ms to 1. The motion and the look are unchanged.',
+          'Accordion artık orta sınıf bir telefonda takılmıyor. Her dokunuşta bütün karolar arkalarındaki sayfanın resmini aynı anda baştan çekiyordu, durduktan sonra bunu birkaç kez daha yapıyorlardı, cevabı daha çok satıra sarılan karo da resminin dışına yolun ortasında çıkıp bir tane daha çekiyordu. Artık karolar hareket ederken hiç resim çekilmiyor: karo elindeki resimden okuyor; resimdeki pay yalnızca üstte ve altta, öncekinin iki katı; yakındaki yapışkan bir başlık artık sayfa kaymış sayılmıyor; bütün karolar durunca da yeni resimlerini sırayla, tek tek çekiyorlar. Karonun tuvali her karede değil, adım adım büyüyor; accordion\'un yanından kaydırıp geçmek de hiçbir şey çizdirmiyor. Telefon boyutunda bir sayfada, işlemci altı kat yavaşlatılmışken dört aç-kapa 84 sayfa resminden 16\'ya (hepsi hareket bittikten sonra), 34 ms\'den geç gelen kare sayısı da 11\'den 1\'e indi. Hareket ve görünüm değişmedi.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'accordion',
+        text: t(
+          'A tile\'s glass is drawn on the frame its tile changes. The springs ran on a loop of their own, after the glass had drawn, so the glass showed the height and the corners of the frame before: for a moment it was shorter than its opening tile and taller than its closing one. They now run on the engine\'s frame, before it draws.',
+          'Karonun camı, karonun değiştiği karede çiziliyor. Yaylar kendi döngülerinde, cam çizildikten sonra çalışıyordu; cam da bir önceki karenin yüksekliğini ve köşelerini gösteriyordu: bir an için açılan karosundan kısa, kapanan karosundan uzun kalıyordu. Artık motorun karesinde, o çizmeden önce çalışıyorlar.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'Glass with no light of its own (Card, Dialog\'s pane, Accordion\'s tiles) no longer takes a picture of what surrounds it for a reflection it never shows. It took one each time it was measured: a walk of the page for nothing.',
+          'Kendi ışığı olmayan cam (Card, Dialog\'un camı, Accordion\'un karoları) hiç göstermediği bir yansıma için artık çevresinin resmini çekmiyor. Her ölçüldüğünde bir tane çekiyordu: sayfa boşuna dolaşılıyordu.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'Scrolling a page no longer makes the glass on it picture the page again. Clear glass (Button, Dialog, Select, Dropdown Menu, Popover, Menu, Search, Button Group) took a new picture of what lies behind it every 120 ms for as long as the page scrolled, though it rides along with the page and nothing behind it changes. Now it takes none while the page scrolls and one once the scroll has ended, one glass at a time; a box that scrolls elsewhere on the page (a code block) is nothing to a button\'s glass at all.',
+          'Sayfayı kaydırmak artık üzerindeki camlara sayfanın resmini baştan çektirmiyor. Berrak cam (Button, Dialog, Select, Dropdown Menu, Popover, Menu, Search, Button Group) sayfa kaydığı sürece her 120 ms\'de arkasındakinin yeni bir resmini çekiyordu; oysa sayfayla birlikte gidiyor ve arkasında hiçbir şey değişmiyor. Artık sayfa kayarken hiç çekmiyor, kaydırma bitince bir kez çekiyor, camlar sırayla; sayfanın başka bir yerinde kayan bir kutu (bir kod bloğu) ise düğmenin camını hiç ilgilendirmiyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'button',
+        text: t(
+          'For a spring of your own on a host\'s size: GlassLayer\'s `slack` also takes `{ x, y }`, room one way alone for glass that only travels that way, and the engine has `drive(step)`, which steps your spring at the start of each frame, so the glass is drawn as its host is on that same frame.',
+          'Bir host\'un boyutuna kendi yayını yazanlar için: GlassLayer\'ın `slack` değeri `{ x, y }` de alıyor, yalnızca tek yönde giden cam için o yönde pay; motorda da `drive(step)` var: yayını her karenin başında adımlıyor, cam da host\'unun o karedeki haliyle çiziliyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.3.2',
+    date: '2026-12-01',
+    title: t('Tabs: the glass opens where you press.', 'Tabs: cam bastığın yerde açılıyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'tabs',
+        text: t(
+          'Press and hold another option and glass appears there, under the pointer: it grows out of the press, already clear, while the selected highlight fades. Let go and it settles as the new selection; drag it first and it follows the pointer. A press that is cancelled lets the glass go back into the point it grew from, and the highlight returns. Before, the glass opened over the selected option, away from the press. A quick click still sends the lens travelling, and GlassLens does the same for your own options, in a column too.',
+          'Başka bir seçeneğe basılı tuttuğunda cam orada, imlecin altında beliriyor: bastığın noktadan, baştan berrak olarak büyüyor; seçili vurgu da o sırada soluyor. Bırakınca yeni seçim olarak oturuyor; önce sürüklersen imleci izliyor. Yarıda kesilen basışta cam büyüdüğü noktaya geri çekiliyor ve vurgu geri geliyor. Önceden cam, basılan yerden uzakta, seçili seçeneğin üstünde açılıyordu. Hızlı tıklamada mercek yine yolculuk ediyor; GlassLens aynısını kendi seçeneklerinde de yapıyor, alt alta dizilmiş olsalar bile.',
+        ),
+      },
+    ],
+  },
   {
     version: '2.3.1',
     date: '2026-12-01',

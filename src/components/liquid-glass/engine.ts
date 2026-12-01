@@ -257,6 +257,15 @@ export type GlassEngine = {
   remove: (view: GlassView) => void
   /** Schedule a frame (call after changing state the springs read). */
   wake: () => void
+  /**
+   * Hands the engine a motion that resizes or moves glass from outside it (a spring on a host's
+   * height, written to the DOM). `step` is called at the start of every frame, before any glass
+   * is measured or drawn, with the seconds since the last one, and says whether it still moves:
+   * the glass is then drawn as its host is on that same frame. A loop of its own beside the
+   * engine's runs after the glass has drawn, and the glass shows the frame before. A motion
+   * that rests is let go of; the function returned lets go of it sooner.
+   */
+  drive: (step: (dt: number) => boolean) => () => void
   /** Any CSS colour (oklch, var(), color-mix…) → 0..1 RGBA. */
   resolveColor: (css: string) => Rgba
 }
@@ -2277,9 +2286,11 @@ function createEngine(): GlassEngine | null {
     // button's tint does (0.6), less as the cover grows, and not at all once the glass is its
     // own colour (tinted glass, a lens frosted over at rest, a control painted in its fill).
     // Unlit glass mirrors nothing either. Glass that mirrors nothing takes no picture.
+    // (Unlit is a strength of 1e-4, never 0: the shadow is divided by it. A mirror that faint is
+    // under a thousandth of a level on screen, and its picture was a walk of the page for nothing.)
     const clear = r ? clamp((1 - r.frost) / 0.4) : 0
     const mirror = m.strength * Math.max(0, m.tune?.mirror ?? 1) * clear
-    const f = mirror > 0 ? m.reflection : undefined
+    const f = mirror > 1e-3 ? m.reflection : undefined
     if (refresh && m.reflection && !f) {
       const idle = mirrored.get(v)
       if (idle) idle.due = true
@@ -2538,6 +2549,33 @@ function createEngine(): GlassEngine | null {
     v.drawn?.()
   }
 
+  /** Motion handed over from outside (see `drive` on GlassEngine): stepped first on every frame, until it rests. */
+  const drivers = new Set<(dt: number) => boolean>()
+  const stepDrivers = (dt: number) => {
+    let moving = false
+    for (const step of [...drivers]) {
+      if (step(dt)) moving = true
+      else drivers.delete(step)
+    }
+    return moving
+  }
+  // Without the engine (its context is lost) that motion goes on, on frames of its own: nothing
+  // draws, but the hosts still have to get where they were going.
+  let coasting = false
+  let coastedAt = 0
+  const coast = (now: number) => {
+    const dt = coastedAt ? Math.min((now - coastedAt) / 1000, 1 / 30) : 1 / 60
+    coastedAt = now
+    coasting = stepDrivers(dt)
+    if (coasting) requestAnimationFrame(coast)
+    else coastedAt = 0
+  }
+  const startCoast = () => {
+    if (coasting || !drivers.size) return
+    coasting = true
+    requestAnimationFrame(coast)
+  }
+
   let raf = 0
   let last = 0
   const frame = (now: number) => {
@@ -2554,6 +2592,8 @@ function createEngine(): GlassEngine | null {
     pointer.moved = false
     let running = pointer.mix !== target
     busy = ranLast || running
+    // Motion from outside the engine first: the glass it moves is measured and drawn after it, on this frame.
+    if (stepDrivers(dt)) running = busy = true
     // Buttons melt into each other (COHESION): they are drawn after the rest, once every one has
     // been measured, so each melts into the others as they are on this frame.
     const melting = COHESION.on
@@ -2869,6 +2909,7 @@ function createEngine(): GlassEngine | null {
       if (host && p.scaled) host.style.scale = ''
     }
     pulls.clear()
+    startCoast()
     engine = undefined
   })
 
@@ -2911,6 +2952,12 @@ function createEngine(): GlassEngine | null {
       gl.deleteTexture(p.front.tex)
     },
     wake,
+    drive: (step) => {
+      drivers.add(step)
+      if (dead) startCoast()
+      else wake()
+      return () => void drivers.delete(step)
+    },
     resolveColor,
   }
 }

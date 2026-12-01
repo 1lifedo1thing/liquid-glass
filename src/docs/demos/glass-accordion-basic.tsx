@@ -1,7 +1,16 @@
-import { GlassAccordion, GlassAccordionContent, GlassAccordionItem, GlassAccordionTrigger } from '@/components/liquid-glass/glass-accordion'
+import {
+  GlassAccordion,
+  GlassAccordionClose,
+  GlassAccordionContent,
+  GlassAccordionItem,
+  GlassAccordionList,
+  GlassAccordionNext,
+  GlassAccordionPrevious,
+  GlassAccordionTrigger,
+} from '@/components/liquid-glass/glass-accordion'
 
-const COLS = 13
-const ROWS = 11
+const COLS = 15
+const ROWS = 13
 
 /** 1 around the middle of the grid, falling to 0 at its edge. */
 const fade = (col: number, row: number) => {
@@ -9,37 +18,22 @@ const fade = (col: number, row: number) => {
   return Math.min(1, Math.max(0, (1 - distance) / 0.45))
 }
 
-const questions = [
-  {
-    value: 'shipping',
-    question: 'How long does shipping take?',
-    answer: 'Two to four working days inside the country. You get a tracking link the moment the parcel leaves us.',
-  },
-  {
-    value: 'returns',
-    question: 'Can I send something back?',
-    answer: 'Yes, within 30 days and for any reason. The return label is in the box, and the refund goes out the day the parcel arrives.',
-  },
-  {
-    value: 'gift',
-    question: 'Do you wrap gifts?',
-    answer: 'Tick the box at checkout. We wrap it in paper, add your note by hand and leave the price off the slip.',
-  },
-  {
-    value: 'help',
-    question: 'How do I reach a person?',
-    answer: 'Write to us from the order page. Someone answers within a working day, usually much sooner.',
-  },
+const features = [
+  { value: 'display', title: 'Display', text: 'Brighter outdoors, with deeper blacks and a refresh rate that follows what is on screen.' },
+  { value: 'camera', title: 'Camera', text: 'A larger sensor takes in twice the light, so a dim room still gives a sharp picture.' },
+  { value: 'battery', title: 'Battery', text: 'A full day and most of the next one. Half an hour on the charger brings back half of it.' },
+  { value: 'chip', title: 'Chip', text: 'Fast enough to cut a film on the train, and cool enough to do it on your lap.' },
+  { value: 'sound', title: 'Sound', text: 'Four speakers that follow how you hold it, and three microphones that leave the wind out.' },
 ]
 
-// Press a question: its tile steps away from the block, its corners round, and its height springs
-// open a little past its size while the answer clears from a blur. Press another and the two
-// move together. Behind the tiles, only the Press demo's fine grid on the page's own colour,
-// centred on them: plain DOM, every cell draws its own top and left line, fainter towards the edge.
+// Press a pill: it grows into a card with its text while the others make room. The arrows step
+// from card to card without closing one; the cross, or Escape, hands the card back to its pill.
+// Behind them, only the Press demo's fine grid on the page's own colour, centred on the list:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
   return (
-    <div className="relative isolate flex h-[30rem] w-full max-w-xl items-center justify-center">
-      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+    <GlassAccordion className="flex h-[34rem] max-w-xl items-center gap-4 px-4 sm:gap-6">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(15,40px)]">
         {Array.from({ length: COLS * ROWS }, (_, i) => (
           <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
             <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
@@ -47,14 +41,23 @@ export default function Demo() {
           </span>
         ))}
       </div>
-      <GlassAccordion defaultValue={['shipping']} className="max-w-md">
-        {questions.map((item) => (
-          <GlassAccordionItem key={item.value} value={item.value}>
-            <GlassAccordionTrigger>{item.question}</GlassAccordionTrigger>
-            <GlassAccordionContent>{item.answer}</GlassAccordionContent>
+      <div className="flex flex-col gap-5">
+        <GlassAccordionPrevious aria-label="Previous feature" />
+        <GlassAccordionNext aria-label="Next feature" />
+      </div>
+      <GlassAccordionList aria-label="Features">
+        {features.map((feature) => (
+          <GlassAccordionItem key={feature.value} value={feature.value}>
+            <GlassAccordionTrigger>{feature.title}</GlassAccordionTrigger>
+            <GlassAccordionContent>
+              <p>
+                <span className="font-medium">{feature.title}.</span> {feature.text}
+              </p>
+            </GlassAccordionContent>
           </GlassAccordionItem>
         ))}
-      </GlassAccordion>
-    </div>
+      </GlassAccordionList>
+      <GlassAccordionClose aria-label="Close" className="absolute end-4 top-4" />
+    </GlassAccordion>
   )
 }

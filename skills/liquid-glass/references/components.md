@@ -643,7 +643,7 @@ export default function Demo() {
 }
 ```
 
-When the selection changes, the highlight leaves its option, becomes clear glass that bends the labels it passes, and settles as a flat pill again. Press and hold to open the lens in place; drag and release to choose.
+When the selection changes, the highlight leaves its option, becomes clear glass that bends the labels it passes, and settles as a flat pill again. Press and hold, and the glass opens where the press lands: on the selected option the lens opens in place; on another, glass grows out of the press while the highlight fades, and settles there when you let go. Drag it and release to choose.
 
 ## Your own markup
 
@@ -3561,7 +3561,133 @@ Source: https://liquidglass.onemorethink.dev/docs/dialog
 
 # GlassAccordion
 
-> A block of glass tiles that part to let one open: the tile steps away from its neighbours, its corners round, and its height springs open a little past its size while the answer clears from a blur.
+> A list of glass pills that each open into a card: the pill grows in width and height into a card with its content while the others make room, and up and down buttons step from card to card. A block of tiles that part is its other form.
+
+```tsx
+import {
+  GlassAccordion,
+  GlassAccordionClose,
+  GlassAccordionContent,
+  GlassAccordionItem,
+  GlassAccordionList,
+  GlassAccordionNext,
+  GlassAccordionPrevious,
+  GlassAccordionTrigger,
+} from '@/components/liquid-glass/glass-accordion'
+
+const COLS = 15
+const ROWS = 13
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+const features = [
+  { value: 'display', title: 'Display', text: 'Brighter outdoors, with deeper blacks and a refresh rate that follows what is on screen.' },
+  { value: 'camera', title: 'Camera', text: 'A larger sensor takes in twice the light, so a dim room still gives a sharp picture.' },
+  { value: 'battery', title: 'Battery', text: 'A full day and most of the next one. Half an hour on the charger brings back half of it.' },
+  { value: 'chip', title: 'Chip', text: 'Fast enough to cut a film on the train, and cool enough to do it on your lap.' },
+  { value: 'sound', title: 'Sound', text: 'Four speakers that follow how you hold it, and three microphones that leave the wind out.' },
+]
+
+// Press a pill: it grows into a card with its text while the others make room. The arrows step
+// from card to card without closing one; the cross, or Escape, hands the card back to its pill.
+// Behind them, only the Press demo's fine grid on the page's own colour, centred on the list:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  return (
+    <GlassAccordion className="flex h-[34rem] max-w-xl items-center gap-4 px-4 sm:gap-6">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(15,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <div className="flex flex-col gap-5">
+        <GlassAccordionPrevious aria-label="Previous feature" />
+        <GlassAccordionNext aria-label="Next feature" />
+      </div>
+      <GlassAccordionList aria-label="Features">
+        {features.map((feature) => (
+          <GlassAccordionItem key={feature.value} value={feature.value}>
+            <GlassAccordionTrigger>{feature.title}</GlassAccordionTrigger>
+            <GlassAccordionContent>
+              <p>
+                <span className="font-medium">{feature.title}.</span> {feature.text}
+              </p>
+            </GlassAccordionContent>
+          </GlassAccordionItem>
+        ))}
+      </GlassAccordionList>
+      <GlassAccordionClose aria-label="Close" className="absolute end-4 top-4" />
+    </GlassAccordion>
+  )
+}
+```
+
+**Use it for**
+
+- A short list of things to look at one at a time, each with a few lines to say: the features of a product on a landing page, the steps of a tour beside a picture.
+- Questions and answers, the sections of a settings page, the details of an order: use the tiles (`variant="tiles"`).
+
+**Not for**
+
+- Switching between views of the same thing, where one is always shown: use Tabs.
+- Actions, or a value to pick: use Menu, Dropdown Menu or Select.
+- Content everyone needs to read: do not hide it behind a press.
+
+```bash
+npx shadcn@latest add https://liquidglass.onemorethink.dev/r/accordion.json
+```
+
+> The behaviour (which items are open, the keyboard, the headings, ARIA, find in page) comes from UI SDK, so Accordion needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import {
+  GlassAccordion,
+  GlassAccordionClose,
+  GlassAccordionContent,
+  GlassAccordionItem,
+  GlassAccordionList,
+  GlassAccordionNext,
+  GlassAccordionPrevious,
+  GlassAccordionTrigger,
+} from '@/components/liquid-glass/glass-accordion'
+
+<GlassAccordion>
+  <GlassAccordionPrevious />
+  <GlassAccordionNext />
+
+  <GlassAccordionList>
+    <GlassAccordionItem value="display">
+      <GlassAccordionTrigger>Display</GlassAccordionTrigger>
+      <GlassAccordionContent>Brighter, with deeper blacks.</GlassAccordionContent>
+    </GlassAccordionItem>
+    <GlassAccordionItem value="battery">
+      <GlassAccordionTrigger>Battery</GlassAccordionTrigger>
+      <GlassAccordionContent>A full day and most of the next.</GlassAccordionContent>
+    </GlassAccordionItem>
+  </GlassAccordionList>
+
+  <GlassAccordionClose />
+</GlassAccordion>
+```
+
+Closed, every item is a pill as wide as its label. Press one and it grows into a card over 0.45 s, width and height together, while the pills above and below make room. Its label leaves at once; the content arrives once the card has room for it, rising a little. Press another pill and the two change places. The motion is that of Chánh Đại's Apple Accordion (MIT), written on the engine's frame so each pill's glass is drawn at the size the pill has on that frame.
+
+A card is closed by Escape, by `GlassAccordionClose`, or by opening another: its own label is gone while it is open. `GlassAccordionPrevious` and `GlassAccordionNext` open the item above or below without closing the card, and skip disabled items. The three buttons show only while a card is open and are yours to place, with classes; leave them out if you do not need them. The items go inside `GlassAccordionList`, and a card is at most 400 px wide and never wider than the accordion less 80 px. `value` and `onValueChange` say which card is open (a list, as UI SDK keeps it), to show something beside the list that goes with it.
+
+The pills wear the glass of everything that opens over the page, Dialog's pane among them: a 60% tint (white, or black on a dark page), a 10 px frost and a rim that bends the page close to the edge. So put the accordion over something: a picture, a coloured section, a page of text. `tint`, `blur` and `optics` on `GlassAccordion` set your own, and the text follows the tone of the glass.
+
+## Tiles
+
+### A block of tiles that part (variant="tiles")
 
 ```tsx
 import { GlassAccordion, GlassAccordionContent, GlassAccordionItem, GlassAccordionTrigger } from '@/components/liquid-glass/glass-accordion'
@@ -3613,7 +3739,7 @@ export default function Demo() {
           </span>
         ))}
       </div>
-      <GlassAccordion defaultValue={['shipping']} className="max-w-md">
+      <GlassAccordion variant="tiles" defaultValue={['shipping']} className="max-w-md">
         {questions.map((item) => (
           <GlassAccordionItem key={item.value} value={item.value}>
             <GlassAccordionTrigger>{item.question}</GlassAccordionTrigger>
@@ -3626,34 +3752,10 @@ export default function Demo() {
 }
 ```
 
-**Use it for**
-
-- Questions and answers, or any list of headings where only a few are read: a FAQ, the sections of a settings page, the details of an order.
-- Content that should stay on the page for search engines and find in page, folded away until it is asked for.
-
-**Not for**
-
-- Switching between views of the same thing, where one is always shown: use Tabs.
-- Actions, or a value to pick: use Menu, Dropdown Menu or Select.
-- Content everyone needs to read: do not hide it behind a press.
-
-```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/accordion.json
-```
-
-> The behaviour (which items are open, the keyboard, the headings, ARIA, find in page) comes from UI SDK, so Accordion needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
-
-## Usage
+`variant="tiles"` is the accordion for questions and answers. Its items are the accordion's own children, with no list and no buttons. Closed, the tiles lie against each other as one block: only its outer corners are round. Press a question and its tile steps 10 px away from its neighbours, all four of its corners round, and the corners that face it round with them. Its height opens on a spring that goes about a tenth past its size and settles; closing, it sinks as far under its rest height and comes back. The answer clears from a 2 px blur as it fades in. Pressing the open tile closes it, and `bounce={false}` lets the height settle without going past its size.
 
 ```tsx
-import {
-  GlassAccordion,
-  GlassAccordionContent,
-  GlassAccordionItem,
-  GlassAccordionTrigger,
-} from '@/components/liquid-glass/glass-accordion'
-
-<GlassAccordion defaultValue={['shipping']}>
+<GlassAccordion variant="tiles" defaultValue={['shipping']}>
   <GlassAccordionItem value="shipping">
     <GlassAccordionTrigger>How long does shipping take?</GlassAccordionTrigger>
     <GlassAccordionContent>Two to four working days.</GlassAccordionContent>
@@ -3665,49 +3767,49 @@ import {
 </GlassAccordion>
 ```
 
-Closed, the tiles lie against each other as one block: only its outer corners are round. Press a question and its tile steps 10 px away from its neighbours, all four of its corners round, and the corners that face it round with them. Its height opens on a spring that goes about a tenth past its size and settles; closing, it sinks as far under its rest height and comes back, and the tiles below follow. The answer does not bounce: it clears from a 2 px blur as it fades in over 0.3 s. Press another question and the two move together. `bounce={false}` lets the height settle without going past its size.
-
-The tiles wear the glass of everything that opens over the page, Dialog's pane among them: a 60% tint (white, or black on a dark page), a 10 px frost and a rim that bends the page close to the edge. So put the accordion over something: a picture, a coloured section, a page of text. `tint`, `blur` and `optics` on `GlassAccordion` set your own, and the text follows the tone of the glass. The items must be the accordion's own children, since a tile looks at its neighbours.
-
 ## More than one open
 
-One item is open at a time, and pressing the open one closes it. `multiple` lets several stay open: each open tile stands apart, and the closed ones between two of them round all four corners. `collapsible={false}` keeps one item open at all times. `value` and `onValueChange` control it; the value is always a list of the open items.
+One item is open at a time. `multiple` lets several stay open: each pill is its own card, and each open tile stands apart. `collapsible={false}` keeps one item open at all times. `value` and `onValueChange` control it; the value is always a list of the open items.
 
 ```tsx
 const [open, setOpen] = useState(['profile'])
 
-<GlassAccordion multiple value={open} onValueChange={setOpen}>
+<GlassAccordion variant="tiles" multiple value={open} onValueChange={setOpen}>
   <GlassAccordionItem value="profile">…</GlassAccordionItem>
   <GlassAccordionItem value="billing">…</GlassAccordionItem>
   <GlassAccordionItem value="team" disabled>…</GlassAccordionItem>
 </GlassAccordion>
 ```
 
-## Answers the page can find
+## Content the page can find
 
-A closed answer leaves the page. `keepMounted` keeps it in the HTML, hidden, so a crawler that runs no script still reads it; `hiddenUntilFound` also lets the browser's find in page match its text, and the item opens when it does. Set either on `GlassAccordion` for every item, or on one `GlassAccordionContent`.
+Closed content leaves the page. `keepMounted` keeps it in the HTML, hidden, so a crawler that runs no script still reads it; `hiddenUntilFound` also lets the browser's find in page match its text, and the item opens when it does. Set either on `GlassAccordion` for every item, or on one `GlassAccordionContent`.
 
 ## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `variant` | `'pills' \| 'tiles'` | `'pills'` | Pills that each open into a card, or a block of tiles that part to let one open. |
 | `value / defaultValue / onValueChange` | `string[] / string[] / (value: string[], details) => void` | — | On `GlassAccordion`: the values of the open items. Control them yourself, or let the accordion keep its own state. |
 | `multiple` | `boolean` | `false` | Whether several items can be open at once. |
-| `collapsible` | `boolean` | `true` | Whether pressing the open item closes it. `false` keeps one open. |
+| `collapsible` | `boolean` | `true` | Whether the open item can close. `false` keeps one open. |
 | `disabled` | `boolean` | `false` | Stops every item from opening or closing. On `GlassAccordionItem`: that item. |
-| `bounce` | `boolean` | `true` | Whether the height goes a little past its size before it settles. |
-| `tint / blur / optics` | `number / number / GlassOptics` | `0.6 / 10.25` | The tiles' glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning. |
-| `keepMounted / hiddenUntilFound` | `boolean` | `false` | Keep closed answers in the page, hidden; let find in page open them. Also on `GlassAccordionContent`, for one item. |
+| `bounce` | `boolean` | `true` | Tiles: whether the height goes a little past its size before it settles. |
+| `tint / blur / optics` | `number / number / GlassOptics` | `0.6 / 10.25` | The glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning. |
+| `keepMounted / hiddenUntilFound` | `boolean` | `false` | Keep closed content in the page, hidden; let find in page open it. Also on `GlassAccordionContent`, for one item. |
 | `controller` | `AccordionController` | — | From `createAccordionController()`: opens, closes and toggles items from anywhere (`open(value)`, `closeAll()`). |
-| `GlassAccordionItem value` | `string` | — | Names the item in the accordion's `value`. `onOpenChange` runs before it opens or closes. |
-| `GlassAccordionItem className` | `string` | — | Classes for the tile: `px-6` by default. Its corners (18 px) and the space around an open tile (10 px) belong to the motion. |
-| `GlassAccordionTrigger / GlassAccordionContent className` | `string` | — | Classes for the question (`py-2.5 text-base font-semibold`) and for the answer (`pb-2.5 text-base leading-relaxed`). |
+| `GlassAccordionList className` | `string` | — | Pills: the column the items stand in (`flex flex-col items-start gap-3`). |
+| `GlassAccordionItem value` | `string` | — | Names the item in the accordion's `value`; the up and down buttons step only to items that have one. `onOpenChange` runs before it opens or closes. |
+| `GlassAccordionItem className` | `string` | — | Classes for the pill (its corners are 28 px; its size belongs to the motion) or for the tile (`px-6` by default; its 18 px corners and the 10 px around an open tile belong to the motion). |
+| `GlassAccordionTrigger / GlassAccordionContent className` | `string` | — | Classes for the label (a pill's: `h-14 ps-3.5 pe-8 text-base font-medium`) and for the content (a card's: `p-7 text-base`). |
+| `GlassAccordionPrevious / Next / Close` | `button props` | — | Pills: the kit's own `GlassButton`, as 36 px discs. `className` places them, `aria-label` names them in your language (default `Previous`, `Next`, `Close`), and `children` replaces the icon. |
 
 ## Accessibility
 
-- Every question is a `<button>` inside a heading (`h3`), with `aria-expanded` and `aria-controls`; its answer is a `region` named by the question.
-- Tab moves from question to question; Enter and Space open and close.
-- A closed answer is out of the page, or hidden with `keepMounted`, so it is never read or focused while closed.
-- With reduced motion nothing springs or blurs: a tile is open or closed at once. Without WebGL2 the tiles are plain frosted panels.
+- Every label is a `<button>` inside a heading (`h3`), with `aria-expanded` and `aria-controls`; its content is a `region` named by the label.
+- Pills: focus moves into the card as it opens, and Escape or Close returns it to the pill. The up and down buttons keep focus, so pressing one again keeps stepping; at an end they are `aria-disabled`, not removed.
+- Tiles: Tab moves from question to question; Enter and Space open and close.
+- Closed content is out of the page, or hidden with `keepMounted`, so it is never read or focused while closed.
+- With reduced motion a card or a tile takes its size at once and the content only fades. Without WebGL2 the pills and the tiles are plain frosted panels.
 
 Source: https://liquidglass.onemorethink.dev/docs/accordion
