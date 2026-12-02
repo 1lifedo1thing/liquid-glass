@@ -169,6 +169,14 @@ function DocsPanel({ locale }: { locale: Locale }) {
             </Link>
           </NavigationMenuLink>
         </li>
+        <li>
+          <NavigationMenuLink asChild>
+            <Link to="/{-$locale}/sponsors" params={{ locale: localeParam(locale) }} activeOptions={exactActive} className={`${item} flex-col gap-1 px-3 py-2.5`}>
+              <span className="text-ui leading-none font-medium text-foreground">{t.sponsors.title}</span>
+              <span className="text-ui leading-snug text-muted-foreground">{t.sponsors.short}</span>
+            </Link>
+          </NavigationMenuLink>
+        </li>
       </ul>
       <NavigationMenuLink asChild>
         <a href={`${SITE_ORIGIN}/llms.txt`} className={`${item} items-center justify-between gap-3 border-t border-border px-3 pt-3 pb-2.5`}>
@@ -284,6 +292,14 @@ function Dock({ locale, section }: { locale: Locale; section: string | null }) {
             </Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
+        {/* The dock has room for a fifth name from 1024px; below that it is in the Docs panel. */}
+        <NavigationMenuItem className="max-lg:hidden">
+          <NavigationMenuLink asChild>
+            <Link to="/{-$locale}/sponsors" params={p} activeOptions={exactActive} {...follow} className={cn(navigationMenuTriggerStyle(), section === 'sponsors' && 'text-foreground')}>
+              {t.sponsors}
+            </Link>
+          </NavigationMenuLink>
+        </NavigationMenuItem>
       </NavigationMenuList>
     </NavigationMenu>
   )
@@ -372,6 +388,11 @@ function MobileMenu({ locale }: { locale: Locale }) {
                   <span className="font-mono text-micro text-muted-foreground">v{VERSION}</span>
                 </Link>,
               )}
+              {close(
+                <Link to="/{-$locale}/sponsors" params={p} activeOptions={exactActive} className={row}>
+                  {t.sponsors.title}
+                </Link>,
+              )}
             </div>
             <div className="flex flex-col">
               <p className={group}>{t.nav.components}</p>
@@ -405,7 +426,9 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         ? 'docs'
         : path.includes('/changelog')
           ? 'changelog'
-          : null
+          : /\/sponsors\/?$/.test(path)
+            ? 'sponsors'
+            : null
 
   // Transparent over the landing hero; a material once the page scrolls under it.
   const [scrolled, setScrolled] = useState(false)

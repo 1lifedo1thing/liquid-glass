@@ -2806,6 +2806,20 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '2.4.2',
+    date: '2026-12-02',
+    title: t('Sponsors: a page, and a place for them in the docs.', 'Sponsorlar: bir sayfa ve dokümanda onlara ayrılan yer.'),
+    changes: [
+      {
+        kind: 'new',
+        text: t(
+          'Liquid Glass can now be sponsored through GitHub Sponsors, and the site says where a sponsor stands. The new Sponsors page lists the three tiers (Platinum, Gold, Silver) with what each one gets and who holds it; every docs page carries a sponsor panel beside it on wide screens and closes with the sponsors\' logos and a line on who makes the kit. The repository has a Sponsor button (`.github/FUNDING.yml`) and a Sponsors section in its README.',
+          'Liquid Glass artık GitHub Sponsors üzerinden desteklenebiliyor ve site bir sponsorun nerede durduğunu söylüyor. Yeni Sponsorlar sayfası üç kademeyi (Platin, Altın, Gümüş), her birinin ne aldığını ve kimde olduğunu listeliyor; her doküman sayfasının yanında geniş ekranlarda bir sponsor paneli duruyor, sayfa da sponsorların logoları ve kiti kimin yaptığını söyleyen bir satırla bitiyor. Depoda bir Sponsor düğmesi (`.github/FUNDING.yml`) ve README\'de bir Sponsors bölümü var.',
+        ),
+      },
+    ],
+  },
+  {
     version: '2.4.1',
     date: '2026-12-02',
     title: t('The landing page: the slide turns the page behind a band.', 'Ana sayfa: kaydırma, sayfayı bir bandın arkasında çeviriyor.'),

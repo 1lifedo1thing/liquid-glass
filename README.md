@@ -67,6 +67,14 @@ pnpm build   # prerenders every page in English and Turkish, generates llms.txt,
 
 See `AGENTS.md` for the repo layout and rules. Deploys to Cloudflare Pages (`.output/public`).
 
+## Sponsors
+
+Liquid Glass is free and MIT licensed, built and maintained by one person. Sponsors pay for the time that goes into new components, fixes and the docs.
+
+<!-- Sponsor logos go here, by tier (Platinum, Gold, Silver): one row per sponsor in src/site/sponsors.tsx, one cell here. -->
+
+[Become a sponsor](https://github.com/sponsors/bilalgursen) · [Where your logo appears](https://liquidglass.onemorethink.dev/sponsors)
+
 ## License
 
 MIT — see `LICENSE`.
