@@ -41,6 +41,7 @@ One need, one component. They never overlap.
 | Find | One field that searches several kinds of things, from sources that answer at different speeds | `GlassSearch` | `search` |
 | Rise | A task the whole page waits for: a short form, a rename, a question before something is deleted | `GlassDialog` | `dialog` |
 | Expand | A short list looked at one item at a time (pills that open into cards), or questions and answers (`variant="tiles"`) | `GlassAccordion` | `accordion` |
+| Arrive | News that asks nothing, or offers one way back (saved, sent, Undo), and the outcome of something that took a moment | `GlassToaster` | `toast` |
 | — | All of them, the controls included (so it brings `three`) | — | `liquid-glass` |
 
 ## Install
@@ -73,6 +74,7 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassSearch` | `glass-search` | `label`, `layers` (`{ value, label, icon, items?, search? }[]`), `onAction(item, layer)`, `placeholder`, `layersAfter` |
 | `GlassDialog` | `glass-dialog` | `GlassDialogTrigger` (a `GlassButton`; `asChild`), `GlassDialogContent` (`dim`, `inline`), `GlassDialogTitle`, `GlassDialogDescription`, `GlassDialogFooter`, `GlassDialogClose` (`variant="solid"` or `"destructive"`, `onClick`, `type="submit"`); `alert`, `createDialogController()`, `createConfirm()` |
 | `GlassAccordion` | `glass-accordion` | `GlassAccordionList`, `GlassAccordionItem` (`value`), `GlassAccordionTrigger`, `GlassAccordionContent`, `GlassAccordionPrevious`, `GlassAccordionNext`, `GlassAccordionClose`; `variant`, `defaultValue` / `value` (lists), `multiple`, `collapsible`, `hiddenUntilFound` |
+| `GlassToaster` | `glass-toast` | `GlassToaster` once near the root (`side`, `align`, `maxVisible`, `gather`, `title`, `labels`, `expanded`, `toaster`), then `toast()`, `toast.success` / `.info` / `.warning` / `.error` / `.loading`, `toast.promise()`, `toast.update()`, `toast.dismiss()`; `createToaster()`; for a toast of your own: `GlassToast` (`icon`), `GlassToastTitle`, `GlassToastDescription`, `GlassToastAction`, `GlassToastClose` |
 
 Every prop, with its default, is in `references/components.md`.
 

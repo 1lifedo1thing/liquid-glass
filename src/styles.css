@@ -457,3 +457,61 @@ details > summary::-webkit-details-marker {
     filter: none;
   }
 }
+
+/* ── The sweep: the landing page's slide turns the page behind a band (src/site/sweep.ts) ──
+   A view transition whose pictures are placed by hand: the browser's cross-fade is off, the old
+   page stays in front of the new one (the sweep cuts it to what is ahead of the band), and the
+   lean and the band are layers of their own that keep being drawn. The pictures stay up until
+   the sweep ends the transition, and take no press. */
+
+html[data-sweep] {
+  view-transition-name: root !important;
+}
+html[data-sweep] * {
+  view-transition-name: none !important;
+}
+html[data-sweep] [data-glass-gather] {
+  view-transition-name: sweep-lean !important;
+}
+html[data-sweep] [data-sweep-band] {
+  view-transition-name: sweep-band !important;
+}
+@keyframes sweep-hold {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+  }
+}
+html[data-sweep]::view-transition {
+  pointer-events: none;
+}
+html[data-sweep]::view-transition-group(*) {
+  animation: sweep-hold 86400s linear both;
+}
+html[data-sweep]::view-transition-image-pair(*) {
+  isolation: auto;
+}
+html[data-sweep]::view-transition-old(*),
+html[data-sweep]::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+html[data-sweep]::view-transition-old(root) {
+  z-index: 2;
+}
+html[data-sweep]::view-transition-new(root) {
+  z-index: 1;
+}
+html[data-sweep]::view-transition-group(sweep-lean) {
+  z-index: 2147483646;
+}
+html[data-sweep]::view-transition-group(sweep-band) {
+  z-index: 2147483647;
+}
+html[data-sweep]::view-transition-old(sweep-lean),
+html[data-sweep]::view-transition-old(sweep-band) {
+  display: none;
+}

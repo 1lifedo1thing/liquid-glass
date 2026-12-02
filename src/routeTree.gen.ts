@@ -15,6 +15,7 @@ import { Route as Char123LocaleChar125404RouteImport } from './routes/{-$locale}
 import { Route as Char123LocaleChar125CardLabRouteImport } from './routes/{-$locale}/card-lab'
 import { Route as Char123LocaleChar125ChangelogRouteImport } from './routes/{-$locale}/changelog'
 import { Route as Char123LocaleChar125CohesionLabRouteImport } from './routes/{-$locale}/cohesion-lab'
+import { Route as Char123LocaleChar125DialogLabRouteImport } from './routes/{-$locale}/dialog-lab'
 import { Route as Char123LocaleChar125DocsRouteRouteImport } from './routes/{-$locale}/docs/route'
 import { Route as Char123LocaleChar125LightLabRouteImport } from './routes/{-$locale}/light-lab'
 import { Route as Char123LocaleChar125MenuLabRouteImport } from './routes/{-$locale}/menu-lab'
@@ -24,6 +25,8 @@ import { Route as Char123LocaleChar125PopupLabRouteImport } from './routes/{-$lo
 import { Route as Char123LocaleChar125PullLabRouteImport } from './routes/{-$locale}/pull-lab'
 import { Route as Char123LocaleChar125SearchLabRouteImport } from './routes/{-$locale}/search-lab'
 import { Route as Char123LocaleChar125SelectLabRouteImport } from './routes/{-$locale}/select-lab'
+import { Route as Char123LocaleChar125SweepLabRouteImport } from './routes/{-$locale}/sweep-lab'
+import { Route as Char123LocaleChar125ToastLabRouteImport } from './routes/{-$locale}/toast-lab'
 import { Route as Char123LocaleChar125TuneRouteImport } from './routes/{-$locale}/tune'
 import { Route as Char123LocaleChar125DocsIndexRouteImport } from './routes/{-$locale}/docs/index'
 import { Route as Char123LocaleChar125DocsSlugRouteImport } from './routes/{-$locale}/docs/$slug'
@@ -61,6 +64,12 @@ const Char123LocaleChar125CohesionLabRoute =
   Char123LocaleChar125CohesionLabRouteImport.update({
     id: '/cohesion-lab',
     path: '/cohesion-lab',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125DialogLabRoute =
+  Char123LocaleChar125DialogLabRouteImport.update({
+    id: '/dialog-lab',
+    path: '/dialog-lab',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
 const Char123LocaleChar125DocsRouteRoute =
@@ -117,6 +126,18 @@ const Char123LocaleChar125SelectLabRoute =
     path: '/select-lab',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
+const Char123LocaleChar125SweepLabRoute =
+  Char123LocaleChar125SweepLabRouteImport.update({
+    id: '/sweep-lab',
+    path: '/sweep-lab',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125ToastLabRoute =
+  Char123LocaleChar125ToastLabRouteImport.update({
+    id: '/toast-lab',
+    path: '/toast-lab',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
 const Char123LocaleChar125TuneRoute =
   Char123LocaleChar125TuneRouteImport.update({
     id: '/tune',
@@ -143,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/card-lab': typeof Char123LocaleChar125CardLabRoute
   '/{-$locale}/changelog': typeof Char123LocaleChar125ChangelogRoute
   '/{-$locale}/cohesion-lab': typeof Char123LocaleChar125CohesionLabRoute
+  '/{-$locale}/dialog-lab': typeof Char123LocaleChar125DialogLabRoute
   '/{-$locale}/light-lab': typeof Char123LocaleChar125LightLabRoute
   '/{-$locale}/menu-lab': typeof Char123LocaleChar125MenuLabRoute
   '/{-$locale}/mirror-lab': typeof Char123LocaleChar125MirrorLabRoute
@@ -151,6 +173,8 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/pull-lab': typeof Char123LocaleChar125PullLabRoute
   '/{-$locale}/search-lab': typeof Char123LocaleChar125SearchLabRoute
   '/{-$locale}/select-lab': typeof Char123LocaleChar125SelectLabRoute
+  '/{-$locale}/sweep-lab': typeof Char123LocaleChar125SweepLabRoute
+  '/{-$locale}/toast-lab': typeof Char123LocaleChar125ToastLabRoute
   '/{-$locale}/tune': typeof Char123LocaleChar125TuneRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/{-$locale}/docs/$slug': typeof Char123LocaleChar125DocsSlugRoute
@@ -161,6 +185,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/card-lab': typeof Char123LocaleChar125CardLabRoute
   '/{-$locale}/changelog': typeof Char123LocaleChar125ChangelogRoute
   '/{-$locale}/cohesion-lab': typeof Char123LocaleChar125CohesionLabRoute
+  '/{-$locale}/dialog-lab': typeof Char123LocaleChar125DialogLabRoute
   '/{-$locale}/light-lab': typeof Char123LocaleChar125LightLabRoute
   '/{-$locale}/menu-lab': typeof Char123LocaleChar125MenuLabRoute
   '/{-$locale}/mirror-lab': typeof Char123LocaleChar125MirrorLabRoute
@@ -169,6 +194,8 @@ export interface FileRoutesByTo {
   '/{-$locale}/pull-lab': typeof Char123LocaleChar125PullLabRoute
   '/{-$locale}/search-lab': typeof Char123LocaleChar125SearchLabRoute
   '/{-$locale}/select-lab': typeof Char123LocaleChar125SelectLabRoute
+  '/{-$locale}/sweep-lab': typeof Char123LocaleChar125SweepLabRoute
+  '/{-$locale}/toast-lab': typeof Char123LocaleChar125ToastLabRoute
   '/{-$locale}/tune': typeof Char123LocaleChar125TuneRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
   '/{-$locale}/docs/$slug': typeof Char123LocaleChar125DocsSlugRoute
@@ -182,6 +209,7 @@ export interface FileRoutesById {
   '/{-$locale}/card-lab': typeof Char123LocaleChar125CardLabRoute
   '/{-$locale}/changelog': typeof Char123LocaleChar125ChangelogRoute
   '/{-$locale}/cohesion-lab': typeof Char123LocaleChar125CohesionLabRoute
+  '/{-$locale}/dialog-lab': typeof Char123LocaleChar125DialogLabRoute
   '/{-$locale}/light-lab': typeof Char123LocaleChar125LightLabRoute
   '/{-$locale}/menu-lab': typeof Char123LocaleChar125MenuLabRoute
   '/{-$locale}/mirror-lab': typeof Char123LocaleChar125MirrorLabRoute
@@ -190,6 +218,8 @@ export interface FileRoutesById {
   '/{-$locale}/pull-lab': typeof Char123LocaleChar125PullLabRoute
   '/{-$locale}/search-lab': typeof Char123LocaleChar125SearchLabRoute
   '/{-$locale}/select-lab': typeof Char123LocaleChar125SelectLabRoute
+  '/{-$locale}/sweep-lab': typeof Char123LocaleChar125SweepLabRoute
+  '/{-$locale}/toast-lab': typeof Char123LocaleChar125ToastLabRoute
   '/{-$locale}/tune': typeof Char123LocaleChar125TuneRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/{-$locale}/docs/$slug': typeof Char123LocaleChar125DocsSlugRoute
@@ -204,6 +234,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/card-lab'
     | '/{-$locale}/changelog'
     | '/{-$locale}/cohesion-lab'
+    | '/{-$locale}/dialog-lab'
     | '/{-$locale}/light-lab'
     | '/{-$locale}/menu-lab'
     | '/{-$locale}/mirror-lab'
@@ -212,6 +243,8 @@ export interface FileRouteTypes {
     | '/{-$locale}/pull-lab'
     | '/{-$locale}/search-lab'
     | '/{-$locale}/select-lab'
+    | '/{-$locale}/sweep-lab'
+    | '/{-$locale}/toast-lab'
     | '/{-$locale}/tune'
     | '/{-$locale}/'
     | '/{-$locale}/docs/$slug'
@@ -222,6 +255,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/card-lab'
     | '/{-$locale}/changelog'
     | '/{-$locale}/cohesion-lab'
+    | '/{-$locale}/dialog-lab'
     | '/{-$locale}/light-lab'
     | '/{-$locale}/menu-lab'
     | '/{-$locale}/mirror-lab'
@@ -230,6 +264,8 @@ export interface FileRouteTypes {
     | '/{-$locale}/pull-lab'
     | '/{-$locale}/search-lab'
     | '/{-$locale}/select-lab'
+    | '/{-$locale}/sweep-lab'
+    | '/{-$locale}/toast-lab'
     | '/{-$locale}/tune'
     | '/{-$locale}'
     | '/{-$locale}/docs/$slug'
@@ -242,6 +278,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/card-lab'
     | '/{-$locale}/changelog'
     | '/{-$locale}/cohesion-lab'
+    | '/{-$locale}/dialog-lab'
     | '/{-$locale}/light-lab'
     | '/{-$locale}/menu-lab'
     | '/{-$locale}/mirror-lab'
@@ -250,6 +287,8 @@ export interface FileRouteTypes {
     | '/{-$locale}/pull-lab'
     | '/{-$locale}/search-lab'
     | '/{-$locale}/select-lab'
+    | '/{-$locale}/sweep-lab'
+    | '/{-$locale}/toast-lab'
     | '/{-$locale}/tune'
     | '/{-$locale}/'
     | '/{-$locale}/docs/$slug'
@@ -302,6 +341,13 @@ declare module '@tanstack/react-router' {
       path: '/cohesion-lab'
       fullPath: '/{-$locale}/cohesion-lab'
       preLoaderRoute: typeof Char123LocaleChar125CohesionLabRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/dialog-lab': {
+      id: '/{-$locale}/dialog-lab'
+      path: '/dialog-lab'
+      fullPath: '/{-$locale}/dialog-lab'
+      preLoaderRoute: typeof Char123LocaleChar125DialogLabRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
     '/{-$locale}/docs': {
@@ -367,6 +413,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125SelectLabRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
+    '/{-$locale}/sweep-lab': {
+      id: '/{-$locale}/sweep-lab'
+      path: '/sweep-lab'
+      fullPath: '/{-$locale}/sweep-lab'
+      preLoaderRoute: typeof Char123LocaleChar125SweepLabRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/toast-lab': {
+      id: '/{-$locale}/toast-lab'
+      path: '/toast-lab'
+      fullPath: '/{-$locale}/toast-lab'
+      preLoaderRoute: typeof Char123LocaleChar125ToastLabRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
     '/{-$locale}/tune': {
       id: '/{-$locale}/tune'
       path: '/tune'
@@ -413,6 +473,7 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125CardLabRoute: typeof Char123LocaleChar125CardLabRoute
   Char123LocaleChar125ChangelogRoute: typeof Char123LocaleChar125ChangelogRoute
   Char123LocaleChar125CohesionLabRoute: typeof Char123LocaleChar125CohesionLabRoute
+  Char123LocaleChar125DialogLabRoute: typeof Char123LocaleChar125DialogLabRoute
   Char123LocaleChar125LightLabRoute: typeof Char123LocaleChar125LightLabRoute
   Char123LocaleChar125MenuLabRoute: typeof Char123LocaleChar125MenuLabRoute
   Char123LocaleChar125MirrorLabRoute: typeof Char123LocaleChar125MirrorLabRoute
@@ -421,6 +482,8 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125PullLabRoute: typeof Char123LocaleChar125PullLabRoute
   Char123LocaleChar125SearchLabRoute: typeof Char123LocaleChar125SearchLabRoute
   Char123LocaleChar125SelectLabRoute: typeof Char123LocaleChar125SelectLabRoute
+  Char123LocaleChar125SweepLabRoute: typeof Char123LocaleChar125SweepLabRoute
+  Char123LocaleChar125ToastLabRoute: typeof Char123LocaleChar125ToastLabRoute
   Char123LocaleChar125TuneRoute: typeof Char123LocaleChar125TuneRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
 }
@@ -433,6 +496,7 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
     Char123LocaleChar125CardLabRoute: Char123LocaleChar125CardLabRoute,
     Char123LocaleChar125ChangelogRoute: Char123LocaleChar125ChangelogRoute,
     Char123LocaleChar125CohesionLabRoute: Char123LocaleChar125CohesionLabRoute,
+    Char123LocaleChar125DialogLabRoute: Char123LocaleChar125DialogLabRoute,
     Char123LocaleChar125LightLabRoute: Char123LocaleChar125LightLabRoute,
     Char123LocaleChar125MenuLabRoute: Char123LocaleChar125MenuLabRoute,
     Char123LocaleChar125MirrorLabRoute: Char123LocaleChar125MirrorLabRoute,
@@ -441,6 +505,8 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
     Char123LocaleChar125PullLabRoute: Char123LocaleChar125PullLabRoute,
     Char123LocaleChar125SearchLabRoute: Char123LocaleChar125SearchLabRoute,
     Char123LocaleChar125SelectLabRoute: Char123LocaleChar125SelectLabRoute,
+    Char123LocaleChar125SweepLabRoute: Char123LocaleChar125SweepLabRoute,
+    Char123LocaleChar125ToastLabRoute: Char123LocaleChar125ToastLabRoute,
     Char123LocaleChar125TuneRoute: Char123LocaleChar125TuneRoute,
     Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
   }
