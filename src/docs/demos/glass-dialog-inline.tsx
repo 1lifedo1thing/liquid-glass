@@ -1,4 +1,5 @@
-import { Link2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Link02Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
@@ -26,7 +27,7 @@ export default function Demo() {
         </div>
       </div>
       <GlassDialog modal="trap-focus">
-        <GlassDialogTrigger size="lg" icon={<Link2 />} iconPosition="start">
+        <GlassDialogTrigger size="lg" icon={<HugeiconsIcon icon={Link02Icon} />} iconPosition="start">
           {copied ? 'Link copied' : 'Share album'}
         </GlassDialogTrigger>
         <GlassDialogContent inline>

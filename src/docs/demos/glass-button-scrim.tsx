@@ -1,4 +1,5 @@
-import { ArrowRight, Play } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowRight02Icon, PlayIcon } from '@hugeicons/core-free-icons'
 
 import { GlassButton } from '@/components/liquid-glass'
 
@@ -17,10 +18,10 @@ export default function Demo() {
       <p className="text-xs font-semibold tracking-[0.18em] text-white/70">TROMSØ · WINTER SEASON</p>
       <h3 className="mt-2 max-w-sm text-4xl leading-[1.05] font-semibold tracking-tight text-white">Chase the northern lights</h3>
       <div className="mt-6 flex flex-wrap gap-3">
-        <GlassButton size="lg" tint={0.35} icon={<ArrowRight />}>
+        <GlassButton size="lg" tint={0.35} icon={<HugeiconsIcon icon={ArrowRight02Icon} />}>
           Plan the trip
         </GlassButton>
-        <GlassButton size="lg" tint={0.15} icon={<Play />} iconPosition="start">
+        <GlassButton size="lg" tint={0.15} icon={<HugeiconsIcon icon={PlayIcon} />} iconPosition="start">
           Watch the film
         </GlassButton>
       </div>

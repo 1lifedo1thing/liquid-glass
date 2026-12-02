@@ -1,4 +1,5 @@
-import { ChevronDown } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ChevronDownIcon } from '@hugeicons/core-free-icons'
 import { NavigationMenu as NavigationMenuPrimitive } from 'radix-ui'
 import * as React from 'react'
 
@@ -41,7 +42,7 @@ function NavigationMenuTrigger({ className, children, ...props }: React.Componen
   return (
     <NavigationMenuPrimitive.Trigger data-slot="navigation-menu-trigger" className={cn(navigationMenuTriggerStyle(), 'group', className)} {...props}>
       {children}
-      <ChevronDown aria-hidden className="size-3 opacity-60 group-data-[state=open]:rotate-180 motion-safe:transition-transform motion-safe:duration-200" />
+      <HugeiconsIcon icon={ChevronDownIcon} aria-hidden className="size-3 opacity-60 group-data-[state=open]:rotate-180 motion-safe:transition-transform motion-safe:duration-200" />
     </NavigationMenuPrimitive.Trigger>
   )
 }

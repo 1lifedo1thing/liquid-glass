@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { Play } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { PlayIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useState, type ReactNode } from 'react'
 
 import { GlassButton, GlassSlideToConfirm, GlassTabs } from '@/components/liquid-glass'
@@ -191,7 +192,7 @@ function MirrorLab() {
         </GlassSlideToConfirm>
       </Specimen>
       <Specimen scene={scene}>
-        <GlassButton size="xl" tint={0} icon={<Play />} iconPosition="start">
+        <GlassButton size="xl" tint={0} icon={<HugeiconsIcon icon={PlayIcon} />} iconPosition="start">
           {t.play}
         </GlassButton>
       </Specimen>

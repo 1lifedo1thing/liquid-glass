@@ -5,7 +5,8 @@
 > A button made of glass. Clear glass bends the page behind it; tinted glass takes your background colour.
 
 ```tsx
-import { Play } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { PlayIcon } from '@hugeicons/core-free-icons'
 
 import { GlassButton } from '@/components/liquid-glass'
 
@@ -32,7 +33,7 @@ export default function Demo() {
           </span>
         ))}
       </div>
-      <GlassButton size="xl" tint={0} icon={<Play />} iconPosition="start">
+      <GlassButton size="xl" tint={0} icon={<HugeiconsIcon icon={PlayIcon} />} iconPosition="start">
         Play
       </GlassButton>
     </div>
@@ -74,7 +75,8 @@ import { GlassButton } from '@/components/liquid-glass'
 ### Every prop, side by side
 
 ```tsx
-import { ArrowLeft, ArrowRight, Plus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowLeft02Icon, ArrowRight02Icon, PlusIcon } from '@hugeicons/core-free-icons'
 import type { ReactNode } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass'
@@ -137,14 +139,14 @@ export default function Demo() {
 
       {/* `icon` with `iconPosition`; an icon alone needs an `aria-label`. */}
       <Row prop="icon">
-        <GlassButton size="lg" icon={<ArrowLeft />} iconPosition="start">
+        <GlassButton size="lg" icon={<HugeiconsIcon icon={ArrowLeft02Icon} />} iconPosition="start">
           Back
         </GlassButton>
-        <GlassButton size="lg" material="tinted" className="bg-violet-600 text-white" icon={<ArrowRight />}>
+        <GlassButton size="lg" material="tinted" className="bg-violet-600 text-white" icon={<HugeiconsIcon icon={ArrowRight02Icon} />}>
           Next
         </GlassButton>
         <GlassButton size="lg" material="tinted" aria-label="Add" className="w-12 bg-amber-500 !px-0 text-neutral-950">
-          <Plus />
+          <HugeiconsIcon icon={PlusIcon} />
         </GlassButton>
       </Row>
 
@@ -212,7 +214,8 @@ Colour tinted glass with a normal class such as `bg-sky-500`; the glass paints i
 ### As a link (asChild)
 
 ```tsx
-import { ArrowUpRight } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons'
 
 import { GlassButton } from '@/components/liquid-glass'
 
@@ -225,7 +228,7 @@ export default function Demo() {
         <p className="text-3xl font-semibold tracking-tight text-neutral-900 dark:text-white">Free and open source</p>
         <p className="mt-2 text-base text-neutral-500 dark:text-neutral-400">MIT licensed. Copy the files, they are yours.</p>
       </div>
-      <GlassButton asChild material="tinted" size="lg" icon={<ArrowUpRight />} className="bg-violet-600 text-white">
+      <GlassButton asChild material="tinted" size="lg" icon={<HugeiconsIcon icon={ArrowUpRight01Icon} />} className="bg-violet-600 text-white">
         <a href="https://github.com/bilalgursen/liquid-glass" target="_blank" rel="noreferrer">
           Star on GitHub
         </a>
@@ -240,7 +243,8 @@ With `asChild` the glass goes on your single child element instead of a `<button
 ### Over colour with a scrim
 
 ```tsx
-import { ArrowRight, Play } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowRight02Icon, PlayIcon } from '@hugeicons/core-free-icons'
 
 import { GlassButton } from '@/components/liquid-glass'
 
@@ -259,10 +263,10 @@ export default function Demo() {
       <p className="text-xs font-semibold tracking-[0.18em] text-white/70">TROMSØ · WINTER SEASON</p>
       <h3 className="mt-2 max-w-sm text-4xl leading-[1.05] font-semibold tracking-tight text-white">Chase the northern lights</h3>
       <div className="mt-6 flex flex-wrap gap-3">
-        <GlassButton size="lg" tint={0.35} icon={<ArrowRight />}>
+        <GlassButton size="lg" tint={0.35} icon={<HugeiconsIcon icon={ArrowRight02Icon} />}>
           Plan the trip
         </GlassButton>
-        <GlassButton size="lg" tint={0.15} icon={<Play />} iconPosition="start">
+        <GlassButton size="lg" tint={0.15} icon={<HugeiconsIcon icon={PlayIcon} />} iconPosition="start">
           Watch the film
         </GlassButton>
       </div>
@@ -278,7 +282,8 @@ Clear glass repaints what lies behind it: background colours, gradients and imag
 ### Square corners
 
 ```tsx
-import { Plus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { PlusIcon } from '@hugeicons/core-free-icons'
 
 import { GlassButton } from '@/components/liquid-glass'
 
@@ -292,7 +297,7 @@ export default function Demo() {
           <span key={i} className="h-px bg-black/10 dark:bg-white/10" />
         ))}
       </div>
-      <GlassButton size="xl" tint={0.3} className="rounded-2xl" icon={<Plus />} iconPosition="start">
+      <GlassButton size="xl" tint={0.3} className="rounded-2xl" icon={<HugeiconsIcon icon={PlusIcon} />} iconPosition="start">
         New project
       </GlassButton>
       <GlassButton size="xl" material="tinted" className="rounded-2xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900">
@@ -308,7 +313,8 @@ The glass takes the corners of the element it sits on. Add a `rounded-*` class a
 ### Hold and drag (pull)
 
 ```tsx
-import { Mic, Plus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Mic01Icon, PlusIcon } from '@hugeicons/core-free-icons'
 
 import { GlassButton } from '@/components/liquid-glass'
 
@@ -332,13 +338,13 @@ export default function Demo() {
         ))}
       </div>
       <GlassButton size="lg" tint={0.2} aria-label="Add" className="w-12 !px-0">
-        <Plus />
+        <HugeiconsIcon icon={PlusIcon} />
       </GlassButton>
       <GlassButton size="lg" tint={0.2}>
         Hold and drag
       </GlassButton>
       <GlassButton size="lg" material="tinted" aria-label="Record" className="w-12 bg-neutral-900 !px-0 text-white dark:bg-white dark:text-neutral-900">
-        <Mic />
+        <HugeiconsIcon icon={Mic01Icon} />
       </GlassButton>
     </div>
   )
@@ -355,7 +361,7 @@ Two buttons that come near each other melt into one body, as two drops of liquid
 | --- | --- | --- | --- |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | Clear bends the page; tinted uses the background colour. |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Height 32, 40, 48 or 64 px. |
-| `icon` | `ReactNode` | — | An icon element (e.g. a lucide-react icon). |
+| `icon` | `ReactNode` | — | An icon element (e.g. a Hugeicons icon). |
 | `iconPosition` | `'start' \| 'end'` | `'end'` | Which side the icon sits on. |
 | `tint` | `number` | `0.6` | Clear glass only: how much tint covers the backdrop (0–1). |
 | `asChild` | `boolean` | `false` | Put the glass on the single child element instead of a `<button>`. |
@@ -375,7 +381,8 @@ Source: https://liquidglass.onemorethink.dev/docs/button
 > A button for one async action. Its arrow floats apart as a glass droplet; press it and the droplet melts into the body, and stays.
 
 ```tsx
-import { RotateCcw } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { RotateCcwIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassActionButton } from '@/components/liquid-glass'
@@ -405,7 +412,7 @@ export default function Demo() {
         onClick={() => setRun((n) => n + 1)}
         className="flex cursor-pointer items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
       >
-        <RotateCcw className="size-3.5" />
+        <HugeiconsIcon icon={RotateCcwIcon} className="size-3.5" />
         Start over
       </button>
     </div>
@@ -458,7 +465,8 @@ import { GlassActionButton } from '@/components/liquid-glass'
 ### Reset after success, and a failing action
 
 ```tsx
-import { Plus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { PlusIcon } from '@hugeicons/core-free-icons'
 
 import { GlassActionButton } from '@/components/liquid-glass'
 
@@ -473,7 +481,7 @@ export default function Demo() {
         size="lg"
         material="tinted"
         className="bg-blue-600 text-white"
-        icon={<Plus />}
+        icon={<HugeiconsIcon icon={PlusIcon} />}
         pendingLabel="Adding"
         successLabel="Added"
         resetAfter={2400}
@@ -604,7 +612,8 @@ const [view, setView] = useState('week')
 ### With icons
 
 ```tsx
-import { LayoutGrid, List, Rows3 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { LayoutGridIcon, ListIcon, Rows3Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassTabs } from '@/components/liquid-glass'
@@ -633,9 +642,9 @@ export default function Demo() {
         value={layout}
         onValueChange={setLayout}
         options={[
-          { value: 'list', label: 'List', icon: <List /> },
-          { value: 'grid', label: 'Grid', icon: <LayoutGrid /> },
-          { value: 'rows', label: 'Rows', icon: <Rows3 /> },
+          { value: 'list', label: 'List', icon: <HugeiconsIcon icon={ListIcon} /> },
+          { value: 'grid', label: 'Grid', icon: <HugeiconsIcon icon={LayoutGridIcon} /> },
+          { value: 'rows', label: 'Rows', icon: <HugeiconsIcon icon={Rows3Icon} /> },
         ]}
       />
     </div>
@@ -887,15 +896,16 @@ A rose badge hangs off the corner of the cover. Half of it is over the yellow an
 ### On a dock item
 
 ```tsx
-import { House, Library, Search, ShoppingBag } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Home01Icon, LibraryIcon, Search01Icon, ShoppingBag01Icon } from '@hugeicons/core-free-icons'
 
 import { GlassBadge } from '@/components/liquid-glass'
 
 const items = [
-  { label: 'Home', icon: House, active: true },
-  { label: 'Search', icon: Search },
-  { label: 'Library', icon: Library },
-  { label: 'Store', icon: ShoppingBag, badge: 'New' },
+  { label: 'Home', icon: Home01Icon, active: true },
+  { label: 'Search', icon: Search01Icon },
+  { label: 'Library', icon: LibraryIcon },
+  { label: 'Store', icon: ShoppingBag01Icon, badge: 'New' },
 ]
 
 // An orange badge on one item of a dock. The button is `relative`: the badge hangs off
@@ -912,7 +922,7 @@ export default function Demo() {
             item.active ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900' : 'text-neutral-500 dark:text-neutral-400'
           }`}
         >
-          <item.icon className="size-6" />
+          <HugeiconsIcon icon={item.icon} className="size-6" />
           {item.badge && (
             <GlassBadge className="absolute -top-3 left-8 bg-orange-500" dotColor="#fff7ed">
               {item.badge}
@@ -1017,7 +1027,8 @@ Source: https://liquidglass.onemorethink.dev/docs/badge
 > A slide-to-confirm track. Drag its glass thumb to the end to run one deliberate action; let go early and it springs back.
 
 ```tsx
-import { AlarmClock } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { AlarmClockIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useState } from 'react'
 
 import { GlassSlideToConfirm } from '@/components/liquid-glass'
@@ -1043,7 +1054,7 @@ export default function Demo() {
       <div className="flex flex-col items-center gap-8 @lg:flex-row @lg:justify-between">
         <div className="flex flex-col items-center @lg:items-start">
           <p className="flex items-center gap-2 text-lg text-neutral-500 dark:text-neutral-400">
-            <AlarmClock className="size-5" />
+            <HugeiconsIcon icon={AlarmClockIcon} className="size-5" />
             <span>
               <span className="font-light">Time to</span> <span className="font-display">wake up</span>
             </span>
@@ -1174,7 +1185,8 @@ Source: https://liquidglass.onemorethink.dev/docs/slide-to-confirm
 > A card made of frosted glass. Your content sits on it; its face blurs and tints whatever lies behind so the text stays readable, and its rim pulls it towards the centre.
 
 ```tsx
-import { Cloud, Navigation } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { CloudIcon, NavigationIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useState, type CSSProperties } from 'react'
 
 import { GlassCard } from '@/components/liquid-glass'
@@ -1243,12 +1255,12 @@ export default function Demo() {
         <div>
           <p className="flex items-center gap-1 text-[13px] font-semibold">
             Istanbul
-            <Navigation className="size-2.5 fill-current" />
+            <HugeiconsIcon icon={NavigationIcon} className="size-2.5 fill-current" />
           </p>
           <p className="mt-0.5 text-[44px] leading-none font-light tracking-[-0.04em]">16°</p>
         </div>
         <div className="text-[12px] leading-snug font-semibold">
-          <Cloud className="mb-1 size-4 fill-current" />
+          <HugeiconsIcon icon={CloudIcon} className="mb-1 size-4 fill-current" />
           <p>Cloudy</p>
           <p className="opacity-60">H:19° L:15°</p>
         </div>
@@ -1315,7 +1327,8 @@ import { GlassCard } from '@/components/liquid-glass'
 ### Widgets over a wallpaper
 
 ```tsx
-import { Flame, Headphones, Smartphone, Watch } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { FlameIcon, HeadphonesIcon, SmartWatch01Icon, SmartphoneIcon } from '@hugeicons/core-free-icons'
 
 import { GlassCard } from '@/components/liquid-glass'
 
@@ -1344,9 +1357,9 @@ function Ring({ value, colour }: { value: number; colour: string }) {
 
 const move = { done: 420, goal: 600 }
 const devices = [
-  { name: 'Phone', level: 82, icon: Smartphone },
-  { name: 'Earbuds', level: 64, icon: Headphones },
-  { name: 'Watch', level: 18, icon: Watch },
+  { name: 'Phone', level: 82, icon: SmartphoneIcon },
+  { name: 'Earbuds', level: 64, icon: HeadphonesIcon },
+  { name: 'Watch', level: 18, icon: SmartWatch01Icon },
 ]
 const track = { title: 'Slow Liquid', artist: 'Glasswork', played: 0.38, elapsed: '1:12', left: '-2:04' }
 
@@ -1364,7 +1377,7 @@ export default function Demo() {
         <GlassCard className="flex aspect-square flex-col justify-between p-3 sm:p-4">
           <span className="relative w-12 sm:w-[72px]">
             <Ring value={move.done / move.goal} colour="#ff375f" />
-            <Flame className="absolute inset-0 m-auto size-4 fill-current text-[#ff375f] sm:size-5" />
+            <HugeiconsIcon icon={FlameIcon} className="absolute inset-0 m-auto size-4 fill-current text-[#ff375f] sm:size-5" />
           </span>
           <div>
             <p className="text-[20px] leading-none font-semibold tracking-[-0.03em] tabular-nums sm:text-[26px]">
@@ -1377,10 +1390,10 @@ export default function Demo() {
 
         {/* Batteries: a level for each device. */}
         <GlassCard className="flex aspect-square flex-col justify-between p-3 sm:p-4">
-          {devices.map(({ name, level, icon: Icon }) => (
+          {devices.map(({ name, level, icon }) => (
             <div key={name}>
               <p className="flex items-center gap-1 text-[11px] leading-none font-semibold sm:gap-1.5 sm:text-[12px]">
-                <Icon className="size-3.5 shrink-0" />
+                <HugeiconsIcon icon={icon} className="size-3.5 shrink-0" />
                 <span className="flex-1">{name}</span>
                 <span className="tabular-nums opacity-60">{level}%</span>
               </p>
@@ -1859,7 +1872,8 @@ Source: https://liquidglass.onemorethink.dev/docs/select
 > Related actions in one body of glass. The buttons share a single lens: point at any of them and the whole body swells.
 
 ```tsx
-import { Archive, ArrowLeft, BellOff, Clock, Ellipsis, Flag, MailOpen, Tag, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArchiveIcon, ArrowLeft02Icon, BellOffIcon, Clock01Icon, Delete02Icon, EllipsisIcon, Flag02Icon, MailOpenIcon, Tag01Icon } from '@hugeicons/core-free-icons'
 
 import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu'
@@ -1896,22 +1910,22 @@ export default function Demo() {
       <GlassButtonGroup aria-label="Message">
         <GlassButtonGroup className="bg-neutral-900 text-white">
           <GlassButtonGroupItem aria-label="Back" className="px-0">
-            <ArrowLeft />
+            <HugeiconsIcon icon={ArrowLeft02Icon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup>
           <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Archive />
+            <HugeiconsIcon icon={ArchiveIcon} />
             <span className="@max-[440px]:sr-only">Archive</span>
           </GlassButtonGroupItem>
           <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Flag />
+            <HugeiconsIcon icon={Flag02Icon} />
             <span className="@max-[440px]:sr-only">Report</span>
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup material="clear">
           <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Clock />
+            <HugeiconsIcon icon={Clock01Icon} />
             <span className="@max-[440px]:sr-only">Snooze</span>
           </GlassButtonGroupItem>
         </GlassButtonGroup>
@@ -1919,26 +1933,26 @@ export default function Demo() {
           <GlassButtonGroup>
             <GlassMenuTrigger asChild>
               <GlassButtonGroupItem aria-label="More" className="px-0">
-                <Ellipsis />
+                <HugeiconsIcon icon={EllipsisIcon} />
               </GlassButtonGroupItem>
             </GlassMenuTrigger>
           </GlassButtonGroup>
           <GlassMenuContent align="end">
             <GlassMenuItem>
-              <MailOpen />
+              <HugeiconsIcon icon={MailOpenIcon} />
               Mark as read
             </GlassMenuItem>
             <GlassMenuItem>
-              <Tag />
+              <HugeiconsIcon icon={Tag01Icon} />
               Add label
             </GlassMenuItem>
             <GlassMenuItem>
-              <BellOff />
+              <HugeiconsIcon icon={BellOffIcon} />
               Mute thread
             </GlassMenuItem>
             <GlassMenuSeparator />
             <GlassMenuItem destructive>
-              <Trash2 />
+              <HugeiconsIcon icon={Delete02Icon} />
               Delete
             </GlassMenuItem>
           </GlassMenuContent>
@@ -2011,7 +2025,8 @@ For the actions that do not fit, wrap one group in a Menu and put its trigger on
 ### Tinted, split, text and sizes
 
 ```tsx
-import { ChevronDown, Copy, GitBranch } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ChevronDownIcon, CopyIcon, GitBranchIcon } from '@hugeicons/core-free-icons'
 
 import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, GlassButtonGroupText } from '@/components/liquid-glass'
 
@@ -2025,17 +2040,17 @@ export default function Demo() {
           <GlassButtonGroupItem>Follow</GlassButtonGroupItem>
           <GlassButtonGroupSeparator />
           <GlassButtonGroupItem aria-label="Follow options">
-            <ChevronDown />
+            <HugeiconsIcon icon={ChevronDownIcon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup size="lg" className="bg-neutral-900 text-white dark:bg-white dark:text-neutral-900">
           <GlassButtonGroupText>
-            <GitBranch />
+            <HugeiconsIcon icon={GitBranchIcon} />
             main
           </GlassButtonGroupText>
           <GlassButtonGroupSeparator />
           <GlassButtonGroupItem>
-            <Copy />
+            <HugeiconsIcon icon={CopyIcon} />
             Copy
           </GlassButtonGroupItem>
         </GlassButtonGroup>
@@ -2059,7 +2074,8 @@ Colour the glass with a normal class on the group, such as `bg-blue-600 text-whi
 ### Vertical
 
 ```tsx
-import { LocateFixed, Minus, Plus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { LocateFixedIcon, MinusIcon, PlusIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from '@/components/liquid-glass'
@@ -2082,14 +2098,14 @@ export default function Demo() {
       </div>
       <GlassButtonGroup aria-label="Map" orientation="vertical" size="lg">
         <GlassButtonGroupItem aria-label="Zoom in" disabled={zoom === 5} onClick={() => setZoom(zoom + 1)} className="px-0">
-          <Plus />
+          <HugeiconsIcon icon={PlusIcon} />
         </GlassButtonGroupItem>
         <GlassButtonGroupItem aria-label="Zoom out" disabled={zoom === 1} onClick={() => setZoom(zoom - 1)} className="px-0">
-          <Minus />
+          <HugeiconsIcon icon={MinusIcon} />
         </GlassButtonGroupItem>
         <GlassButtonGroupSeparator />
         <GlassButtonGroupItem aria-label="My location" className="px-0">
-          <LocateFixed />
+          <HugeiconsIcon icon={LocateFixedIcon} />
         </GlassButtonGroupItem>
       </GlassButtonGroup>
     </div>
@@ -2129,7 +2145,8 @@ Source: https://liquidglass.onemorethink.dev/docs/button-group
 > A menu of actions that swells out of the control that opens it as one body of glass: a button of its own, or a whole Button Group.
 
 ```tsx
-import { ChevronDown, Copy, Pencil, Share2, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ChevronDownIcon, CopyIcon, Delete02Icon, PencilIcon, Share08Icon } from '@hugeicons/core-free-icons'
 
 import {
   GlassDropdownMenu,
@@ -2166,24 +2183,24 @@ export default function Demo() {
       <GlassDropdownMenu over="center">
         <GlassDropdownMenuTrigger className="h-12 px-6 text-[15px]">
           Options
-          <ChevronDown className="opacity-60" />
+          <HugeiconsIcon icon={ChevronDownIcon} className="opacity-60" />
         </GlassDropdownMenuTrigger>
         <GlassDropdownMenuContent>
           <GlassDropdownMenuItem>
-            <Pencil />
+            <HugeiconsIcon icon={PencilIcon} />
             Rename
           </GlassDropdownMenuItem>
           <GlassDropdownMenuItem>
-            <Copy />
+            <HugeiconsIcon icon={CopyIcon} />
             Duplicate
           </GlassDropdownMenuItem>
           <GlassDropdownMenuItem>
-            <Share2 />
+            <HugeiconsIcon icon={Share08Icon} />
             Share
           </GlassDropdownMenuItem>
           <GlassDropdownMenuSeparator />
           <GlassDropdownMenuItem destructive>
-            <Trash2 />
+            <HugeiconsIcon icon={Delete02Icon} />
             Delete
           </GlassDropdownMenuItem>
         </GlassDropdownMenuContent>
@@ -2241,7 +2258,8 @@ Leave `over` out for Select's motion: the list swells out of the whole trigger, 
 ### A list that stretches out of its button
 
 ```tsx
-import { ChevronDown, Copy, Pencil, Share2, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ChevronDownIcon, CopyIcon, Delete02Icon, PencilIcon, Share08Icon } from '@hugeicons/core-free-icons'
 
 import {
   GlassDropdownMenu,
@@ -2276,24 +2294,24 @@ export default function Demo() {
       <GlassDropdownMenu>
         <GlassDropdownMenuTrigger className="h-12 px-6 text-[15px]">
           Actions
-          <ChevronDown className="opacity-60" />
+          <HugeiconsIcon icon={ChevronDownIcon} className="opacity-60" />
         </GlassDropdownMenuTrigger>
         <GlassDropdownMenuContent>
           <GlassDropdownMenuItem>
-            <Pencil />
+            <HugeiconsIcon icon={PencilIcon} />
             Rename
           </GlassDropdownMenuItem>
           <GlassDropdownMenuItem>
-            <Copy />
+            <HugeiconsIcon icon={CopyIcon} />
             Duplicate
           </GlassDropdownMenuItem>
           <GlassDropdownMenuItem>
-            <Share2 />
+            <HugeiconsIcon icon={Share08Icon} />
             Share
           </GlassDropdownMenuItem>
           <GlassDropdownMenuSeparator />
           <GlassDropdownMenuItem destructive>
-            <Trash2 />
+            <HugeiconsIcon icon={Delete02Icon} />
             Delete
           </GlassDropdownMenuItem>
         </GlassDropdownMenuContent>
@@ -2324,7 +2342,8 @@ Wrap one group and the content in the menu, and put the trigger on one of the gr
 ### The three dots of a toolbar
 
 ```tsx
-import { Archive, ArrowLeft, BellOff, Clock, Ellipsis, Flag, MailOpen, Tag, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArchiveIcon, ArrowLeft02Icon, BellOffIcon, Clock01Icon, Delete02Icon, EllipsisIcon, Flag02Icon, MailOpenIcon, Tag01Icon } from '@hugeicons/core-free-icons'
 
 import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass'
 import {
@@ -2367,22 +2386,22 @@ export default function Demo() {
       <GlassButtonGroup aria-label="Message">
         <GlassButtonGroup className="bg-neutral-900 text-white">
           <GlassButtonGroupItem aria-label="Back" className="px-0">
-            <ArrowLeft />
+            <HugeiconsIcon icon={ArrowLeft02Icon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup>
           <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Archive />
+            <HugeiconsIcon icon={ArchiveIcon} />
             <span className="@max-[440px]:sr-only">Archive</span>
           </GlassButtonGroupItem>
           <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Flag />
+            <HugeiconsIcon icon={Flag02Icon} />
             <span className="@max-[440px]:sr-only">Report</span>
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup material="clear">
           <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Clock />
+            <HugeiconsIcon icon={Clock01Icon} />
             <span className="@max-[440px]:sr-only">Snooze</span>
           </GlassButtonGroupItem>
         </GlassButtonGroup>
@@ -2390,26 +2409,26 @@ export default function Demo() {
           <GlassButtonGroup>
             <GlassDropdownMenuTrigger asChild>
               <GlassButtonGroupItem aria-label="More" className="px-0">
-                <Ellipsis />
+                <HugeiconsIcon icon={EllipsisIcon} />
               </GlassButtonGroupItem>
             </GlassDropdownMenuTrigger>
           </GlassButtonGroup>
           <GlassDropdownMenuContent>
             <GlassDropdownMenuItem>
-              <MailOpen />
+              <HugeiconsIcon icon={MailOpenIcon} />
               Mark as read
             </GlassDropdownMenuItem>
             <GlassDropdownMenuItem>
-              <Tag />
+              <HugeiconsIcon icon={Tag01Icon} />
               Add label
             </GlassDropdownMenuItem>
             <GlassDropdownMenuItem>
-              <BellOff />
+              <HugeiconsIcon icon={BellOffIcon} />
               Mute thread
             </GlassDropdownMenuItem>
             <GlassDropdownMenuSeparator />
             <GlassDropdownMenuItem destructive>
-              <Trash2 />
+              <HugeiconsIcon icon={Delete02Icon} />
               Delete
             </GlassDropdownMenuItem>
           </GlassDropdownMenuContent>
@@ -2449,15 +2468,16 @@ Source: https://liquidglass.onemorethink.dev/docs/dropdown-menu
 > A small surface its button unfolds into, right where the button is: the button lets go of its label, its glass grows over it into the popover and settles, and closing folds it back.
 
 ```tsx
-import { AlarmClock, Moon, Sunrise } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { AlarmClockIcon, MoonIcon, SunriseIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassPopover, GlassPopoverClose, GlassPopoverContent, GlassPopoverDescription, GlassPopoverTitle, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover'
 
 const times = [
-  { id: 'hour', label: 'In an hour', icon: AlarmClock },
-  { id: 'tonight', label: 'Tonight at 8', icon: Moon },
-  { id: 'tomorrow', label: 'Tomorrow morning', icon: Sunrise },
+  { id: 'hour', label: 'In an hour', icon: AlarmClockIcon },
+  { id: 'tonight', label: 'Tonight at 8', icon: MoonIcon },
+  { id: 'tomorrow', label: 'Tomorrow morning', icon: SunriseIcon },
 ]
 
 const COLS = 13
@@ -2487,16 +2507,16 @@ export default function Demo() {
       </div>
       <GlassPopover>
         <GlassPopoverTrigger>
-          <AlarmClock />
+          <HugeiconsIcon icon={AlarmClockIcon} />
           {times.find((t) => t.id === picked)?.label ?? 'Remind me'}
         </GlassPopoverTrigger>
         <GlassPopoverContent>
           <GlassPopoverTitle>Remind me</GlassPopoverTitle>
           <GlassPopoverDescription>We will send one notification, then leave you alone.</GlassPopoverDescription>
           <div className="flex flex-col gap-1.5">
-            {times.map(({ id, label, icon: Icon }) => (
+            {times.map(({ id, label, icon }) => (
               <GlassPopoverClose key={id} className="justify-start px-4" onClick={() => setPicked(id)}>
-                <Icon />
+                <HugeiconsIcon icon={icon} />
                 {label}
               </GlassPopoverClose>
             ))}
@@ -2602,7 +2622,8 @@ Source: https://liquidglass.onemorethink.dev/docs/popover
 > A menu its button grows into: the button's own glass pours towards where the menu lies, below, above or beside it, and runs the same way back. With submenus, checkbox and radio items, groups and shortcuts.
 
 ```tsx
-import { Download, Ellipsis, FolderInput, Heart, Share2, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Delete02Icon, Download01Icon, EllipsisIcon, FolderInputIcon, HeartIcon, Share08Icon } from '@hugeicons/core-free-icons'
 
 import {
   GlassMenu,
@@ -2641,24 +2662,24 @@ export default function Demo() {
       </div>
       <GlassMenu>
         <GlassMenuTrigger aria-label="More" className="w-12 px-0">
-          <Ellipsis />
+          <HugeiconsIcon icon={EllipsisIcon} />
         </GlassMenuTrigger>
         <GlassMenuContent align="center">
           <GlassMenuItem>
-            <Heart />
+            <HugeiconsIcon icon={HeartIcon} />
             Save to library
           </GlassMenuItem>
           <GlassMenuItem>
-            <Share2 />
+            <HugeiconsIcon icon={Share08Icon} />
             Share
           </GlassMenuItem>
           <GlassMenuItem>
-            <Download />
+            <HugeiconsIcon icon={Download01Icon} />
             Download
           </GlassMenuItem>
           <GlassMenuSub>
             <GlassMenuSubTrigger>
-              <FolderInput />
+              <HugeiconsIcon icon={FolderInputIcon} />
               Move to
             </GlassMenuSubTrigger>
             <GlassMenuSubContent>
@@ -2669,7 +2690,7 @@ export default function Demo() {
           </GlassMenuSub>
           <GlassMenuSeparator />
           <GlassMenuItem destructive>
-            <Trash2 />
+            <HugeiconsIcon icon={Delete02Icon} />
             Delete
           </GlassMenuItem>
         </GlassMenuContent>
@@ -2728,7 +2749,8 @@ The button's glass is the menu. Pressed, its outline grows into the menu's on on
 ### Four buttons, four sides
 
 ```tsx
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowDown02Icon, ArrowLeft02Icon, ArrowRight02Icon, ArrowUp02Icon } from '@hugeicons/core-free-icons'
 
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu'
 
@@ -2742,10 +2764,10 @@ const fade = (col: number, row: number) => {
 }
 
 const sides = [
-  { side: 'top', label: 'Open above', icon: ArrowUp, place: 'col-start-2 row-start-1' },
-  { side: 'left', label: 'Open to the left', icon: ArrowLeft, place: 'col-start-1 row-start-2' },
-  { side: 'right', label: 'Open to the right', icon: ArrowRight, place: 'col-start-3 row-start-2' },
-  { side: 'bottom', label: 'Open below', icon: ArrowDown, place: 'col-start-2 row-start-3' },
+  { side: 'top', label: 'Open above', icon: ArrowUp02Icon, place: 'col-start-2 row-start-1' },
+  { side: 'left', label: 'Open to the left', icon: ArrowLeft02Icon, place: 'col-start-1 row-start-2' },
+  { side: 'right', label: 'Open to the right', icon: ArrowRight02Icon, place: 'col-start-3 row-start-2' },
+  { side: 'bottom', label: 'Open below', icon: ArrowDown02Icon, place: 'col-start-2 row-start-3' },
 ] as const
 
 // Four buttons, four sides. `side` says where the menu lies and the glass finds its own way
@@ -2762,11 +2784,11 @@ export default function Demo() {
         ))}
       </div>
       <div className="grid grid-cols-3 grid-rows-3 gap-2">
-        {sides.map(({ side, label, icon: Icon, place }) => (
+        {sides.map(({ side, label, icon, place }) => (
           <div key={side} className={place}>
             <GlassMenu>
               <GlassMenuTrigger aria-label={label} className="w-12 px-0">
-                <Icon />
+                <HugeiconsIcon icon={icon} />
               </GlassMenuTrigger>
               <GlassMenuContent side={side} align="center">
                 <GlassMenuItem>Rename</GlassMenuItem>
@@ -2789,7 +2811,8 @@ export default function Demo() {
 ### A view menu
 
 ```tsx
-import { SlidersHorizontal } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { SlidersHorizontalIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import {
@@ -2834,7 +2857,7 @@ export default function Demo() {
       </div>
       <GlassMenu>
         <GlassMenuTrigger>
-          <SlidersHorizontal />
+          <HugeiconsIcon icon={SlidersHorizontalIcon} />
           View
         </GlassMenuTrigger>
         <GlassMenuContent align="center" className="min-w-56">
@@ -2906,7 +2929,8 @@ Wrap a GlassButtonGroup and the content in the menu, and put the trigger on one 
 ### The three dots of a toolbar
 
 ```tsx
-import { Archive, ArrowLeft, BellOff, Clock, Ellipsis, Flag, MailOpen, Tag, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArchiveIcon, ArrowLeft02Icon, BellOffIcon, Clock01Icon, Delete02Icon, EllipsisIcon, Flag02Icon, MailOpenIcon, Tag01Icon } from '@hugeicons/core-free-icons'
 
 import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu'
@@ -2943,22 +2967,22 @@ export default function Demo() {
       <GlassButtonGroup aria-label="Message">
         <GlassButtonGroup className="bg-neutral-900 text-white">
           <GlassButtonGroupItem aria-label="Back" className="px-0">
-            <ArrowLeft />
+            <HugeiconsIcon icon={ArrowLeft02Icon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup>
           <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Archive />
+            <HugeiconsIcon icon={ArchiveIcon} />
             <span className="@max-[440px]:sr-only">Archive</span>
           </GlassButtonGroupItem>
           <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Flag />
+            <HugeiconsIcon icon={Flag02Icon} />
             <span className="@max-[440px]:sr-only">Report</span>
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup material="clear">
           <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Clock />
+            <HugeiconsIcon icon={Clock01Icon} />
             <span className="@max-[440px]:sr-only">Snooze</span>
           </GlassButtonGroupItem>
         </GlassButtonGroup>
@@ -2966,26 +2990,26 @@ export default function Demo() {
           <GlassButtonGroup>
             <GlassMenuTrigger asChild>
               <GlassButtonGroupItem aria-label="More" className="px-0">
-                <Ellipsis />
+                <HugeiconsIcon icon={EllipsisIcon} />
               </GlassButtonGroupItem>
             </GlassMenuTrigger>
           </GlassButtonGroup>
           <GlassMenuContent align="end">
             <GlassMenuItem>
-              <MailOpen />
+              <HugeiconsIcon icon={MailOpenIcon} />
               Mark as read
             </GlassMenuItem>
             <GlassMenuItem>
-              <Tag />
+              <HugeiconsIcon icon={Tag01Icon} />
               Add label
             </GlassMenuItem>
             <GlassMenuItem>
-              <BellOff />
+              <HugeiconsIcon icon={BellOffIcon} />
               Mute thread
             </GlassMenuItem>
             <GlassMenuSeparator />
             <GlassMenuItem destructive>
-              <Trash2 />
+              <HugeiconsIcon icon={Delete02Icon} />
               Delete
             </GlassMenuItem>
           </GlassMenuContent>
@@ -3035,7 +3059,8 @@ Source: https://liquidglass.onemorethink.dev/docs/menu
 > A search field that looks in several layers at once. Left empty, it lets its layers bud off its end as droplets; typed in, they melt back and the field grows down into its results.
 
 ```tsx
-import { Folder, LayoutGrid, Users, Zap } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Folder01Icon, LayoutGridIcon, UsersIcon, ZapIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassSearch, type GlassSearchLayer } from '@/components/liquid-glass/glass-search'
@@ -3046,7 +3071,7 @@ const layers: GlassSearchLayer[] = [
   {
     value: 'apps',
     label: 'Apps',
-    icon: <LayoutGrid />,
+    icon: <HugeiconsIcon icon={LayoutGridIcon} />,
     items: [
       { value: 'calendar', label: 'Calendar', keywords: ['hijri'] },
       { value: 'maps', label: 'Maps' },
@@ -3059,7 +3084,7 @@ const layers: GlassSearchLayer[] = [
   {
     value: 'files',
     label: 'Files',
-    icon: <Folder />,
+    icon: <HugeiconsIcon icon={Folder01Icon} />,
     // A layer that takes a while: it answers half a second later, and its results join the list then.
     search: (query, signal) =>
       new Promise((resolve) => {
@@ -3070,7 +3095,7 @@ const layers: GlassSearchLayer[] = [
   {
     value: 'people',
     label: 'People',
-    icon: <Users />,
+    icon: <HugeiconsIcon icon={UsersIcon} />,
     items: [
       { value: 'bilal', label: 'Bilal ibn Rabah', description: 'The first muezzin' },
       { value: 'muadh', label: 'Muadh ibn Jabal', description: 'Teacher of Yemen' },
@@ -3081,7 +3106,7 @@ const layers: GlassSearchLayer[] = [
   {
     value: 'actions',
     label: 'Actions',
-    icon: <Zap />,
+    icon: <HugeiconsIcon icon={ZapIcon} />,
     items: [
       { value: 'new-note', label: 'New note', keywords: ['create', 'write'] },
       { value: 'sadaqah', label: 'Give sadaqah', keywords: ['charity', 'donate'] },
@@ -3233,7 +3258,8 @@ Source: https://liquidglass.onemorethink.dev/docs/search
 > A pane of glass that rises over the whole page: the page dims and waits, the pane comes up in the middle of the screen in Card's frosted glass, a little past its size, then settled, and keeps the focus until it is closed.
 
 ```tsx
-import { Pencil } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { PencilIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
@@ -3265,7 +3291,7 @@ export default function Demo() {
         ))}
       </div>
       <GlassDialog>
-        <GlassDialogTrigger size="lg" icon={<Pencil />} iconPosition="start">
+        <GlassDialogTrigger size="lg" icon={<HugeiconsIcon icon={PencilIcon} />} iconPosition="start">
           {name}
         </GlassDialogTrigger>
         <GlassDialogContent>
@@ -3385,7 +3411,8 @@ const [rename] = useState(() => createDialogController())
 ### Empty the trash?
 
 ```tsx
-import { RotateCcw, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Delete02Icon, RotateCcwIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass'
@@ -3423,11 +3450,11 @@ export default function Demo() {
         ))}
       </div>
       {emptied ? (
-        <GlassButton size="lg" icon={<RotateCcw />} iconPosition="start" onClick={() => setEmptied(false)}>
+        <GlassButton size="lg" icon={<HugeiconsIcon icon={RotateCcwIcon} />} iconPosition="start" onClick={() => setEmptied(false)}>
           Put them back
         </GlassButton>
       ) : (
-        <GlassButton size="lg" icon={<Trash2 />} iconPosition="start" onClick={() => void empty()}>
+        <GlassButton size="lg" icon={<HugeiconsIcon icon={Delete02Icon} />} iconPosition="start" onClick={() => void empty()}>
           Empty trash
         </GlassButton>
       )}
@@ -3477,7 +3504,8 @@ async function remove() {
 ### An album in its own frame
 
 ```tsx
-import { Link2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Link02Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
@@ -3505,7 +3533,7 @@ export default function Demo() {
         </div>
       </div>
       <GlassDialog modal="trap-focus">
-        <GlassDialogTrigger size="lg" icon={<Link2 />} iconPosition="start">
+        <GlassDialogTrigger size="lg" icon={<HugeiconsIcon icon={Link02Icon} />} iconPosition="start">
           {copied ? 'Link copied' : 'Share album'}
         </GlassDialogTrigger>
         <GlassDialogContent inline>

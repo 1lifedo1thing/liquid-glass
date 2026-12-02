@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { ChevronDown, Download, Ellipsis, FolderInput, Heart, Share2, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ChevronDownIcon, Delete02Icon, Download01Icon, EllipsisIcon, FolderInputIcon, HeartIcon, Share08Icon } from '@hugeicons/core-free-icons'
 import { useEffect, useState } from 'react'
 
 import { MENU } from '@/components/liquid-glass/engine'
@@ -149,7 +150,7 @@ const COPY = {
   },
 }
 
-const ICONS = [Heart, Share2, Download]
+const ICONS = [HeartIcon, Share08Icon, Download01Icon]
 
 // Bumped when the set of values changes, so stale saved ones do not override the kit's.
 const STORE = 'glass-menu-tuning-1'
@@ -288,27 +289,27 @@ function MenuLab() {
       <GlassMenu open={open} onOpenChange={(next: boolean) => !loop && setOpen(next)}>
         {place.trigger === 'icon' ? (
           <GlassMenuTrigger aria-label={t.more} className="w-12 px-0">
-            <Ellipsis />
+            <HugeiconsIcon icon={EllipsisIcon} />
           </GlassMenuTrigger>
         ) : (
           <GlassMenuTrigger>
             {t.label}
-            <ChevronDown className="opacity-60" />
+            <HugeiconsIcon icon={ChevronDownIcon} className="opacity-60" />
           </GlassMenuTrigger>
         )}
         <GlassMenuContent side={place.side} align={place.align}>
           {t.items.map((label, i) => {
-            const Icon = ICONS[i]
+            const icon = ICONS[i]
             return (
               <GlassMenuItem key={label}>
-                <Icon />
+                <HugeiconsIcon icon={icon} />
                 {label}
               </GlassMenuItem>
             )
           })}
           <GlassMenuSub>
             <GlassMenuSubTrigger>
-              <FolderInput />
+              <HugeiconsIcon icon={FolderInputIcon} />
               {t.move}
             </GlassMenuSubTrigger>
             <GlassMenuSubContent>
@@ -319,7 +320,7 @@ function MenuLab() {
           </GlassMenuSub>
           <GlassMenuSeparator />
           <GlassMenuItem destructive>
-            <Trash2 />
+            <HugeiconsIcon icon={Delete02Icon} />
             {t.remove}
           </GlassMenuItem>
         </GlassMenuContent>

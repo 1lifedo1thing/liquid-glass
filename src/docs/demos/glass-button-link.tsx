@@ -1,4 +1,5 @@
-import { ArrowUpRight } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons'
 
 import { GlassButton } from '@/components/liquid-glass'
 
@@ -11,7 +12,7 @@ export default function Demo() {
         <p className="text-3xl font-semibold tracking-tight text-neutral-900 dark:text-white">Free and open source</p>
         <p className="mt-2 text-base text-neutral-500 dark:text-neutral-400">MIT licensed. Copy the files, they are yours.</p>
       </div>
-      <GlassButton asChild material="tinted" size="lg" icon={<ArrowUpRight />} className="bg-violet-600 text-white">
+      <GlassButton asChild material="tinted" size="lg" icon={<HugeiconsIcon icon={ArrowUpRight01Icon} />} className="bg-violet-600 text-white">
         <a href="https://github.com/bilalgursen/liquid-glass" target="_blank" rel="noreferrer">
           Star on GitHub
         </a>

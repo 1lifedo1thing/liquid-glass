@@ -1,4 +1,5 @@
-import { Plus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { PlusIcon } from '@hugeicons/core-free-icons'
 
 import { GlassActionButton } from '@/components/liquid-glass'
 
@@ -13,7 +14,7 @@ export default function Demo() {
         size="lg"
         material="tinted"
         className="bg-blue-600 text-white"
-        icon={<Plus />}
+        icon={<HugeiconsIcon icon={PlusIcon} />}
         pendingLabel="Adding"
         successLabel="Added"
         resetAfter={2400}

@@ -1,4 +1,5 @@
-import { Folder, LayoutGrid, Users, Zap } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Folder01Icon, LayoutGridIcon, UsersIcon, ZapIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassSearch, type GlassSearchLayer } from '@/components/liquid-glass/glass-search'
@@ -9,7 +10,7 @@ const layers: GlassSearchLayer[] = [
   {
     value: 'apps',
     label: 'Apps',
-    icon: <LayoutGrid />,
+    icon: <HugeiconsIcon icon={LayoutGridIcon} />,
     items: [
       { value: 'calendar', label: 'Calendar', keywords: ['hijri'] },
       { value: 'maps', label: 'Maps' },
@@ -22,7 +23,7 @@ const layers: GlassSearchLayer[] = [
   {
     value: 'files',
     label: 'Files',
-    icon: <Folder />,
+    icon: <HugeiconsIcon icon={Folder01Icon} />,
     // A layer that takes a while: it answers half a second later, and its results join the list then.
     search: (query, signal) =>
       new Promise((resolve) => {
@@ -33,7 +34,7 @@ const layers: GlassSearchLayer[] = [
   {
     value: 'people',
     label: 'People',
-    icon: <Users />,
+    icon: <HugeiconsIcon icon={UsersIcon} />,
     items: [
       { value: 'bilal', label: 'Bilal ibn Rabah', description: 'The first muezzin' },
       { value: 'muadh', label: 'Muadh ibn Jabal', description: 'Teacher of Yemen' },
@@ -44,7 +45,7 @@ const layers: GlassSearchLayer[] = [
   {
     value: 'actions',
     label: 'Actions',
-    icon: <Zap />,
+    icon: <HugeiconsIcon icon={ZapIcon} />,
     items: [
       { value: 'new-note', label: 'New note', keywords: ['create', 'write'] },
       { value: 'sadaqah', label: 'Give sadaqah', keywords: ['charity', 'donate'] },

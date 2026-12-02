@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { AlarmClock, ChevronDown, Copy, Moon, Pencil, Share2, Sunrise, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { AlarmClockIcon, ChevronDownIcon, CopyIcon, Delete02Icon, MoonIcon, PencilIcon, Share08Icon, SunriseIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useState } from 'react'
 
 import { MORPH, MORPH_GLOW as GLOW } from '@/components/liquid-glass/engine'
@@ -94,8 +95,8 @@ const COPY = {
   },
 }
 
-const ICONS = [AlarmClock, Moon, Sunrise]
-const ACTION_ICONS = [Pencil, Copy, Share2]
+const ICONS = [AlarmClockIcon, MoonIcon, SunriseIcon]
+const ACTION_ICONS = [PencilIcon, CopyIcon, Share08Icon]
 
 type Key = keyof typeof MORPH
 
@@ -543,21 +544,21 @@ function PopoverLab() {
         <GlassDropdownMenu over={place} from={from} open={open} onOpenChange={(next: boolean) => !loop && setOpen(next)}>
           <GlassDropdownMenuTrigger className="h-12 px-6 text-[15px]">
             {t.menu}
-            <ChevronDown className="opacity-60" />
+            <HugeiconsIcon icon={ChevronDownIcon} className="opacity-60" />
           </GlassDropdownMenuTrigger>
           <GlassDropdownMenuContent>
             {t.actions.map((label, i) => {
-              const Icon = ACTION_ICONS[i]
+              const icon = ACTION_ICONS[i]
               return (
                 <GlassDropdownMenuItem key={label}>
-                  <Icon />
+                  <HugeiconsIcon icon={icon} />
                   {label}
                 </GlassDropdownMenuItem>
               )
             })}
             <GlassDropdownMenuSeparator />
             <GlassDropdownMenuItem destructive>
-              <Trash2 />
+              <HugeiconsIcon icon={Delete02Icon} />
               {t.remove}
             </GlassDropdownMenuItem>
           </GlassDropdownMenuContent>
@@ -565,7 +566,7 @@ function PopoverLab() {
       ) : (
       <GlassPopover from={from} open={open} onOpenChange={(next: boolean) => !loop && setOpen(next)} dismissible={!loop}>
         <GlassPopoverTrigger>
-          <AlarmClock />
+          <HugeiconsIcon icon={AlarmClockIcon} />
           {picked === null ? t.trigger : t.times[picked]}
         </GlassPopoverTrigger>
         <GlassPopoverContent over={place}>
@@ -573,10 +574,10 @@ function PopoverLab() {
           <GlassPopoverDescription>{t.description}</GlassPopoverDescription>
           <div className="flex flex-col gap-1.5">
             {t.times.map((label, i) => {
-              const Icon = ICONS[i]
+              const icon = ICONS[i]
               return (
                 <GlassPopoverClose key={label} className="justify-start px-4" onClick={() => setPicked(i)}>
-                  <Icon />
+                  <HugeiconsIcon icon={icon} />
                   {label}
                 </GlassPopoverClose>
               )

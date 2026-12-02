@@ -1,4 +1,5 @@
-import { Flame, Headphones, Smartphone, Watch } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { FlameIcon, HeadphonesIcon, SmartWatch01Icon, SmartphoneIcon } from '@hugeicons/core-free-icons'
 
 import { GlassCard } from '@/components/liquid-glass'
 
@@ -27,9 +28,9 @@ function Ring({ value, colour }: { value: number; colour: string }) {
 
 const move = { done: 420, goal: 600 }
 const devices = [
-  { name: 'Phone', level: 82, icon: Smartphone },
-  { name: 'Earbuds', level: 64, icon: Headphones },
-  { name: 'Watch', level: 18, icon: Watch },
+  { name: 'Phone', level: 82, icon: SmartphoneIcon },
+  { name: 'Earbuds', level: 64, icon: HeadphonesIcon },
+  { name: 'Watch', level: 18, icon: SmartWatch01Icon },
 ]
 const track = { title: 'Slow Liquid', artist: 'Glasswork', played: 0.38, elapsed: '1:12', left: '-2:04' }
 
@@ -47,7 +48,7 @@ export default function Demo() {
         <GlassCard className="flex aspect-square flex-col justify-between p-3 sm:p-4">
           <span className="relative w-12 sm:w-[72px]">
             <Ring value={move.done / move.goal} colour="#ff375f" />
-            <Flame className="absolute inset-0 m-auto size-4 fill-current text-[#ff375f] sm:size-5" />
+            <HugeiconsIcon icon={FlameIcon} className="absolute inset-0 m-auto size-4 fill-current text-[#ff375f] sm:size-5" />
           </span>
           <div>
             <p className="text-[20px] leading-none font-semibold tracking-[-0.03em] tabular-nums sm:text-[26px]">
@@ -60,10 +61,10 @@ export default function Demo() {
 
         {/* Batteries: a level for each device. */}
         <GlassCard className="flex aspect-square flex-col justify-between p-3 sm:p-4">
-          {devices.map(({ name, level, icon: Icon }) => (
+          {devices.map(({ name, level, icon }) => (
             <div key={name}>
               <p className="flex items-center gap-1 text-[11px] leading-none font-semibold sm:gap-1.5 sm:text-[12px]">
-                <Icon className="size-3.5 shrink-0" />
+                <HugeiconsIcon icon={icon} className="size-3.5 shrink-0" />
                 <span className="flex-1">{name}</span>
                 <span className="tabular-nums opacity-60">{level}%</span>
               </p>

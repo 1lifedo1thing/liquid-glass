@@ -1,4 +1,5 @@
-import { LocateFixed, Minus, Plus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { LocateFixedIcon, MinusIcon, PlusIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from '@/components/liquid-glass'
@@ -21,14 +22,14 @@ export default function Demo() {
       </div>
       <GlassButtonGroup aria-label="Map" orientation="vertical" size="lg">
         <GlassButtonGroupItem aria-label="Zoom in" disabled={zoom === 5} onClick={() => setZoom(zoom + 1)} className="px-0">
-          <Plus />
+          <HugeiconsIcon icon={PlusIcon} />
         </GlassButtonGroupItem>
         <GlassButtonGroupItem aria-label="Zoom out" disabled={zoom === 1} onClick={() => setZoom(zoom - 1)} className="px-0">
-          <Minus />
+          <HugeiconsIcon icon={MinusIcon} />
         </GlassButtonGroupItem>
         <GlassButtonGroupSeparator />
         <GlassButtonGroupItem aria-label="My location" className="px-0">
-          <LocateFixed />
+          <HugeiconsIcon icon={LocateFixedIcon} />
         </GlassButtonGroupItem>
       </GlassButtonGroup>
     </div>

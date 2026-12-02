@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { ArrowRight, Mic, Plus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowRight02Icon, Mic01Icon, PlusIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass'
@@ -241,21 +242,21 @@ function PullLab() {
       {/* Small glass (the round ones) follows from the press; the wide one, once the pointer is past its edge. */}
       <div className="flex h-12 items-center gap-4">
         <GlassButton pull size="lg" tint={0.2} aria-label={t.add} className="w-12 !px-0">
-          <Plus />
+          <HugeiconsIcon icon={PlusIcon} />
         </GlassButton>
         <GlassButton pull size="lg" tint={0.2}>
           {t.wide}
         </GlassButton>
         <GlassButton pull size="lg" material="tinted" aria-label={t.record} className="w-12 bg-neutral-900 !px-0 text-white dark:bg-white dark:text-neutral-900">
-          <Mic />
+          <HugeiconsIcon icon={Mic01Icon} />
         </GlassButton>
       </div>
       {/* Tinted and square, and the largest size. */}
       <div className="mt-24 flex flex-wrap items-center justify-center gap-4">
-        <GlassButton pull size="xl" material="tinted" className="bg-sky-500 text-white" icon={<ArrowRight />}>
+        <GlassButton pull size="xl" material="tinted" className="bg-sky-500 text-white" icon={<HugeiconsIcon icon={ArrowRight02Icon} />}>
           {t.tinted}
         </GlassButton>
-        <GlassButton pull size="xl" tint={0.3} className="rounded-2xl" icon={<Plus />} iconPosition="start">
+        <GlassButton pull size="xl" tint={0.3} className="rounded-2xl" icon={<HugeiconsIcon icon={PlusIcon} />} iconPosition="start">
           {t.square}
         </GlassButton>
       </div>

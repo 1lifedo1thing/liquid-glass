@@ -1,4 +1,5 @@
-import { Cloud, Navigation } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { CloudIcon, NavigationIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useState, type CSSProperties } from 'react'
 
 import { GlassCard } from '@/components/liquid-glass'
@@ -67,12 +68,12 @@ export default function Demo() {
         <div>
           <p className="flex items-center gap-1 text-[13px] font-semibold">
             Istanbul
-            <Navigation className="size-2.5 fill-current" />
+            <HugeiconsIcon icon={NavigationIcon} className="size-2.5 fill-current" />
           </p>
           <p className="mt-0.5 text-[44px] leading-none font-light tracking-[-0.04em]">16°</p>
         </div>
         <div className="text-[12px] leading-snug font-semibold">
-          <Cloud className="mb-1 size-4 fill-current" />
+          <HugeiconsIcon icon={CloudIcon} className="mb-1 size-4 fill-current" />
           <p>Cloudy</p>
           <p className="opacity-60">H:19° L:15°</p>
         </div>

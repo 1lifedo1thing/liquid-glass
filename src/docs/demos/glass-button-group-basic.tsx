@@ -1,4 +1,5 @@
-import { Archive, ArrowLeft, BellOff, Clock, Ellipsis, Flag, MailOpen, Tag, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArchiveIcon, ArrowLeft02Icon, BellOffIcon, Clock01Icon, Delete02Icon, EllipsisIcon, Flag02Icon, MailOpenIcon, Tag01Icon } from '@hugeicons/core-free-icons'
 
 import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu'
@@ -35,22 +36,22 @@ export default function Demo() {
       <GlassButtonGroup aria-label="Message">
         <GlassButtonGroup className="bg-neutral-900 text-white">
           <GlassButtonGroupItem aria-label="Back" className="px-0">
-            <ArrowLeft />
+            <HugeiconsIcon icon={ArrowLeft02Icon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup>
           <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Archive />
+            <HugeiconsIcon icon={ArchiveIcon} />
             <span className="@max-[440px]:sr-only">Archive</span>
           </GlassButtonGroupItem>
           <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Flag />
+            <HugeiconsIcon icon={Flag02Icon} />
             <span className="@max-[440px]:sr-only">Report</span>
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup material="clear">
           <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Clock />
+            <HugeiconsIcon icon={Clock01Icon} />
             <span className="@max-[440px]:sr-only">Snooze</span>
           </GlassButtonGroupItem>
         </GlassButtonGroup>
@@ -58,26 +59,26 @@ export default function Demo() {
           <GlassButtonGroup>
             <GlassMenuTrigger asChild>
               <GlassButtonGroupItem aria-label="More" className="px-0">
-                <Ellipsis />
+                <HugeiconsIcon icon={EllipsisIcon} />
               </GlassButtonGroupItem>
             </GlassMenuTrigger>
           </GlassButtonGroup>
           <GlassMenuContent align="end">
             <GlassMenuItem>
-              <MailOpen />
+              <HugeiconsIcon icon={MailOpenIcon} />
               Mark as read
             </GlassMenuItem>
             <GlassMenuItem>
-              <Tag />
+              <HugeiconsIcon icon={Tag01Icon} />
               Add label
             </GlassMenuItem>
             <GlassMenuItem>
-              <BellOff />
+              <HugeiconsIcon icon={BellOffIcon} />
               Mute thread
             </GlassMenuItem>
             <GlassMenuSeparator />
             <GlassMenuItem destructive>
-              <Trash2 />
+              <HugeiconsIcon icon={Delete02Icon} />
               Delete
             </GlassMenuItem>
           </GlassMenuContent>

@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { Cloud, Navigation } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { CloudIcon, NavigationIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useMemo, useState } from 'react'
 
 import { GlassCard } from '@/components/liquid-glass/glass-card'
@@ -201,12 +202,12 @@ function Stage({ tone, values, colourful, locale }: { tone: Tone; values: Values
         <div>
           <p className="flex items-center gap-1 text-[13px] font-semibold">
             {t.city}
-            <Navigation className="size-2.5 fill-current" />
+            <HugeiconsIcon icon={NavigationIcon} className="size-2.5 fill-current" />
           </p>
           <p className="mt-0.5 text-[44px] leading-none font-light tracking-[-0.04em]">16°</p>
         </div>
         <div className="text-[12px] leading-snug font-semibold">
-          <Cloud className="mb-1 size-4 fill-current" />
+          <HugeiconsIcon icon={CloudIcon} className="mb-1 size-4 fill-current" />
           <p>{t.sky}</p>
           <p className="opacity-60">{t.range}</p>
         </div>

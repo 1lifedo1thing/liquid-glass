@@ -1,5 +1,6 @@
 import { Link, useLocation } from '@tanstack/react-router'
-import { ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Check, Copy, FileText, Minus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowLeft02Icon, ArrowRight02Icon, ArrowUp02Icon, ArrowUpRight01Icon, CheckIcon, CopyIcon, FileTextIcon, MinusIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { Badge } from '@/components/ui/badge'
@@ -166,7 +167,7 @@ function When({ use, avoid, locale }: { use: L[]; avoid: L[]; locale: Locale }) 
       <ul className="flex flex-col gap-2.5">
         {items.map((i, n) => (
           <li key={n} className="flex gap-2.5 text-body-sm leading-relaxed text-muted-foreground">
-            {good ? <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-kind-new" /> : <Minus aria-hidden className="mt-1 size-3.5 shrink-0 text-faint" />}
+            {good ? <HugeiconsIcon icon={CheckIcon} aria-hidden className="mt-1 size-3.5 shrink-0 text-kind-new" /> : <HugeiconsIcon icon={MinusIcon} aria-hidden className="mt-1 size-3.5 shrink-0 text-faint" />}
             <span>
               <Inline text={i[locale]} />
             </span>
@@ -364,7 +365,7 @@ export function Toc({ items, locale }: { items: { id: string; label: string }[];
         ))}
       </ul>
       <a href="#content" className="mt-5 inline-flex items-center gap-1.5 text-caption text-faint transition-colors hover:text-foreground">
-        <ArrowUp aria-hidden className="size-3" />
+        <HugeiconsIcon icon={ArrowUp02Icon} aria-hidden className="size-3" />
         {t.backToTop}
       </a>
     </aside>
@@ -398,8 +399,8 @@ function CopyPage({ page, locale }: { page: DocPage; locale: Locale }) {
     <>
       <Button variant="outline" size="xs" onClick={copy} className={meta}>
         <span aria-hidden className="icon-swap">
-          <Copy data-shown={!done} />
-          <Check data-shown={done} />
+          <HugeiconsIcon icon={CopyIcon} data-shown={!done} />
+          <HugeiconsIcon icon={CheckIcon} data-shown={done} />
         </span>
         {t.copyPage}
       </Button>
@@ -430,14 +431,14 @@ export function DocArticle({ page, locale }: { page: DocPage; locale: Locale }) 
               {prev && (
                 <Button asChild variant="outline" size="icon-sm" className={meta}>
                   <DocLink page={prev} locale={locale} aria-label={`${t.prev}: ${prev.title[locale]}`}>
-                    <ArrowLeft aria-hidden />
+                    <HugeiconsIcon icon={ArrowLeft02Icon} aria-hidden />
                   </DocLink>
                 </Button>
               )}
               {next && (
                 <Button asChild variant="outline" size="icon-sm" className={meta}>
                   <DocLink page={next} locale={locale} aria-label={`${t.next}: ${next.title[locale]}`}>
-                    <ArrowRight aria-hidden />
+                    <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden />
                   </DocLink>
                 </Button>
               )}
@@ -452,7 +453,7 @@ export function DocArticle({ page, locale }: { page: DocPage; locale: Locale }) 
             <CopyPage page={page} locale={locale} />
             <Button asChild variant="outline" size="xs" className={meta}>
               <a href={markdownPath(page, locale)}>
-                <FileText aria-hidden />
+                <HugeiconsIcon icon={FileTextIcon} aria-hidden />
                 {t.markdown}
               </a>
             </Button>
@@ -461,7 +462,7 @@ export function DocArticle({ page, locale }: { page: DocPage; locale: Locale }) 
                 <a href={`${REPO_URL}/blob/main/${REGISTRY.find((r) => r.name === page.slug)?.entries[0] ?? `src/components/liquid-glass/${page.slug}.tsx`}`} target="_blank" rel="noreferrer">
                   <GitHubMark className="size-3.5" />
                   {t.source}
-                  <ArrowUpRight aria-hidden className="size-3" />
+                  <HugeiconsIcon icon={ArrowUpRight01Icon} aria-hidden className="size-3" />
                 </a>
               </Button>
             )}
@@ -474,7 +475,7 @@ export function DocArticle({ page, locale }: { page: DocPage; locale: Locale }) 
           {prev ? (
             <DocLink page={prev} locale={locale} className="flex flex-col gap-1 rounded-xl border border-border p-4 transition-colors hover:bg-muted">
               <span className="flex items-center gap-1 text-muted-foreground">
-                <ArrowLeft aria-hidden className="size-3.5" />
+                <HugeiconsIcon icon={ArrowLeft02Icon} aria-hidden className="size-3.5" />
                 {t.prev}
               </span>
               <span className="font-medium text-foreground">{prev.title[locale]}</span>
@@ -486,7 +487,7 @@ export function DocArticle({ page, locale }: { page: DocPage; locale: Locale }) 
             <DocLink page={next} locale={locale} className="flex flex-col items-end gap-1 rounded-xl border border-border p-4 text-right transition-colors hover:bg-muted">
               <span className="flex items-center gap-1 text-muted-foreground">
                 {t.next}
-                <ArrowRight aria-hidden className="size-3.5" />
+                <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden className="size-3.5" />
               </span>
               <span className="font-medium text-foreground">{next.title[locale]}</span>
             </DocLink>

@@ -1,6 +1,7 @@
 import NumberFlow from '@number-flow/react'
 import { useNavigate } from '@tanstack/react-router'
-import { ChevronRight, FileText, Link2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ChevronRightIcon, FileTextIcon, Link02Icon } from '@hugeicons/core-free-icons'
 import { Fragment, useMemo } from 'react'
 
 import { Badge } from '@/components/ui/badge'
@@ -87,7 +88,7 @@ function ReleaseHead({ r, locale, latest, level = 2, label = `v${r.version}` }: 
           tabIndex={-1}
           className="text-faint opacity-0 transition-[opacity,translate] duration-150 group-hover/anchor:translate-x-0 group-hover/anchor:opacity-100 motion-safe:-translate-x-[3px]"
         >
-          <Link2 className="size-3.5" />
+          <HugeiconsIcon icon={Link02Icon} className="size-3.5" />
         </a>
       </H>
       <time dateTime={r.date} className="text-ui text-muted-foreground">
@@ -168,7 +169,7 @@ export function ChangelogPage({ locale, search }: { locale: Locale; search: Chan
           <div className="pt-1">
             <Button asChild variant="outline" size="xs" className="text-muted-foreground hover:text-foreground">
               <a href={`${localizedPath('/changelog', locale)}.md`}>
-                <FileText aria-hidden />
+                <HugeiconsIcon icon={FileTextIcon} aria-hidden />
                 {t.markdown}
               </a>
             </Button>
@@ -269,7 +270,7 @@ export function ChangelogPage({ locale, search }: { locale: Locale; search: Chan
                           <span className="text-ui text-muted-foreground">
                             {t.upTo} <span className="font-mono text-caption tabular-nums">v{first.version}</span> · {formatDate(first.date, locale)}
                           </span>
-                          <ChevronRight aria-hidden className="ml-auto size-3.5 self-center text-faint group-open:rotate-90 motion-safe:transition-transform motion-safe:duration-200" />
+                          <HugeiconsIcon icon={ChevronRightIcon} aria-hidden className="ml-auto size-3.5 self-center text-faint group-open:rotate-90 motion-safe:transition-transform motion-safe:duration-200" />
                         </summary>
                         <Patches releases={patches} locale={locale} />
                       </details>
@@ -287,7 +288,7 @@ export function ChangelogPage({ locale, search }: { locale: Locale; search: Chan
                         {t.releases(g.releases.length)} ·{' '}
                         {first.date === last.date ? formatDate(first.date, locale) : `${formatDate(last.date, locale, 'short')} – ${formatDate(first.date, locale, 'short')}`}
                       </span>
-                      <ChevronRight aria-hidden className="ml-auto size-3.5 self-center text-faint group-open:rotate-90 motion-safe:transition-transform motion-safe:duration-200" />
+                      <HugeiconsIcon icon={ChevronRightIcon} aria-hidden className="ml-auto size-3.5 self-center text-faint group-open:rotate-90 motion-safe:transition-transform motion-safe:duration-200" />
                     </summary>
                     <Patches releases={g.releases} locale={locale} />
                   </details>

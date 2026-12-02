@@ -1,5 +1,6 @@
 import { Link, useLocation } from '@tanstack/react-router'
-import { ArrowRight, Menu, Moon, Sun, X } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowRight02Icon, MenuIcon, MoonIcon, Sun03Icon, XIcon } from '@hugeicons/core-free-icons'
 import { useCallback, useEffect, useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -33,8 +34,8 @@ function ThemeToggle({ locale }: { locale: Locale }) {
   const [theme] = useTheme()
   return (
     <Button variant="ghost" size="icon" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={UI[locale].theme.label}>
-      <Sun className="dark:hidden" />
-      <Moon className="hidden dark:block" />
+      <HugeiconsIcon icon={Sun03Icon} className="dark:hidden" />
+      <HugeiconsIcon icon={MoonIcon} className="hidden dark:block" />
     </Button>
   )
 }
@@ -138,7 +139,7 @@ function WhatsNewRow({ locale, label }: { locale: Locale; label: string }) {
         {/* The news is the last version that added a component, not the last patch. */}
         <span className="shrink-0 font-mono text-micro text-faint">v{minorOf(FEATURED.version)}</span>
         <span className="min-w-0 flex-1 truncate text-ui text-muted-foreground">{FEATURED.title[locale]}</span>
-        <ArrowRight className="size-3.5 shrink-0 text-faint group-hover:text-foreground motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5" />
+        <HugeiconsIcon icon={ArrowRight02Icon} className="size-3.5 shrink-0 text-faint group-hover:text-foreground motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5" />
       </Link>
     </NavigationMenuLink>
   )
@@ -319,7 +320,7 @@ function MobileMenu({ locale }: { locale: Locale }) {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon" aria-label={t.nav.menu} className="md:hidden">
-          <Menu />
+          <HugeiconsIcon icon={MenuIcon} />
         </Button>
       </SheetTrigger>
       <SheetContent
@@ -347,7 +348,7 @@ function MobileMenu({ locale }: { locale: Locale }) {
               <ThemeToggle locale={locale} />
               <SheetClose asChild>
                 <Button ref={closeRef} variant="ghost" size="icon" aria-label={t.nav.close}>
-                  <X />
+                  <HugeiconsIcon icon={XIcon} />
                 </Button>
               </SheetClose>
             </div>

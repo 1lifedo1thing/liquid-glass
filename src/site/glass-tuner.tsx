@@ -1,5 +1,6 @@
 import NumberFlow from '@number-flow/react'
-import { Check, Cloud, Copy, Navigation, RotateCcw } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { CheckIcon, CloudIcon, CopyIcon, NavigationIcon, RotateCcwIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { GlassCard, GlassLayer, type GlassOptics } from '@/components/liquid-glass'
@@ -330,7 +331,7 @@ function ResetOne({ show, title, onClick }: { show: boolean; title: string; onCl
       className={`flex size-5 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-opacity duration-150 hover:bg-muted hover:text-foreground ${show ? '' : 'pointer-events-none opacity-0'}`}
       tabIndex={show ? 0 : -1}
     >
-      <RotateCcw className="size-3" />
+      <HugeiconsIcon icon={RotateCcwIcon} className="size-3" />
     </button>
   )
 }
@@ -489,12 +490,12 @@ function Stage({ tone, tuning }: { tone: Tone; tuning: Tuning }) {
         <div>
           <p className="flex items-center gap-1 text-[13px] font-semibold">
             Istanbul
-            <Navigation className="size-2.5 fill-current" />
+            <HugeiconsIcon icon={NavigationIcon} className="size-2.5 fill-current" />
           </p>
           <p className="mt-0.5 text-[44px] leading-none font-light tracking-[-0.04em]">16°</p>
         </div>
         <div className="text-[12px] leading-snug font-semibold">
-          <Cloud className="mb-1 size-4 fill-current" />
+          <HugeiconsIcon icon={CloudIcon} className="mb-1 size-4 fill-current" />
           <p>Cloudy</p>
           <p className="opacity-60">H:19° L:15°</p>
         </div>
@@ -851,7 +852,7 @@ export function GlassTuner({ locale }: { locale: Locale }) {
               }}
               className="press flex h-9 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-[13px] text-foreground transition-colors duration-150 hover:bg-muted"
             >
-              <RotateCcw className="size-3.5" />
+              <HugeiconsIcon icon={RotateCcwIcon} className="size-3.5" />
               {t.reset}
             </button>
             <button
@@ -859,7 +860,7 @@ export function GlassTuner({ locale }: { locale: Locale }) {
               onClick={copy}
               className="press flex h-9 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-foreground px-4 text-[13px] font-medium text-background transition-opacity duration-150 hover:opacity-90"
             >
-              {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+              {copied ? <HugeiconsIcon icon={CheckIcon} className="size-3.5" /> : <HugeiconsIcon icon={CopyIcon} className="size-3.5" />}
               {copied ? t.copied : t.copy}
             </button>
           </div>

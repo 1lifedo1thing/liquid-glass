@@ -1,4 +1,5 @@
-import { Mic, Plus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Mic01Icon, PlusIcon } from '@hugeicons/core-free-icons'
 
 import { GlassButton } from '@/components/liquid-glass'
 
@@ -22,13 +23,13 @@ export default function Demo() {
         ))}
       </div>
       <GlassButton size="lg" tint={0.2} aria-label="Add" className="w-12 !px-0">
-        <Plus />
+        <HugeiconsIcon icon={PlusIcon} />
       </GlassButton>
       <GlassButton size="lg" tint={0.2}>
         Hold and drag
       </GlassButton>
       <GlassButton size="lg" material="tinted" aria-label="Record" className="w-12 bg-neutral-900 !px-0 text-white dark:bg-white dark:text-neutral-900">
-        <Mic />
+        <HugeiconsIcon icon={Mic01Icon} />
       </GlassButton>
     </div>
   )

@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { Mic, Plus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Mic01Icon, PlusIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useRef, useState } from 'react'
 
 import { GlassButton, GlassLayer } from '@/components/liquid-glass'
@@ -315,13 +316,13 @@ function CohesionLab() {
       {/* A row set close together: hold one and pull it towards its neighbour. */}
       <section className="flex items-center gap-2.5">
         <GlassButton size="lg" tint={0.2} aria-label={t.add} className="w-12 !px-0">
-          <Plus />
+          <HugeiconsIcon icon={PlusIcon} />
         </GlassButton>
         <GlassButton size="lg" tint={0.2}>
           {t.wide}
         </GlassButton>
         <GlassButton size="lg" tint={0.2} aria-label={t.record} className="w-12 !px-0">
-          <Mic />
+          <HugeiconsIcon icon={Mic01Icon} />
         </GlassButton>
       </section>
 
