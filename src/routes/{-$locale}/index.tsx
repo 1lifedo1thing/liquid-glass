@@ -1,13 +1,15 @@
 import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
-import { useEffect, type CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 
 import { GlassSlideToConfirm } from '@/components/liquid-glass'
+import { GATHER } from '@/components/liquid-glass/glass-gather'
 import { CATALOG } from '@/docs/content'
 import { FrameSection, column } from '#/site/chrome'
 import { CodeBlock, InstallCommand } from '#/site/code'
 import { DocLink } from '#/site/links'
+import { SWEEP, sweepPage } from '#/site/sweep'
 import { ENTERED_KEY, REPO_URL, SITE_ORIGIN, alternateLinks, localeFromParam, localeParam, shareMeta } from '#/site/i18n'
 import { UI } from '#/site/ui'
 
@@ -78,11 +80,27 @@ function Home() {
   const p = { locale: localeParam(locale) }
   const router = useRouter()
 
-  // The slide is the page's one call to action: the docs load while the track draws in, the
-  // check shows for a beat, and then the page turns.
+  // The slide is the page's one call to action. The docs load while the track draws in and the
+  // page leans in towards the slide; then the check shows, a band crosses the screen, and the
+  // docs are there behind it (src/site/sweep.ts).
+  const slide = useRef<HTMLDivElement>(null)
   const openDocs = async () => {
-    await router.preloadRoute({ to: '/{-$locale}/docs', params: p }).catch(() => {})
-    window.setTimeout(() => router.navigate({ to: '/{-$locale}/docs', params: p }), 520)
+    const docs = { to: '/{-$locale}/docs', params: p } as const
+    const loaded = router.preloadRoute(docs).catch(() => {})
+    const pill = slide.current?.querySelector('[role="slider"]')
+    if (pill) {
+      const box = pill.getBoundingClientRect()
+      const point = { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+      // The lean stops short of the band above the header: that one runs by itself, and a picture of it would not.
+      const above = Math.max(0, document.querySelector('a.band')?.getBoundingClientRect().bottom ?? 0)
+      const span = Math.min(innerWidth, innerHeight, (point.y - above) / GATHER.reach)
+      // The page is given the time it takes to lean in, however soon the docs are there.
+      const work = Promise.all([loaded, new Promise((leaned) => window.setTimeout(leaned, SWEEP.gather))])
+      if (sweepPage({ at: point, keep: pill, span, work, change: () => router.navigate(docs) })) return work
+    }
+    // No sweep (reduced motion, no WebGL, no view transitions): the check shows for a beat, and the page turns.
+    await loaded
+    window.setTimeout(() => router.navigate(docs), 520)
   }
 
   // The entrance plays once per session; afterwards (and on the way back) the page is just there.
@@ -115,7 +133,7 @@ function Home() {
               {t.hero.subtitle}
             </p>
             {/* The one glass on the page, straight on the page: slide it and the docs open. */}
-            <div className="enter mt-12 flex w-full justify-center" style={at(0.75, '12px')}>
+            <div ref={slide} className="enter mt-12 flex w-full justify-center" style={at(0.75, '12px')}>
               <GlassSlideToConfirm
                 className="w-full max-w-sm"
                 size="xl"

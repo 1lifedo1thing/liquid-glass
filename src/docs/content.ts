@@ -151,6 +151,13 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-accordion.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'toast',
+    title: 'GlassToaster',
+    description: 'Arrive: toasts of frosted glass that the page leans in towards as they arrive, piled up behind the newest, opened by a press into a list with a header that shows less or clears it, and swiped away (the page\'s gather and GlassButton included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-toast.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 export const REGISTRY: RegistryItem[] = [
@@ -2599,6 +2606,171 @@ async function remove() {
       },
     ],
   },
+  {
+    slug: 'toast',
+    group: 'components',
+    title: t('Toast', 'Toast'),
+    name: 'GlassToaster',
+    description: t(
+      'News that arrives on the page: the page leans in towards the place where a toast is about to stand, the toast comes up out of it, and a ripple runs out as the page lets go. Toasts pile up behind the newest one; press the pile and it opens into a list under a header of glass buttons that shows less or clears it. Each toast is swiped away.',
+      'Sayfaya gelen haber: sayfa, bildirimin duracağı yere doğru içe bükülür, bildirim oradan çıkar ve sayfa kendini bırakırken dışarı bir dalga yayılır. Bildirimler en yenisinin arkasında yığılır; yığına basınca, daha az gösteren ya da hepsini temizleyen cam butonlu bir başlığın altında listeye açılır. Her bildirim kaydırılarak gönderilir.',
+    ),
+    verb: t('Arrive', 'Gel'),
+    signature: t('The page leans in towards one place, and a toast comes up out of it.', 'Sayfa bir noktaya doğru içe bükülür ve bildirim oradan çıkar.'),
+    hero: 'glass-toast-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('News that asks nothing of the visitor, or offers one way back: saved, sent, copied, archived with an Undo.', 'Ziyaretçiden bir şey istemeyen ya da tek bir geri dönüş sunan haberler: kaydedildi, gönderildi, kopyalandı, bir Geri Al ile arşivlendi.'),
+          t('The outcome of something that took a moment: an upload, a save over a slow connection. One toast loads, then turns into the result.', 'Biraz süren bir işin sonucu: bir yükleme, yavaş bağlantıda bir kayıt. Tek bir bildirim yüklenir, sonra sonuca dönüşür.'),
+          t('Something nobody pressed: a message from someone else, a payment that came in.', 'Kimsenin basmadığı bir şey: başkasından gelen bir mesaj, hesaba geçen bir ödeme.'),
+        ],
+        avoid: [
+          t('A question that must be answered: use Dialog with `alert`. A toast leaves by itself.', 'Yanıtlanması gereken bir soru: `alert` ile Dialog kullan. Bildirim kendiliğinden gider.'),
+          t('What is wrong with one field of a form: say it beside the field, where it stays.', 'Bir formun tek bir alanındaki hata: bunu alanın yanında, kalıcı olarak söyle.'),
+          t('Every row checked or every key typed: the page leaning in marks a moment, and a moment that repeats is noise. Keep such toasts rare, or give the toaster `gather={false}`.', 'İşaretlenen her satır ya da yazılan her tuş: sayfanın içe bükülmesi bir anı işaretler, tekrarlayan bir an ise gürültüdür. Böyle bildirimleri seyrek tut ya da toaster\'a `gather={false}` ver.'),
+        ],
+      },
+      { type: 'install', item: 'toast' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the queue and its timers, the top layer, the stack\'s measures, the swipe, F6 and Escape, the announcements to screen readers) comes from UI SDK, so Toast needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (kuyruk ve zamanlayıcıları, üst katman, yığının ölçüleri, kaydırma, F6 ve Escape, ekran okuyuculara duyurular) UI SDK\'dan gelir; bu yüzden Toast `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
+
+// Once, near the root of your app.
+<GlassToaster />
+
+// From anywhere: a component, a server action's callback, plain code.
+toast('Event created')
+toast.success('Changes saved', { description: 'Friday at 10:00' })
+toast('Message archived', { action: { label: 'Undo', onAction: restore } })`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Place `GlassToaster` once and call `toast()` from anywhere; it returns the toast\'s id. As a toast arrives, the page around where it will stand is drawn in towards that place for a third of a second, softening in a ring around it. Half way through, the toast comes up out of it: it fades up as it grows from 80%, lands a little past its size and settles, on the spring Dialog\'s pane rises on. Then the page lets go and one crest runs outwards, leaving it flat. The toast wears the glass of every surface that opens over the page (Dialog\'s pane, a Popover, a Menu): a 60% tint, a 10 px frost and a rim that bends the page it covers, and its text follows the tone of the glass.',
+          '`GlassToaster`\'ı bir kez yerleştir ve `toast()`\'u her yerden çağır; bildirimin id\'sini döndürür. Bir bildirim gelirken, duracağı yerin etrafındaki sayfa saniyenin üçte biri boyunca o noktaya doğru içe çekilir ve etrafında bir halka hâlinde yumuşar. Yolun yarısında bildirim oradan çıkar: %80\'den büyürken belirir, boyunu biraz aşar ve yerine oturur; Dialog\'un panosunun yükseldiği yayla. Sonra sayfa kendini bırakır ve dışarı doğru tek bir dalga yayılıp onu yeniden düz bırakır. Bildirim, sayfanın üstüne açılan her yüzeyin (Dialog\'un panosu, Popover, Menu) camını taşır: %60 ton, 10 px buz ve kapladığı sayfayı büken bir kenar; yazısı da camın tonunu izler.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'Newer toasts come in front: the ones behind stand as tall as the newest, a little smaller each, and show 10 px past it. Press the pile, or move the keyboard\'s focus into it, and it opens into a list, as a notification centre does: each toast under the one before it, below a header with the list\'s name (`title`) and two small glass buttons. Show less folds the list back into the pile. The other is a cross that opens into Clear while the pointer is on it, as Show less folds into an arrow, and dismisses every toast. The words are yours to translate (`labels`), `expanded` keeps the stack a list, and a list left with one toast closes by itself. The timers wait while the pointer or focus is in the stack. A toast leaves after five seconds (`duration`, in ms, on one toast or on a toaster made with `createToaster`; `Infinity` keeps it). It can be swiped towards the edge it stands on or the end it is aligned to, the glass following the finger over a picture of the page it already has, and the close button in its corner shows while the pointer is on it.',
+          'Yeni bildirimler öne gelir: arkadakiler en yenisi kadar boyda, her biri biraz daha küçük durur ve ondan 10 px taşar. Yığına bas ya da klavyenin odağını içine taşı; bir bildirim merkezindeki gibi listeye açılır: her bildirim bir öncekinin altında, listenin adını (`title`) ve iki küçük cam butonu taşıyan bir başlığın altında. Daha az göster listeyi yeniden yığına katlar. Öbürü bir çarpıdır; işaretçi üstündeyken Temizle\'ye açılır, o sırada Daha az göster bir oka katlanır; basınca bütün bildirimleri kapatır. Sözcükleri sen çevirirsin (`labels`), `expanded` yığını hep liste tutar, tek bildirimi kalan liste kendiliğinden kapanır. İşaretçi ya da odak yığındayken zamanlayıcılar bekler. Bir bildirim beş saniye sonra gider (`duration`, ms olarak, tek bir bildirimde ya da `createToaster` ile oluşturulan bir toaster\'da; `Infinity` onu tutar). Durduğu kenara ya da hizalandığı uca doğru kaydırılabilir; cam, sayfanın elindeki resminin üstünde parmağı izler. Köşesindeki kapatma düğmesi işaretçi üstündeyken görünür.',
+        ),
+      },
+      h('Types and promises', 'Türler ve promise\'ler'),
+      {
+        type: 'p',
+        text: t(
+          '`toast.success`, `.info`, `.warning`, `.error` and `.loading` set the toast\'s type: it brings its own icon, and decides how the toast is announced (an error interrupts, the others wait for a pause). `toast.promise()` shows a loading toast and turns the same toast into the result when the promise settles; each message is a string, or options with a description and an action. A loading toast stays until it is updated or dismissed.',
+          '`toast.success`, `.info`, `.warning`, `.error` ve `.loading` bildirimin türünü belirler: tür kendi ikonunu getirir ve bildirimin nasıl duyurulacağına karar verir (hata araya girer, diğerleri bir duraklamayı bekler). `toast.promise()` yükleniyor bildirimi gösterir ve promise sonuçlanınca aynı bildirimi sonuca çevirir; her mesaj bir metin ya da açıklaması ve eylemi olan seçeneklerdir. Yükleniyor bildirimi güncellenene ya da kapatılana kadar kalır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-toast-types', title: t('Every type, and a promise', 'Bütün türler ve bir promise') },
+      h('Actions', 'Eylemler'),
+      {
+        type: 'p',
+        text: t(
+          'An `action` is a soft pill at the end of the toast, like Undo; with an `href` it is a link. Pressing it runs `onAction` and closes the toast, and a Promise returned from it keeps the toast open and the button pending until it settles. A `cancel` is a second button, plain text beside the action, that only dismisses (`GlassToastClose` in a toast you render yourself). `onDismiss` tells you why a toast is closing (`timeout`, `swipe`, `close-press`, `escape-key`, `action`), and `dismissible: false` takes the swipe, Escape and the corner button away for a toast that has to be answered with its own button.',
+          'Bir `action`, bildirimin sonunda duran yumuşak bir haptır; Geri Al gibi. `href` verilirse bir bağlantı olur. Basınca `onAction` çalışır ve bildirim kapanır; ondan dönen bir Promise, sonuçlanana kadar bildirimi açık, butonu beklemede tutar. Bir `cancel`, eylemin yanında düz yazı duran ve yalnızca kapatan ikinci bir butondur (kendi çizdiğin bildirimde `GlassToastClose`). `onDismiss` bildirimin neden kapandığını söyler (`timeout`, `swipe`, `close-press`, `escape-key`, `action`); `dismissible: false` ise kendi butonuyla yanıtlanması gereken bir bildirimden kaydırmayı, Escape\'i ve köşedeki düğmeyi alır.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'archive.tsx',
+        code: `const id = toast('Message archived', {
+  action: { label: 'Undo', onAction: async () => { await restore() } },
+  onDismiss: ({ reason }) => console.log(reason),
+})
+
+toast.update(id, { title: 'Message restored', type: 'success' })
+toast.dismiss(id) // or toast.dismiss() for every toast`,
+      },
+      h('A toast of your own', 'Kendi bildirimin'),
+      {
+        type: 'p',
+        text: t(
+          'The toaster\'s children render each toast. `GlassToast` is the pane of glass; put `GlassToastTitle`, `GlassToastDescription`, `GlassToastAction` and `GlassToastClose` in it, and anything of yours beside them. Empty, each part shows the text of the toast it is in. `icon` replaces the type\'s icon with an avatar or an app\'s mark, and whatever else a toast needs travels in `data`. `side` and `align` place the stack: `top` or `bottom`, and `start`, `center` or `end`; the page leans in wherever it stands.',
+          'Toaster\'ın çocukları her bildirimi çizer. `GlassToast` cam panodur; içine `GlassToastTitle`, `GlassToastDescription`, `GlassToastAction` ve `GlassToastClose` koy, yanlarına da kendinden ne istersen. Boş bırakılan her parça, içinde bulunduğu bildirimin metnini gösterir. `icon`, türün ikonunun yerine bir avatar ya da bir uygulamanın işaretini koyar; bildirimin başka neye ihtiyacı varsa `data` içinde gelir. `side` ve `align` yığını yerleştirir: `top` ya da `bottom`, ve `start`, `center` ya da `end`; sayfa, yığın nerede duruyorsa oraya doğru bükülür.',
+        ),
+      },
+      { type: 'demo', id: 'glass-toast-custom', title: t('Messages, at the bottom of the screen', 'Ekranın altında mesajlar') },
+      h('The page leaning in', 'Sayfanın içe bükülmesi'),
+      {
+        type: 'p',
+        text: t(
+          'The lean is `gatherPage()`, in `glass-gather.ts`, and it is ported from the page effect of glimm (glimm.dev, MIT): the gather that reads the page further out around a point, the ring of blur around it, and the crest and trough of the ripple are its, with its numbers. glimm moves the page itself, which takes HTML-in-Canvas (Chrome 157 and later). This moves a picture of the page, painted by the kit\'s own `dom-snapshot`, so it runs wherever WebGL2 does. The picture is of the field around the toast alone and is taken once (again every 120 ms only while something in it moves by itself), and it shows only where it moves the page: everywhere else, and before and after, the page under it is the page. A scroll or a resize lets go at once. It carries no colour band of its own.',
+          'Bükülme, `glass-gather.ts` içindeki `gatherPage()`\'dir ve glimm\'in sayfa efektinden (glimm.dev, MIT) taşındı: sayfayı bir noktanın etrafında daha dışarıdan okuyan toplanma, etrafındaki bulanıklık halkası ve dalganın tepesiyle çukuru onundur, kendi sayılarıyla. glimm sayfanın kendisini hareket ettirir; bu HTML-in-Canvas ister (Chrome 157 ve sonrası). Bu ise sayfanın, kitin kendi `dom-snapshot`\'ının çizdiği bir resmini hareket ettirir; yani WebGL2 olan her yerde çalışır. Resim yalnızca bildirimin etrafındaki alanındır ve bir kez çekilir (yalnızca içinde kendi kendine hareket eden bir şey varken, 120 ms\'de bir yeniden); yalnızca sayfayı oynattığı yerde görünür: başka her yerde, öncesinde ve sonrasında, altındaki sayfa sayfanın kendisidir. Kaydırma ya da yeniden boyutlandırma onu hemen bırakır. Kendine ait bir renk bandı taşımaz.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'quiet.tsx',
+        code: `// The page stays still: toasts only come up.
+<GlassToaster gather={false} />
+
+// The lean by itself, for something of your own that arrives (a point of the viewport, CSS px).
+import { gatherPage } from '@/components/liquid-glass/glass-gather'
+
+gatherPage({ x: 640, y: 80 })
+
+// The lean alone, for a page that waits on something it was asked for: you say how far in it is
+// (0 to 1) and when it ends. \`keep\` is left as it is while the page leans in around it.
+import { leanPage } from '@/components/liquid-glass/glass-gather'
+
+const page = leanPage({ x: 640, y: 400 }, { keep: button })
+page?.lean(1)
+page?.end()`,
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'toast(message, options) / toast(options)', type: '(…) => string', description: t('Shows a toast and returns its id. `toast.success`, `.info`, `.warning`, `.error` and `.loading` set the type; `toast.promise(promise, { loading, success, error })` follows a promise; `toast.update(id, options)` changes one and `toast.dismiss(id?)` closes one, or all.', 'Bir bildirim gösterir ve id\'sini döndürür. `toast.success`, `.info`, `.warning`, `.error` ve `.loading` türü belirler; `toast.promise(promise, { loading, success, error })` bir promise\'i izler; `toast.update(id, options)` birini değiştirir, `toast.dismiss(id?)` birini ya da hepsini kapatır.') },
+          { name: 'title / description', type: 'ReactNode', description: t('On a toast: the main message, and more detail under it.', 'Bir bildirimde: ana mesaj ve altındaki ayrıntı.') },
+          { name: 'duration', type: 'number', default: '5000', description: t('On a toast, or in `createToaster({ duration })`: how long it shows, in ms. `Infinity` keeps it until it is dismissed. Timers wait while the pointer or focus is in the stack, and while the page is hidden.', 'Bir bildirimde ya da `createToaster({ duration })` içinde: ne kadar göründüğü, ms. `Infinity` kapatılana kadar tutar. İşaretçi ya da odak yığındayken ve sayfa gizliyken zamanlayıcılar bekler.') },
+          { name: 'action', type: '{ label, onAction?, href?, dismiss? }', description: t('On a toast: a button that does something, like Undo. A Promise from `onAction` keeps the toast open until it settles; `href` makes it a link.', 'Bir bildirimde: bir şey yapan bir buton, Geri Al gibi. `onAction`\'dan dönen Promise, sonuçlanana kadar bildirimi açık tutar; `href` onu bağlantı yapar.') },
+          { name: 'cancel / dismissible / onDismiss', type: '{ label, onCancel? } / boolean / (details) => void', description: t('On a toast: a button that only dismisses it, whether the visitor can dismiss it (default `true`), and a callback with the reason it closes; `details.cancel()` keeps it.', 'Bir bildirimde: onu yalnızca kapatan bir buton, ziyaretçinin onu kapatıp kapatamayacağı (varsayılan `true`) ve kapanma nedenini veren bir geri çağırma; `details.cancel()` onu tutar.') },
+          { name: 'id / type / priority / data', type: "string / ToastType / 'polite' | 'assertive' / unknown", description: t('On a toast: an id of your own (a toast with an id that is showing is updated in place), its type, how it is announced, and anything else for your own rendering.', 'Bir bildirimde: kendi id\'in (gösterilmekte olan bir id\'ye sahip bildirim yerinde güncellenir), türü, nasıl duyurulduğu ve kendi çizimin için başka her şey.') },
+          { name: 'GlassToaster side / align', type: "'top' | 'bottom' / 'start' | 'center' | 'end'", default: "'bottom' / 'center'", description: t('Where the stack stands. Swiping towards the side dismisses a toast and, unless it is centred, so does swiping towards the end it is aligned to.', 'Yığının durduğu yer. Kenara doğru kaydırmak bildirimi kapatır; ortalanmamışsa hizalandığı uca doğru kaydırmak da.') },
+          { name: 'GlassToaster gather', type: 'boolean', default: 'true', description: t('The page leans in towards a toast as it arrives, and ripples as it lets go. `false` leaves the page still.', 'Bildirim gelirken sayfa ona doğru içe bükülür, bırakırken dalgalanır. `false` sayfayı yerinde bırakır.') },
+          { name: 'GlassToaster maxVisible / expanded', type: 'number / boolean', default: '3 / false', description: t('How many toasts show at once (the rest wait, with their timers stopped), and whether the stack is always a list (its header then has no Show less).', 'Aynı anda kaç bildirimin göründüğü (gerisi zamanlayıcıları durmuş hâlde bekler) ve yığının hep liste olup olmadığı (başlığında o zaman Daha az göster olmaz).') },
+          { name: 'GlassToaster title / labels', type: 'ReactNode / { less?: string; clear?: string }', default: "— / { less: 'Show less', clear: 'Clear' }", description: t('The name of the open list, at the start of its header (left out: the two buttons alone), and the words on those buttons, in the page\'s language.', 'Açık listenin adı, başlığının başında (verilmezse yalnızca iki buton) ve o butonların üstündeki sözcükler, sayfanın dilinde.') },
+          { name: 'GlassToaster offset', type: 'number', default: '16', description: t('How far the stack keeps from the edges of the screen, in px.', 'Yığının ekran kenarlarından uzaklığı, px.') },
+          { name: 'GlassToaster toaster', type: 'Toaster', description: t('From `createToaster()`: a second queue, for a second toaster with its own toasts.', '`createToaster()` ile oluşturulur: kendi bildirimleri olan ikinci bir toaster için ikinci bir kuyruk.') },
+          { name: 'GlassToaster shortcut / aria-label', type: 'string | null / string', default: "'F6' / 'Notifications'", description: t('The key that moves focus into the stack and back (`null` turns it off), and the name of the region: set it in the page\'s language.', 'Odağı yığına ve geri taşıyan tuş (`null` kapatır) ve bölgenin adı: sayfanın dilinde ver.') },
+          { name: 'GlassToaster tint / blur / optics', type: 'number / number / GlassOptics', default: '0.6 / 10.25', description: t('The toasts\' glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning.', 'Bildirimlerin camı, Card\'daki gibi: rengin sayfayı ne kadar örttüğü, ne kadar buzlandığı (px) ve ince ayarlar.') },
+          { name: 'GlassToaster children', type: '(toast, item) => ReactNode', description: t('Renders each toast, with `GlassToast` and its parts. Left out, a toast shows its icon, title, description, cancel button and action.', 'Her bildirimi `GlassToast` ve parçalarıyla çizer. Verilmezse bildirim ikonunu, başlığını, açıklamasını, vazgeç butonunu ve eylemini gösterir.') },
+          { name: 'GlassToast icon', type: 'ReactNode', description: t('What stands before the text, in place of the type\'s icon. `null`: nothing.', 'Yazının önünde, türün ikonu yerine duran şey. `null`: hiçbir şey.') },
+          { name: 'GlassToast className', type: 'string', description: t('Classes for the pane: `rounded-[22px]` by default.', 'Pano için sınıflar: varsayılan olarak `rounded-[22px]`.') },
+          { name: 'GlassToastTitle / GlassToastDescription', type: 'children, className', description: t('The toast\'s title and description; the toast\'s own text when they have no children.', 'Bildirimin başlığı ve açıklaması; çocukları yoksa bildirimin kendi metni.') },
+          { name: 'GlassToastAction onAction / dismiss', type: '(event, details) => unknown / boolean', description: t('The action\'s button. `onAction` runs in place of the toast\'s own; `dismiss={false}` keeps the toast open after it.', 'Eylemin butonu. `onAction` bildirimin kendisininkinin yerine çalışır; `dismiss={false}` sonrasında bildirimi açık tutar.') },
+          { name: 'GlassToastClose action', type: '() => unknown', description: t('A text button that closes the toast. Its `action` runs first; a Promise from it keeps the toast open until it settles.', 'Bildirimi kapatan düz yazı bir buton. Önce `action` çalışır; ondan dönen Promise, sonuçlanana kadar bildirimi açık tutar.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('Every toast is announced once through a live region, without taking focus: politely, and an error at once. Keep messages short, and give one that has to stay `duration: Infinity`.', 'Her bildirim bir canlı bölge üzerinden, odağı almadan bir kez duyurulur: kibarca, hata ise hemen. Mesajları kısa tut; kalması gerekene `duration: Infinity` ver.'),
+          t('While it has toasts the stack is a landmark named Notifications: set `aria-label` in the page\'s language.', 'Bildirimi olduğu sürece yığın, Notifications adlı bir yer işaretidir: `aria-label`\'ı sayfanın dilinde ver.'),
+          t('F6 moves focus to the newest toast and back, and the pile opens into a list as the keyboard\'s focus comes in; Tab goes through the header\'s buttons, the toasts and their buttons, and Escape dismisses the toast that has focus. The stack stays reachable over a modal dialog.', 'F6 odağı en yeni bildirime ve geri taşır, klavyenin odağı girince yığın listeye açılır; Tab başlığın butonları, bildirimler ve butonları arasında gezer, Escape odaktaki bildirimi kapatır. Yığına kipli bir dialog\'un üstündeyken de ulaşılır.'),
+          t('The timers wait while the pointer or focus is in the stack, while the page is hidden and while its window is inactive.', 'İşaretçi ya da odak yığındayken, sayfa gizliyken ve penceresi etkin değilken zamanlayıcılar bekler.'),
+          t('With reduced motion the page stays still and a toast only fades. Without WebGL2 it is a plain frosted panel, and the page stays still too.', 'Hareketi azalt açıksa sayfa yerinde kalır ve bildirim yalnızca belirir. WebGL2 yoksa düz, buzlu bir paneldir ve sayfa yine yerinde kalır.'),
+        ],
+      },
+    ],
+  },
 ]
 
 export const pageBySlug = (slug: string) => PAGES.find((p) => p.slug === slug)
@@ -2633,6 +2805,43 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 export const RELEASES: Release[] = [
+  {
+    version: '2.4.1',
+    date: '2026-12-02',
+    title: t('The landing page: the slide turns the page behind a band.', 'Ana sayfa: kaydırma, sayfayı bir bandın arkasında çeviriyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'Sliding the landing page\'s slide to the end now turns the page instead of swapping it. While the docs load, the page leans in towards the slide; then a band of colour comes down the screen and the docs are there behind it, with the landing page still ahead of it. The swap is a view transition (the View Transitions API): both pages are the browser\'s own pictures, the old one cut to what is still ahead of the band, and the docs take presses as soon as the band\'s front has left the screen. A press, a scroll or a key ends it at once. The motion is glimm\'s (glimm.dev, MIT), with its numbers; its ripple under the band is left out, because a picture the browser holds cannot be bent. Under reduced motion, without WebGL, or in a browser without view transitions the page turns as it did before.',
+          'Ana sayfadaki kaydırmayı sona götürmek artık sayfayı değiştirmek yerine çeviriyor. Doküman yüklenirken sayfa kaydırmaya doğru toplanıyor; sonra ekranın üstünden bir renk bandı iniyor ve doküman onun arkasında duruyor, ana sayfa hâlâ bandın önünde. Değişim bir görünüm geçişi (View Transitions API): iki sayfa da tarayıcının kendi resmi, eskisi bandın önünde kalan kısma kesiliyor ve bandın ön kenarı ekrandan çıkar çıkmaz doküman basışları alıyor. Bir basış, bir kaydırma ya da bir tuş geçişi hemen bitiriyor. Hareket glimm\'in (glimm.dev, MIT), kendi sayılarıyla; bandın altındaki dalgası alınmadı, çünkü tarayıcının tuttuğu bir resim bükülemez. Azaltılmış harekette, WebGL yokken ya da görünüm geçişi olmayan bir tarayıcıda sayfa eskisi gibi dönüyor.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'toast',
+        text: t(
+          '`glass-gather.ts`, the page effect that comes with Toast, has a second way in. `leanPage(point)` is the lean alone, with no ripple after it, held for as long and as far as its caller says (`lean(0…1)`, `still()`, `end()`): for a page that waits on something it was asked for. Both it and `gatherPage` take `keep`, an element left as it is, live, while the page leans in around it: what was pressed, when it is glass (glass is in no picture of the page).',
+          'Toast ile gelen sayfa efekti `glass-gather.ts`\'e ikinci bir giriş eklendi. `leanPage(point)` yalnızca toplanmadır, ardından dalga gelmez; çağıranın söylediği kadar süre ve söylediği kadar içeride tutulur (`lean(0…1)`, `still()`, `end()`): kendisinden istenen bir şeyi bekleyen sayfa için. Hem o hem `gatherPage`, `keep` alır: sayfa etrafında toplanırken olduğu gibi, canlı bırakılan bir eleman; yani basılan şey, cam olduğunda (cam, sayfanın hiçbir resminde yoktur).',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.4.0',
+    date: '2026-12-02',
+    title: t('Toast.', 'Toast.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'toast',
+        text: t(
+          'Toast: news that arrives on the page. The page around where a toast will stand leans in towards it for a third of a second, the toast comes up out of it on the spring Dialog\'s pane rises on, and a ripple runs out as the page lets go. Toasts pile up behind the newest one; a press opens the pile into a list under a header of two glass buttons, Show less and a cross that opens into Clear, as a notification centre has them. They are swiped away with the glass following the finger, and carry their type\'s icon, an action and a close button in the corner. The lean is ported from glimm\'s page effect and moves a picture of the page, so it runs wherever WebGL2 does; `gather={false}` leaves the page still. The queue, the timers, the swipe, the keyboard and the announcements come from UI SDK.',
+          'Toast: sayfaya gelen haber. Bildirimin duracağı yerin etrafındaki sayfa saniyenin üçte biri boyunca ona doğru içe bükülür, bildirim oradan Dialog\'un panosunun yükseldiği yayla çıkar ve sayfa kendini bırakırken dışarı bir dalga yayılır. Bildirimler en yenisinin arkasında yığılır; yığına basınca, bir bildirim merkezindeki gibi iki cam butonlu bir başlığın altında listeye açılır: Daha az göster ve Temizle\'ye açılan bir çarpı. Cam parmağı izlerken kaydırılarak gönderilirler; türlerinin ikonunu, bir eylemi ve köşede bir kapatma düğmesini taşır. Bükülme glimm\'in sayfa efektinden taşındı ve sayfanın bir resmini hareket ettirir; yani WebGL2 olan her yerde çalışır. `gather={false}` sayfayı yerinde bırakır. Kuyruk, zamanlayıcılar, kaydırma, klavye ve duyurular UI SDK\'dan gelir.',
+        ),
+      },
+    ],
+  },
   {
     version: '2.3.8',
     date: '2026-12-02',
