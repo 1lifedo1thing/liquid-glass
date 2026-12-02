@@ -1,6 +1,6 @@
 import { Link, useLocation } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowRight02Icon, MenuIcon, MoonIcon, Sun03Icon, XIcon } from '@hugeicons/core-free-icons'
+import { ArrowRight02Icon, MenuIcon, MoonStarIcon, Sun01Icon, XIcon } from '@hugeicons/core-free-icons'
 import { useCallback, useEffect, useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -34,8 +34,8 @@ function ThemeToggle({ locale }: { locale: Locale }) {
   const [theme] = useTheme()
   return (
     <Button variant="ghost" size="icon" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={UI[locale].theme.label}>
-      <HugeiconsIcon icon={Sun03Icon} className="dark:hidden" />
-      <HugeiconsIcon icon={MoonIcon} className="hidden dark:block" />
+      <HugeiconsIcon icon={Sun01Icon} className="dark:hidden" />
+      <HugeiconsIcon icon={MoonStarIcon} className="hidden dark:block" />
     </Button>
   )
 }
