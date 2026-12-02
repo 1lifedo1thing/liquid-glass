@@ -19,7 +19,10 @@
 // `rounded-lg` as a rounded rectangle, and the corners grow with the lens as it swells.
 // When the selection changes the lens leaves the old highlight, swells into clear glass
 // that bends and magnifies the options it passes, then settles into the flat highlight
-// again. Press and hold opens the glass where the press lands: on the selected option the
+// again. A label reads in the selected colour wherever the lens covers it and in its own
+// colour everywhere else: the colour is cut to the lens's shape, it does not fade. (Under
+// clear glass that holds only where the selected colour reads on the track at least as well
+// as the label's own; a dark label on a white pill over a dark track keeps its own.) Press and hold opens the glass where the press lands: on the selected option the
 // lens opens in place; on another, glass grows out of the press while the highlight fades,
 // and settles there when the press is let go (a quick click still travels). Drag it and
 // release to select. While the lens is visible the container carries:
@@ -76,8 +79,18 @@ function drawSvg(ctx: CanvasRenderingContext2D, el: SVGSVGElement, color: string
 
 const visible = (c: string) => !!c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c) && !/\/\s*0\)$/.test(c)
 
-/** Paints the container into `back` (everything beneath the lens) and the labels into `front` in the selected colour. */
-function paintOptions(back: CanvasRenderingContext2D, front: CanvasRenderingContext2D, root: HTMLElement, selectedColor: string, redraw: () => void) {
+/**
+ * Paints the container into `back` (everything beneath the lens) and the labels into `front` in
+ * the selected colour. `through` is the colour a label has beneath the clear lens.
+ */
+function paintOptions(
+  back: CanvasRenderingContext2D,
+  front: CanvasRenderingContext2D,
+  root: HTMLElement,
+  selectedColor: string,
+  through: (own: string) => string,
+  redraw: () => void,
+) {
   const o = root.getBoundingClientRect()
   let lang: string | undefined
   try {
@@ -94,7 +107,7 @@ function paintOptions(back: CanvasRenderingContext2D, front: CanvasRenderingCont
     const y = r.top - o.top
     if (el instanceof SVGSVGElement) {
       if (r.width < 1 || r.height < 1) return
-      drawSvg(back, el, st.color, x, y, r.width, r.height, redraw)
+      drawSvg(back, el, through(st.color), x, y, r.width, r.height, redraw)
       drawSvg(front, el, selectedColor, x, y, r.width, r.height, redraw)
       return
     }
@@ -126,7 +139,7 @@ function paintOptions(back: CanvasRenderingContext2D, front: CanvasRenderingCont
         const raw = n.textContent.trim()
         const text = st.textTransform === 'uppercase' ? raw.toLocaleUpperCase(lang) : st.textTransform === 'lowercase' ? raw.toLocaleLowerCase(lang) : raw
         for (const [ctx, color] of [
-          [back, st.color],
+          [back, through(st.color)],
           [front, selectedColor],
         ] as const) {
           ctx.font = `${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`
@@ -178,6 +191,22 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
     let color: Rgb = [0, 0, 0]
     let surface: Rgb = [1, 1, 1]
     let selectedColor = 'white'
+    /** The track the options sit on, as the clear lens shows it. */
+    let track: Rgb = [1, 1, 1]
+    const luminance = (c: readonly number[]) => {
+      const [r, g, b] = c.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    /** How well a colour reads on the track: its contrast with it, 1 to 21. */
+    const reads = (css: string) => {
+      const c = engine.resolveColor(css)
+      const a = luminance([0, 1, 2].map((i) => lerp(track[i], c[i], c[3])))
+      const b = luminance(track)
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+    }
+    // Beneath the clear lens a label takes the selected colour too, so the colour changes at the
+    // lens's edge. Not where the label would be lost on the track: there it keeps its own.
+    const through = (own: string) => (reads(selectedColor) >= reads(own) ? selectedColor : own)
     const mx: Spring = { x: 0, v: 0 }
     const my: Spring = { x: 0, v: 0 }
     const mw: Spring = { x: 0, v: 0 }
@@ -329,7 +358,7 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
             paint: (back, front) => {
               back.translate(padX, padTop)
               front.translate(padX, padTop)
-              paintOptions(back, front, root, selectedColor, () => {
+              paintOptions(back, front, root, selectedColor, through, () => {
                 view.dirty = true
                 engine.wake()
               })
@@ -386,6 +415,8 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
       color = [c[0], c[1], c[2]]
       const s = engine.resolveColor(surfaceColorOf(root.parentElement))
       surface = [s[0], s[1], s[2]]
+      const t = engine.resolveColor(getComputedStyle(root).backgroundColor)
+      track = [lerp(s[0], t[0], t[3]), lerp(s[1], t[1], t[3]), lerp(s[2], t[2], t[3])]
       const st = getComputedStyle(el)
       if (!active) selectedColor = st.color
       // The corners the highlight shows: its own, or its option's when the option clips it.

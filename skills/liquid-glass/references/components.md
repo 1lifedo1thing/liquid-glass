@@ -653,6 +653,7 @@ Already have tabs (Radix Tabs, your own radio group)? Put the lens on them with 
 - Options carry `role="radio"` or `role="tab"` (Radix Tabs works as is)
 - The selected option contains the resting highlight, marked `data-glass-highlight`. Its background colour is the lens colour and its corners are the lens corners: `rounded-full` travels as a pill, `rounded-lg` as a rounded rectangle.
 - Hide the highlight while the lens moves: `[[data-glass-moving]_&]:opacity-0`.
+- Under the lens a label reads in the selected colour, cut to the shape of the glass; give the selected label its unselected colour while the lens is away from it with `[[data-glass-traveling]_&]:…`, and leave colour transitions off the labels.
 
 ### A billing switch with GlassLens
 
