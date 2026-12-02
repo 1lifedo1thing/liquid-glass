@@ -1,4 +1,5 @@
-import { Check, Copy } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { CheckIcon, CopyIcon } from '@hugeicons/core-free-icons'
 import { useState, useSyncExternalStore, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -64,8 +65,8 @@ export function CopyButton({ text, locale, className = '' }: { text: string; loc
     <>
       <Button variant="ghost" size="icon-sm" onClick={copy} aria-label={t.copy} className={className}>
         <span aria-hidden className="icon-swap">
-          <Copy data-shown={!done} className="size-3.5" />
-          <Check data-shown={done} className="size-3.5" />
+          <HugeiconsIcon icon={CopyIcon} data-shown={!done} className="size-3.5" />
+          <HugeiconsIcon icon={CheckIcon} data-shown={done} className="size-3.5" />
         </span>
       </Button>
       <span role="status" className="sr-only">

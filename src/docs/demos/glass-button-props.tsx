@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowRight, Plus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowLeft02Icon, ArrowRight02Icon, PlusIcon } from '@hugeicons/core-free-icons'
 import type { ReactNode } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass'
@@ -61,14 +62,14 @@ export default function Demo() {
 
       {/* `icon` with `iconPosition`; an icon alone needs an `aria-label`. */}
       <Row prop="icon">
-        <GlassButton size="lg" icon={<ArrowLeft />} iconPosition="start">
+        <GlassButton size="lg" icon={<HugeiconsIcon icon={ArrowLeft02Icon} />} iconPosition="start">
           Back
         </GlassButton>
-        <GlassButton size="lg" material="tinted" className="bg-violet-600 text-white" icon={<ArrowRight />}>
+        <GlassButton size="lg" material="tinted" className="bg-violet-600 text-white" icon={<HugeiconsIcon icon={ArrowRight02Icon} />}>
           Next
         </GlassButton>
         <GlassButton size="lg" material="tinted" aria-label="Add" className="w-12 bg-amber-500 !px-0 text-neutral-950">
-          <Plus />
+          <HugeiconsIcon icon={PlusIcon} />
         </GlassButton>
       </Row>
 

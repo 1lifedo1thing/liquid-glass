@@ -1,4 +1,5 @@
-import { SlidersHorizontal } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { SlidersHorizontalIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import {
@@ -43,7 +44,7 @@ export default function Demo() {
       </div>
       <GlassMenu>
         <GlassMenuTrigger>
-          <SlidersHorizontal />
+          <HugeiconsIcon icon={SlidersHorizontalIcon} />
           View
         </GlassMenuTrigger>
         <GlassMenuContent align="center" className="min-w-56">

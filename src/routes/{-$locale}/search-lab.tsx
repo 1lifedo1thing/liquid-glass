@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { Folder, LayoutGrid, Users, Zap } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Folder01Icon, LayoutGridIcon, UsersIcon, ZapIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { GlassButton, GlassCard } from '@/components/liquid-glass'
@@ -277,19 +278,19 @@ const files = ['Friday khutbah notes.md', 'Hajj checklist.pdf', 'Nawawi forty ha
 function layersOf(locale: Locale): GlassSearchLayer[] {
   const t = COPY[locale].layers
   return [
-    { value: 'apps', label: t.apps, icon: <LayoutGrid />, items: ['Calendar', 'Maps', 'Notes', 'Prayer times', 'Qibla', 'Quran'].map((label) => ({ value: label, label })) },
+    { value: 'apps', label: t.apps, icon: <HugeiconsIcon icon={LayoutGridIcon} />, items: ['Calendar', 'Maps', 'Notes', 'Prayer times', 'Qibla', 'Quran'].map((label) => ({ value: label, label })) },
     {
       value: 'files',
       label: t.files,
-      icon: <Folder />,
+      icon: <HugeiconsIcon icon={Folder01Icon} />,
       search: (query, signal) =>
         new Promise((resolve) => {
           const id = setTimeout(() => resolve(files.filter((name) => name.toLowerCase().includes(query.toLowerCase())).map((name) => ({ value: name, label: name, description: 'Documents' }))), 500)
           signal.addEventListener('abort', () => clearTimeout(id))
         }),
     },
-    { value: 'people', label: t.people, icon: <Users />, items: ['Bilal ibn Rabah', 'Muadh ibn Jabal', 'Musab ibn Umayr', 'Umar ibn al-Khattab'].map((label) => ({ value: label, label, description: 'Companion' })) },
-    { value: 'actions', label: t.actions, icon: <Zap />, items: ['New note', 'Give sadaqah', 'Mute for prayer', 'Night mode'].map((label) => ({ value: label, label })) },
+    { value: 'people', label: t.people, icon: <HugeiconsIcon icon={UsersIcon} />, items: ['Bilal ibn Rabah', 'Muadh ibn Jabal', 'Musab ibn Umayr', 'Umar ibn al-Khattab'].map((label) => ({ value: label, label, description: 'Companion' })) },
+    { value: 'actions', label: t.actions, icon: <HugeiconsIcon icon={ZapIcon} />, items: ['New note', 'Give sadaqah', 'Mute for prayer', 'Night mode'].map((label) => ({ value: label, label })) },
   ]
 }
 

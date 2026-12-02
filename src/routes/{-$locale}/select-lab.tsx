@@ -2,7 +2,8 @@ import { createFileRoute, notFound } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 
 import { GLOW, GLOW_SMALL, GOOEY } from '@/components/liquid-glass/engine'
-import { Ellipsis } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { EllipsisIcon } from '@hugeicons/core-free-icons'
 
 import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass'
 import { GlassDropdownMenu, GlassDropdownMenuContent, GlassDropdownMenuItem, GlassDropdownMenuTrigger } from '@/components/liquid-glass/glass-dropdown-menu'
@@ -289,7 +290,7 @@ function SelectLab() {
             <GlassButtonGroup material={material} size="lg">
               <GlassDropdownMenuTrigger asChild>
                 <GlassButtonGroupItem aria-label={material} className="px-0">
-                  <Ellipsis />
+                  <HugeiconsIcon icon={EllipsisIcon} />
                 </GlassButtonGroupItem>
               </GlassDropdownMenuTrigger>
             </GlassButtonGroup>

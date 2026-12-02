@@ -1,4 +1,5 @@
-import { ChevronDown, Copy, Pencil, Share2, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ChevronDownIcon, CopyIcon, Delete02Icon, PencilIcon, Share08Icon } from '@hugeicons/core-free-icons'
 
 import {
   GlassDropdownMenu,
@@ -33,24 +34,24 @@ export default function Demo() {
       <GlassDropdownMenu>
         <GlassDropdownMenuTrigger className="h-12 px-6 text-[15px]">
           Actions
-          <ChevronDown className="opacity-60" />
+          <HugeiconsIcon icon={ChevronDownIcon} className="opacity-60" />
         </GlassDropdownMenuTrigger>
         <GlassDropdownMenuContent>
           <GlassDropdownMenuItem>
-            <Pencil />
+            <HugeiconsIcon icon={PencilIcon} />
             Rename
           </GlassDropdownMenuItem>
           <GlassDropdownMenuItem>
-            <Copy />
+            <HugeiconsIcon icon={CopyIcon} />
             Duplicate
           </GlassDropdownMenuItem>
           <GlassDropdownMenuItem>
-            <Share2 />
+            <HugeiconsIcon icon={Share08Icon} />
             Share
           </GlassDropdownMenuItem>
           <GlassDropdownMenuSeparator />
           <GlassDropdownMenuItem destructive>
-            <Trash2 />
+            <HugeiconsIcon icon={Delete02Icon} />
             Delete
           </GlassDropdownMenuItem>
         </GlassDropdownMenuContent>

@@ -1,4 +1,5 @@
-import { ArrowRight } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
 
 import { CATALOG, type DocPage } from '@/docs/content'
 import { DEMOS } from '@/docs/demos'
@@ -41,7 +42,7 @@ function Tile({ page, locale, wide = false, inspector = false }: { page: DocPage
           aria-hidden
           className="flex size-9 shrink-0 items-center justify-center rounded-full bg-foreground/[0.06] text-foreground transition-[background-color,translate] duration-150 group-hover/link:bg-foreground/[0.11] motion-safe:group-hover/link:translate-x-0.5"
         >
-          <ArrowRight className="size-4" />
+          <HugeiconsIcon icon={ArrowRight02Icon} className="size-4" />
         </span>
       </DocLink>
     </article>

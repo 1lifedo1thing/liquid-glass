@@ -1,4 +1,5 @@
-import { RotateCcw, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Delete02Icon, RotateCcwIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass'
@@ -36,11 +37,11 @@ export default function Demo() {
         ))}
       </div>
       {emptied ? (
-        <GlassButton size="lg" icon={<RotateCcw />} iconPosition="start" onClick={() => setEmptied(false)}>
+        <GlassButton size="lg" icon={<HugeiconsIcon icon={RotateCcwIcon} />} iconPosition="start" onClick={() => setEmptied(false)}>
           Put them back
         </GlassButton>
       ) : (
-        <GlassButton size="lg" icon={<Trash2 />} iconPosition="start" onClick={() => void empty()}>
+        <GlassButton size="lg" icon={<HugeiconsIcon icon={Delete02Icon} />} iconPosition="start" onClick={() => void empty()}>
           Empty trash
         </GlassButton>
       )}

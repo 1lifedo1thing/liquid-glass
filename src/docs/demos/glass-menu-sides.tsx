@@ -1,4 +1,5 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowDown02Icon, ArrowLeft02Icon, ArrowRight02Icon, ArrowUp02Icon } from '@hugeicons/core-free-icons'
 
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu'
 
@@ -12,10 +13,10 @@ const fade = (col: number, row: number) => {
 }
 
 const sides = [
-  { side: 'top', label: 'Open above', icon: ArrowUp, place: 'col-start-2 row-start-1' },
-  { side: 'left', label: 'Open to the left', icon: ArrowLeft, place: 'col-start-1 row-start-2' },
-  { side: 'right', label: 'Open to the right', icon: ArrowRight, place: 'col-start-3 row-start-2' },
-  { side: 'bottom', label: 'Open below', icon: ArrowDown, place: 'col-start-2 row-start-3' },
+  { side: 'top', label: 'Open above', icon: ArrowUp02Icon, place: 'col-start-2 row-start-1' },
+  { side: 'left', label: 'Open to the left', icon: ArrowLeft02Icon, place: 'col-start-1 row-start-2' },
+  { side: 'right', label: 'Open to the right', icon: ArrowRight02Icon, place: 'col-start-3 row-start-2' },
+  { side: 'bottom', label: 'Open below', icon: ArrowDown02Icon, place: 'col-start-2 row-start-3' },
 ] as const
 
 // Four buttons, four sides. `side` says where the menu lies and the glass finds its own way
@@ -32,11 +33,11 @@ export default function Demo() {
         ))}
       </div>
       <div className="grid grid-cols-3 grid-rows-3 gap-2">
-        {sides.map(({ side, label, icon: Icon, place }) => (
+        {sides.map(({ side, label, icon, place }) => (
           <div key={side} className={place}>
             <GlassMenu>
               <GlassMenuTrigger aria-label={label} className="w-12 px-0">
-                <Icon />
+                <HugeiconsIcon icon={icon} />
               </GlassMenuTrigger>
               <GlassMenuContent side={side} align="center">
                 <GlassMenuItem>Rename</GlassMenuItem>

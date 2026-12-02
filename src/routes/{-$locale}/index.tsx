@@ -1,5 +1,6 @@
 import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
-import { ArrowRight } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
 import { useEffect, type CSSProperties } from 'react'
 
 import { GlassSlideToConfirm } from '@/components/liquid-glass'
@@ -145,7 +146,7 @@ function Home() {
           <li>
             <Link to="/{-$locale}/docs" params={p} className="group inline-flex items-center gap-1 text-foreground">
               {t.nav.allComponents}
-              <ArrowRight aria-hidden className="size-4 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5" />
+              <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden className="size-4 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5" />
             </Link>
           </li>
         </ul>

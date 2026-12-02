@@ -1,4 +1,5 @@
-import { ChevronDown, Copy, GitBranch } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ChevronDownIcon, CopyIcon, GitBranchIcon } from '@hugeicons/core-free-icons'
 
 import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, GlassButtonGroupText } from '@/components/liquid-glass'
 
@@ -12,17 +13,17 @@ export default function Demo() {
           <GlassButtonGroupItem>Follow</GlassButtonGroupItem>
           <GlassButtonGroupSeparator />
           <GlassButtonGroupItem aria-label="Follow options">
-            <ChevronDown />
+            <HugeiconsIcon icon={ChevronDownIcon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup size="lg" className="bg-neutral-900 text-white dark:bg-white dark:text-neutral-900">
           <GlassButtonGroupText>
-            <GitBranch />
+            <HugeiconsIcon icon={GitBranchIcon} />
             main
           </GlassButtonGroupText>
           <GlassButtonGroupSeparator />
           <GlassButtonGroupItem>
-            <Copy />
+            <HugeiconsIcon icon={CopyIcon} />
             Copy
           </GlassButtonGroupItem>
         </GlassButtonGroup>

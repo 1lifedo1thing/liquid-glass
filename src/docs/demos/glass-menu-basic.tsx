@@ -1,4 +1,5 @@
-import { Download, Ellipsis, FolderInput, Heart, Share2, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Delete02Icon, Download01Icon, EllipsisIcon, FolderInputIcon, HeartIcon, Share08Icon } from '@hugeicons/core-free-icons'
 
 import {
   GlassMenu,
@@ -37,24 +38,24 @@ export default function Demo() {
       </div>
       <GlassMenu>
         <GlassMenuTrigger aria-label="More" className="w-12 px-0">
-          <Ellipsis />
+          <HugeiconsIcon icon={EllipsisIcon} />
         </GlassMenuTrigger>
         <GlassMenuContent align="center">
           <GlassMenuItem>
-            <Heart />
+            <HugeiconsIcon icon={HeartIcon} />
             Save to library
           </GlassMenuItem>
           <GlassMenuItem>
-            <Share2 />
+            <HugeiconsIcon icon={Share08Icon} />
             Share
           </GlassMenuItem>
           <GlassMenuItem>
-            <Download />
+            <HugeiconsIcon icon={Download01Icon} />
             Download
           </GlassMenuItem>
           <GlassMenuSub>
             <GlassMenuSubTrigger>
-              <FolderInput />
+              <HugeiconsIcon icon={FolderInputIcon} />
               Move to
             </GlassMenuSubTrigger>
             <GlassMenuSubContent>
@@ -65,7 +66,7 @@ export default function Demo() {
           </GlassMenuSub>
           <GlassMenuSeparator />
           <GlassMenuItem destructive>
-            <Trash2 />
+            <HugeiconsIcon icon={Delete02Icon} />
             Delete
           </GlassMenuItem>
         </GlassMenuContent>

@@ -1,4 +1,5 @@
-import { RotateCcw } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { RotateCcwIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassActionButton } from '@/components/liquid-glass'
@@ -28,7 +29,7 @@ export default function Demo() {
         onClick={() => setRun((n) => n + 1)}
         className="flex cursor-pointer items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
       >
-        <RotateCcw className="size-3.5" />
+        <HugeiconsIcon icon={RotateCcwIcon} className="size-3.5" />
         Start over
       </button>
     </div>

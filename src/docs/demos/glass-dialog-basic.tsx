@@ -1,4 +1,5 @@
-import { Pencil } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { PencilIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
@@ -30,7 +31,7 @@ export default function Demo() {
         ))}
       </div>
       <GlassDialog>
-        <GlassDialogTrigger size="lg" icon={<Pencil />} iconPosition="start">
+        <GlassDialogTrigger size="lg" icon={<HugeiconsIcon icon={PencilIcon} />} iconPosition="start">
           {name}
         </GlassDialogTrigger>
         <GlassDialogContent>

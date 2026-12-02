@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ChevronDownIcon, ChevronRightIcon } from '@hugeicons/core-free-icons'
 
 import { Badge } from '@/components/ui/badge'
 import { FEATURED, minorOf, newsOf, type ChangeKind } from '@/docs/content'
@@ -45,7 +46,7 @@ export function WhatsNewCard({ locale }: { locale: Locale }) {
       <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-kind-new" />
       <span className="font-medium text-foreground">{t.nav.whatsNew}</span>
       <span className="ml-auto font-mono text-micro text-muted-foreground tabular-nums">v{minorOf(FEATURED.version)}</span>
-      <ChevronRight className="size-3.5 text-muted-foreground group-hover:text-foreground motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5" />
+      <HugeiconsIcon icon={ChevronRightIcon} className="size-3.5 text-muted-foreground group-hover:text-foreground motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5" />
     </Link>
   )
 }
@@ -96,7 +97,7 @@ export function ComponentNews({ slug, locale }: { slug: string; locale: Locale }
     <details className="disclose group rounded-xl border border-border bg-surface">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-xl px-3 py-1.5 text-ui transition-colors duration-150 hover:bg-muted/60">
         {line}
-        <ChevronDown aria-hidden className="ml-auto size-3.5 shrink-0 text-muted-foreground group-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200" />
+        <HugeiconsIcon icon={ChevronDownIcon} aria-hidden className="ml-auto size-3.5 shrink-0 text-muted-foreground group-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200" />
       </summary>
       <ol className="flex flex-col gap-2.5 border-t border-border px-3 py-3">
         {/* The newest change heads the list on phones, where the summary hides its text. */}

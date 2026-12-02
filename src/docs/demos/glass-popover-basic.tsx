@@ -1,12 +1,13 @@
-import { AlarmClock, Moon, Sunrise } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { AlarmClockIcon, MoonIcon, SunriseIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassPopover, GlassPopoverClose, GlassPopoverContent, GlassPopoverDescription, GlassPopoverTitle, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover'
 
 const times = [
-  { id: 'hour', label: 'In an hour', icon: AlarmClock },
-  { id: 'tonight', label: 'Tonight at 8', icon: Moon },
-  { id: 'tomorrow', label: 'Tomorrow morning', icon: Sunrise },
+  { id: 'hour', label: 'In an hour', icon: AlarmClockIcon },
+  { id: 'tonight', label: 'Tonight at 8', icon: MoonIcon },
+  { id: 'tomorrow', label: 'Tomorrow morning', icon: SunriseIcon },
 ]
 
 const COLS = 13
@@ -36,16 +37,16 @@ export default function Demo() {
       </div>
       <GlassPopover>
         <GlassPopoverTrigger>
-          <AlarmClock />
+          <HugeiconsIcon icon={AlarmClockIcon} />
           {times.find((t) => t.id === picked)?.label ?? 'Remind me'}
         </GlassPopoverTrigger>
         <GlassPopoverContent>
           <GlassPopoverTitle>Remind me</GlassPopoverTitle>
           <GlassPopoverDescription>We will send one notification, then leave you alone.</GlassPopoverDescription>
           <div className="flex flex-col gap-1.5">
-            {times.map(({ id, label, icon: Icon }) => (
+            {times.map(({ id, label, icon }) => (
               <GlassPopoverClose key={id} className="justify-start px-4" onClick={() => setPicked(id)}>
-                <Icon />
+                <HugeiconsIcon icon={icon} />
                 {label}
               </GlassPopoverClose>
             ))}

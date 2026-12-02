@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { AlarmClock, Archive, ChevronDown, Clock, Copy, Ellipsis, Flag, Moon, Pencil, Share2, Sunrise, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { AlarmClockIcon, ArchiveIcon, ChevronDownIcon, Clock01Icon, CopyIcon, Delete02Icon, EllipsisIcon, Flag02Icon, MoonIcon, PencilIcon, Share08Icon, SunriseIcon } from '@hugeicons/core-free-icons'
 import { useState, type ComponentType, type ReactNode } from 'react'
 
 import * as KitGroup from '@/components/liquid-glass/glass-button-group'
@@ -119,20 +120,20 @@ function MenuItems({ kit }: { kit: Kit }) {
   return (
     <>
       <Item>
-        <Pencil />
+        <HugeiconsIcon icon={PencilIcon} />
         Rename
       </Item>
       <Item>
-        <Copy />
+        <HugeiconsIcon icon={CopyIcon} />
         Duplicate
       </Item>
       <Item>
-        <Share2 />
+        <HugeiconsIcon icon={Share08Icon} />
         Share
       </Item>
       <Separator />
       <Item destructive>
-        <Trash2 />
+        <HugeiconsIcon icon={Delete02Icon} />
         Delete
       </Item>
     </>
@@ -147,20 +148,20 @@ function ButtonGroupDemo({ kit }: { kit: Kit }) {
       <Group aria-label="Message">
         <Group>
           <Item aria-label="Archive" className="px-0">
-            <Archive />
+            <HugeiconsIcon icon={ArchiveIcon} />
           </Item>
           <Item aria-label="Report" className="px-0">
-            <Flag />
+            <HugeiconsIcon icon={Flag02Icon} />
           </Item>
           <Item aria-label="Snooze" className="px-0">
-            <Clock />
+            <HugeiconsIcon icon={Clock01Icon} />
           </Item>
         </Group>
         <Menu over="center">
           <Group>
             <Trigger asChild>
               <Item aria-label="More" className="px-0">
-                <Ellipsis />
+                <HugeiconsIcon icon={EllipsisIcon} />
               </Item>
             </Trigger>
           </Group>
@@ -180,7 +181,7 @@ function MenuDemo({ kit, over }: { kit: Kit; over: boolean }) {
       <Menu over={over ? 'center' : undefined}>
         <Trigger className="h-12 px-6 text-[15px]">
           {over ? 'Options' : 'Actions'}
-          <ChevronDown className="opacity-60" />
+          <HugeiconsIcon icon={ChevronDownIcon} className="opacity-60" />
         </Trigger>
         <Content>
           <MenuItems kit={kit} />
@@ -191,9 +192,9 @@ function MenuDemo({ kit, over }: { kit: Kit; over: boolean }) {
 }
 
 const TIMES = [
-  { id: 'hour', label: 'In an hour', icon: AlarmClock },
-  { id: 'tonight', label: 'Tonight at 8', icon: Moon },
-  { id: 'tomorrow', label: 'Tomorrow morning', icon: Sunrise },
+  { id: 'hour', label: 'In an hour', icon: AlarmClockIcon },
+  { id: 'tonight', label: 'Tonight at 8', icon: MoonIcon },
+  { id: 'tomorrow', label: 'Tomorrow morning', icon: SunriseIcon },
 ]
 
 function PopoverDemo({ kit }: { kit: Kit }) {
@@ -203,16 +204,16 @@ function PopoverDemo({ kit }: { kit: Kit }) {
     <Stage tall>
       <Popover>
         <Trigger>
-          <AlarmClock />
+          <HugeiconsIcon icon={AlarmClockIcon} />
           {TIMES.find((t) => t.id === picked)?.label ?? 'Remind me'}
         </Trigger>
         <Content>
           <Title>Remind me</Title>
           <Description>We will send one notification, then leave you alone.</Description>
           <div className="flex flex-col gap-1.5">
-            {TIMES.map(({ id, label, icon: Icon }) => (
+            {TIMES.map(({ id, label, icon }) => (
               <Close key={id} className="justify-start px-4" onClick={() => setPicked(id)}>
-                <Icon />
+                <HugeiconsIcon icon={icon} />
                 {label}
               </Close>
             ))}

@@ -1,4 +1,5 @@
-import { Play } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { PlayIcon } from '@hugeicons/core-free-icons'
 
 import { GlassButton } from '@/components/liquid-glass'
 
@@ -25,7 +26,7 @@ export default function Demo() {
           </span>
         ))}
       </div>
-      <GlassButton size="xl" tint={0} icon={<Play />} iconPosition="start">
+      <GlassButton size="xl" tint={0} icon={<HugeiconsIcon icon={PlayIcon} />} iconPosition="start">
         Play
       </GlassButton>
     </div>

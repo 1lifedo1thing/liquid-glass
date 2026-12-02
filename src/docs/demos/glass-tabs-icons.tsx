@@ -1,4 +1,5 @@
-import { LayoutGrid, List, Rows3 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { LayoutGridIcon, ListIcon, Rows3Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassTabs } from '@/components/liquid-glass'
@@ -27,9 +28,9 @@ export default function Demo() {
         value={layout}
         onValueChange={setLayout}
         options={[
-          { value: 'list', label: 'List', icon: <List /> },
-          { value: 'grid', label: 'Grid', icon: <LayoutGrid /> },
-          { value: 'rows', label: 'Rows', icon: <Rows3 /> },
+          { value: 'list', label: 'List', icon: <HugeiconsIcon icon={ListIcon} /> },
+          { value: 'grid', label: 'Grid', icon: <HugeiconsIcon icon={LayoutGridIcon} /> },
+          { value: 'rows', label: 'Rows', icon: <HugeiconsIcon icon={Rows3Icon} /> },
         ]}
       />
     </div>
