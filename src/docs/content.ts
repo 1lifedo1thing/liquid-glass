@@ -2634,6 +2634,20 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '2.3.8',
+    date: '2026-12-02',
+    title: t('Select, Dropdown Menu, Popover and Menu: no picture of the page while it scrolls.', 'Select, Dropdown Menu, Popover ve Menu: sayfa kayarken sayfanın resmi çekilmiyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        text: t(
+          'The glass of a control that opens (Select, Dropdown Menu, Popover, Menu, a Button Group\'s menu) no longer pictures the page again while the page scrolls. 2.3.3 said so, but this glass still took a new picture of what lies behind it every 120 ms for as long as the scroll lasted, though it rides along with the page and nothing behind it changes. Now it takes none during the scroll and one once the scroll has ended, in the same queue as every other glass on the page: one at a time. A box that scrolls by itself elsewhere on the page is as before.',
+          'Açılan bir kontrolün camı (Select, Dropdown Menu, Popover, Menu, Button Group\'un menüsü) sayfa kayarken artık sayfanın resmini yeniden çekmiyor. 2.3.3 bunu söylüyordu, ama bu cam kaydırma sürdükçe arkasındakinin resmini her 120 ms\'de bir yeniden çekiyordu; oysa sayfayla birlikte gidiyor ve arkasında hiçbir şey değişmiyor. Artık kaydırma boyunca hiç çekmiyor, kaydırma bitince bir tane çekiyor; sayfadaki öbür camlarla aynı sırada, teker teker. Sayfanın başka bir yerinde kendi içinde kayan bir kutu için değişen bir şey yok.',
+        ),
+      },
+    ],
+  },
+  {
     version: '2.3.7',
     date: '2026-12-02',
     title: t('A page on building a whole screen, Hugeicons in the examples, and an install that brings everything.', 'Bütün bir ekran kurmak üzerine bir sayfa, örneklerde Hugeicons ve her şeyi getiren bir kurulum.'),
