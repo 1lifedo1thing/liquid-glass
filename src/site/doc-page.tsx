@@ -17,6 +17,7 @@ import { ComponentGrid } from './component-grid'
 import { REPO_URL, SITE_ORIGIN, alternateLinks, localeFromParam, localeParam, localizedPath, shareMeta, type L, type Locale } from './i18n'
 import { DocLink, exactActive } from './links'
 import { BadgePill, ComponentNews, WhatsNewCard } from './release'
+import { DocSponsors, SponsorRail } from './sponsors'
 import { UI } from './ui'
 
 export function docHead(page: DocPage, param: string | undefined, path: string) {
@@ -59,6 +60,7 @@ const row = (active: boolean) =>
 export function DocsSidebar({ locale }: { locale: Locale }) {
   const pathname = useLocation({ select: (l) => l.pathname })
   const onChangelog = /\/changelog\/?$/.test(pathname)
+  const onSponsors = /\/sponsors\/?$/.test(pathname)
   return (
     <aside className="sticky top-16 hidden h-[calc(100dvh-4rem-var(--band))] w-[248px] shrink-0 flex-col py-8 pr-4 pl-4 lg:flex">
       <nav aria-label={UI[locale].nav.docs} className="flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto overscroll-contain text-ui [scrollbar-width:thin]">
@@ -66,7 +68,7 @@ export function DocsSidebar({ locale }: { locale: Locale }) {
           <div key={g.id} className="flex flex-col gap-0.5">
             <p className="pb-2 pl-3 text-caption font-medium text-muted-foreground">{g.title[locale]}</p>
             {PAGES.filter((p) => p.group === g.id).map((p) => {
-              const active = !onChangelog && isCurrent(pathname, p.slug)
+              const active = !onChangelog && !onSponsors && isCurrent(pathname, p.slug)
               const badge = badgeOf(p.slug)
               return (
                 <DocLink key={p.slug} page={p} locale={locale} className={row(active)}>
@@ -85,6 +87,9 @@ export function DocsSidebar({ locale }: { locale: Locale }) {
           <p className="pb-2 pl-3 text-caption font-medium text-muted-foreground">{UI[locale].docs.resources}</p>
           <Link to="/{-$locale}/changelog" params={{ locale: localeParam(locale) }} activeOptions={exactActive} className={row(onChangelog)}>
             {UI[locale].changelog.title}
+          </Link>
+          <Link to="/{-$locale}/sponsors" params={{ locale: localeParam(locale) }} activeOptions={exactActive} className={row(onSponsors)}>
+            {UI[locale].sponsors.title}
           </Link>
           <a href={`${SITE_ORIGIN}/llms.txt`} className={row(false)}>
             <span className="font-mono text-caption">llms.txt</span>
@@ -315,8 +320,9 @@ function tocOf(page: DocPage, locale: Locale) {
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-/** "On this page": one marker slides along the rail to the section in view. */
-export function Toc({ items, locale }: { items: { id: string; label: string }[]; locale: Locale }) {
+/** "On this page": one marker slides along the rail to the section in view. `after` stays
+ * under it as the page scrolls (the sponsor panel of a docs page). */
+export function Toc({ items, locale, after }: { items: { id: string; label: string }[]; locale: Locale; after?: ReactNode }) {
   const [active, setActive] = useState<string | null>(null)
   const [mark, setMark] = useState<{ y: number; h: number } | null>(null)
   const list = useRef<HTMLUListElement>(null)
@@ -368,6 +374,7 @@ export function Toc({ items, locale }: { items: { id: string; label: string }[];
         <HugeiconsIcon icon={ArrowUp02Icon} aria-hidden className="size-3" />
         {t.backToTop}
       </a>
+      {after}
     </aside>
   )
 }
@@ -471,7 +478,8 @@ export function DocArticle({ page, locale }: { page: DocPage; locale: Locale }) 
         {page.group === 'components' && <ComponentNews slug={page.slug} locale={locale} />}
         {page.hero && <Preview id={page.hero} locale={locale} />}
         {withoutExamples(page.blocks, page.slug).map((b, k) => <BlockView key={k} block={b} locale={locale} />)}
-        <nav aria-label={t.pagination} className="mt-12 grid grid-cols-2 gap-3 text-ui">
+        <DocSponsors locale={locale} />
+        <nav aria-label={t.pagination} className="mt-7 grid grid-cols-2 gap-3 text-ui">
           {prev ? (
             <DocLink page={prev} locale={locale} className="flex flex-col gap-1 rounded-xl border border-border p-4 transition-colors hover:bg-muted">
               <span className="flex items-center gap-1 text-muted-foreground">
@@ -494,7 +502,7 @@ export function DocArticle({ page, locale }: { page: DocPage; locale: Locale }) 
           )}
         </nav>
       </article>
-      <Toc items={toc} locale={locale} />
+      <Toc items={toc} locale={locale} after={<SponsorRail locale={locale} />} />
     </div>
   )
 }

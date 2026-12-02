@@ -216,6 +216,9 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <Link to="/{-$locale}/changelog" params={p} activeOptions={exactActive} className={link}>
             {t.changelog.title}
           </Link>
+          <Link to="/{-$locale}/sponsors" params={p} activeOptions={exactActive} className={link}>
+            {t.sponsors.title}
+          </Link>
           <a href={`${SITE_ORIGIN}/llms.txt`} className={link}>
             llms.txt
           </a>
