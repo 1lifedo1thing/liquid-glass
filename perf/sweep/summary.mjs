@@ -29,6 +29,9 @@ const pick = (runs, t, w, k) => runs.map((r) => r[t]?.windows[w]?.[k]).filter((v
 const KEYS = [
   ['late', 'late frames'],
   ['longest', 'longest ms'],
+  // The longest animation frame, in ms: the same frame as `longest` when one frame stands out, but
+  // not rounded to whole refresh intervals (a frame's gap always is).
+  ['loafMax', 'longest LoAF ms'],
   ['jank', 'jank ms'],
   ['dd', 'drawDom'],
   ['tex', 'uploads'],

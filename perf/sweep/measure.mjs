@@ -9,6 +9,7 @@
 //   node perf/sweep/measure.mjs --url <a> --off take --rounds 3              # a suspect switched off (see switches.mjs)
 //   node perf/sweep/measure.mjs --url <a> --trace                            # and what Chrome did, per window
 //   node perf/sweep/measure.mjs --url <a> --profile --profile-window pull    # the main thread by function, while the slide is pulled
+//   node perf/sweep/measure.mjs --url <a> --profile --save-trace /tmp/t/a    # traces kept for freeze.mjs
 //
 // Prints a table per window; --out writes every number (and the frame strips) as JSON.
 import { CATEGORIES, needWebSocket, connect, launch, openTab, sleep, trace } from '../lib/cdp.mjs'
@@ -40,7 +41,9 @@ const withProfile = flag('profile')
 const profileWindow = opt('profile-window', 'burst')
 /** And, per long style pass, the invalidations that made it (Chrome's invalidation tracking: slows the page, numbers only for the cause). */
 const withInvalidations = flag('invalidations')
-const withTrace = flag('trace') || withProfile || withInvalidations
+/** The renderer's own events of each traced trigger, kept for a closer look: `<prefix>-<side><round>-<trigger>.json` ({ dump, events }), for freeze.mjs. */
+const saveTrace = opt('save-trace', null)
+const withTrace = flag('trace') || withProfile || withInvalidations || !!saveTrace
 const repeats = Number(opt('repeats', 1))
 /** A production build: its code is bundled, so the pictures of the page are counted (createRange), not timed. */
 const prod = flag('prod')
@@ -123,6 +126,21 @@ async function slideOnce(tab) {
   return tab.evaluate('__probe.dump()')
 }
 
+/** The events of the page's renderer (and the names of every thread), around one trigger. */
+function keep(events, dump, file) {
+  const sync = events.find((e) => e.name === 'TimeStamp' && e.args?.data?.message === '__probe_sync')
+  if (!sync) return
+  const [from, to] = windowsOf(dump).all
+  const offset = sync.ts / 1000 - dump.sync
+  const lo = (from + offset - 500) * 1000
+  const hi = (to + offset + 500) * 1000
+  const mine = events.filter((e) => e.ph === 'M' || e.name === 'Profile' || (e.pid === sync.pid && (e.name === 'ProfileChunk' || e === sync || (e.ts >= lo && e.ts <= hi))))
+  writeFileSync(file, JSON.stringify({ dump, events: mine }))
+}
+
+let round = 0
+let sideNow = 'a'
+
 /** One run in a browser of its own: the first trigger on a fresh page, then `repeats` more after going back. */
 async function runOnce(base, offName) {
   const browser = device ? await connect({ port: Number(device) }) : await launch()
@@ -155,6 +173,7 @@ async function runOnce(base, offName) {
         const t = await trace(tab, () => slideOnce(tab), withInvalidations ? [...CATEGORIES, 'disabled-by-default-devtools.timeline.invalidationTracking'] : withProfile ? undefined : null)
         dump = t.result
         traced = traceOf(t.events, dump, windowsOf(dump))
+        if (saveTrace) keep(t.events, dump, `${saveTrace}-${sideNow}${round}-${i}.json`)
         if (withProfile && traced) traced.profile = profileOf(t.events, dump, windowsOf(dump)[profileWindow])
         if (withInvalidations && traced) traced.invalidations = invalidationsOf(t.events, dump, windowsOf(dump))
       } else dump = await slideOnce(tab)
@@ -194,8 +213,10 @@ function table(label, runs) {
 
 const results = { url, vs, rounds, scenario, off, offVs, a: [], b: [] }
 for (let r = 0; r < rounds; r++) {
+  round = r
   const order = vs ? (r % 2 ? ['b', 'a'] : ['a', 'b']) : ['a']
   for (const side of order) {
+    sideNow = side
     const base = side === 'a' ? url : vs
     process.stdout.write(`\rround ${r + 1}/${rounds} ${side === 'a' ? 'A' : 'B'} ${base}        `)
     results[side].push(await runOnce(base, side === 'a' ? off : offVs))
