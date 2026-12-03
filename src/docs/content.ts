@@ -3028,6 +3028,21 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '3.0.6',
+    date: '2026-12-03',
+    title: t('Sweep: what was pressed leans in with the page.', 'Sweep: basılan şey sayfayla birlikte içe bükülüyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'sweep',
+        text: t(
+          'What was pressed no longer stands still while the page leans in around it: it stays live, and is drawn in towards the point as far as the page around its middle is, and pushed on by the ripple as it passes; it goes back with the page when the lean lets go. `SWEEP.press` says how much harder it gives way than the page (1: as much; higher: more), and a call can bring its own in `tune`. The slide on this site\'s landing page takes `press: 3`: its thumb sinks in to about three quarters of its size while the docs load.',
+          'Basılan şey, sayfa çevresinde içe bükülürken artık yerinde durmuyor: canlı kalıyor, ortasındaki sayfa ne kadar çekiliyorsa o kadar noktaya doğru çekiliyor, dalgalanma geçerken onu da itiyor; bükülme bırakıldığında sayfayla birlikte geri dönüyor. `SWEEP.press` onun sayfadan ne kadar daha fazla çekileceğini söyler (1: aynı kadar; daha yüksek: daha fazla); bir çağrı kendi değerini `tune` içinde getirebilir. Bu sitenin ana sayfasındaki kaydırma `press: 3` alıyor: dokümanlar yüklenirken topuzu boyunun yaklaşık dörtte üçüne kadar içe gömülüyor.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.0.5',
     date: '2026-12-03',
     title: t('The landing page: the slide pulls no colour behind it.', 'Ana sayfa: kaydırma arkasında renk sürüklemiyor.'),

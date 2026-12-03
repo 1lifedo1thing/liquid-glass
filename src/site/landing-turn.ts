@@ -10,5 +10,5 @@ import type { SweepFrom } from '@/components/liquid-glass/glass-sweep'
 export const LANDING_TURN = {
   from: 'center' as SweepFrom,
   colors: null as readonly string[] | null,
-  tune: { edge: 30, tones: 0.15, linger: 0.3 },
+  tune: { edge: 30, tones: 0.15, linger: 0.3, press: 3 },
 }
