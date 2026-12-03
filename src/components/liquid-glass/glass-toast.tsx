@@ -37,7 +37,7 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Toast, ToastAction, ToastClose, ToastDescription, ToastRegion, ToastTitle, toast as pageToaster, type ToastData, type ToastItem, type ToastRegionProps } from '@ui-sdk/react/toast'
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 import { getGlassEngine } from './engine'
@@ -120,19 +120,46 @@ const GAP = 10
 const ROW = 44
 const HEAD = ROW + 10
 /**
- * The header's row has no glass to show: no tint, no line, no bend, no light and no shadow.
- * It only frosts the page behind it, as the toasts' glass does (the same blur, letting the same
- * 11% of the sharp page through), so the list's name reads over whatever the list covers.
+ * The header's row has no glass to show: no tint, no line, no bend, no light and no shadow, and
+ * no edge. It only frosts the page behind it, so the list's name reads over whatever the list
+ * covers, and the frost has nowhere it begins: it reaches `x` px past the row on either side,
+ * `top` px above it and `bottom` px below, and grows from nothing at that edge to `peak` of the
+ * toasts' own blur `rampX` px in from the sides, `rampTop` px in from the top and `rampBottom`
+ * px in from the bottom. It is `layers` layers of the page's own backdrop blur, each more
+ * blurred than the one before it and begun a step further in, so the blur grows instead of a
+ * blurred page fading in over a sharp one. Each blurs what the ones before it left, so in the
+ * middle they add up to that blur (the square root of the sum of their squares). The least
+ * blurred stays near 2 px: WebKit draws a blur of under two device px badly. The stack stands
+ * 16 px from the edges of the screen, nearer than `x`: the frost is cut where the screen ends
+ * (iOS would count what reaches past the edge into the width of the page), and its masks keep the
+ * places they have uncut (`cut`). With no `rampBottom` it ends under the first toast. Read as the
+ * header renders, so /toast-lab can tune it.
  */
-const FROST: GlassOptics = { bendMode: 'radial', frostMix: 0.89, frostEdge: 1, saturation: 1, refraction: 0, bendDepth: 0, dispersion: 0, magnify: 0, light: 0, mirror: 0, cursorLight: false, shadow: 0, borderAlpha: 0, outlineAlpha: 0, dark: { tint: 0, borderAlpha: 0 } }
+export const HAZE = { x: 40, top: 50, bottom: 40, rampX: 143, rampTop: 120, rampBottom: 0, layers: 4, peak: 2 }
+/** HAZE's layers for the toasts' blur of `blur` px, cut by `cut` px at the sides: how blurred each is, and its mask. */
+function hazeLayers(blur: number, cut: { left: number; right: number }) {
+  const n = Math.max(1, Math.round(HAZE.layers))
+  // (1² + 2² + … + n²: layer k is k times as blurred as the first.)
+  const squares = (n * (n + 1) * (2 * n + 1)) / 6
+  const most = Math.max(0, blur * HAZE.peak)
+  return Array.from({ length: n }, (_, i) => {
+    // From nothing at the edge to whole a step further in, on each side of an axis.
+    const at = (length: number, step: number, less = 0) => `${((Math.max(0, length) * step) / n - less).toFixed(1)}px`
+    const across = `linear-gradient(to right, transparent ${at(HAZE.rampX, i, cut.left)}, #000 ${at(HAZE.rampX, i + 1, cut.left)}, #000 calc(100% - ${at(HAZE.rampX, i + 1, cut.right)}), transparent calc(100% - ${at(HAZE.rampX, i, cut.right)}))`
+    const down = `linear-gradient(to bottom, transparent ${at(HAZE.rampTop, i)}, #000 ${at(HAZE.rampTop, i + 1)}, #000 calc(100% - ${at(HAZE.rampBottom, i + 1)}), transparent calc(100% - ${at(HAZE.rampBottom, i)}))`
+    return { blur: `blur(${((most * (i + 1)) / Math.sqrt(squares)).toFixed(2)}px)`, mask: `${across}, ${down}` }
+  })
+}
 /**
  * A toast comes up once the page has leant in half way: `wait` is that share of the lean's time
  * (GATHER.in). It then grows from `from` of its size on a spring, a little past its size and
  * settled, while it fades up; the page lets go under it as it lands. The spring is the one
- * Dialog's pane rises on: mass 1, stiffness 256, damping 19.2 (omega 16, zeta 0.6).
- * Read as each toast arrives, so /toast-lab can tune them.
+ * Dialog's pane rises on: mass 1, stiffness 256, damping 19.2 (omega 16, zeta 0.6). The page
+ * softens around the place it leans in towards in a ring of blur `haze` px wide, wider for a
+ * toast than for anything else that leans the page (GATHER.haze in glass-gather.ts, which Sweep
+ * keeps). Read as each toast arrives, so /toast-lab can tune them.
  */
-export const ARRIVE = { wait: 0.5, from: 0.8, mass: 1, stiffness: 256, damping: 19.2 }
+export const ARRIVE = { wait: 0.5, from: 0.8, mass: 1, stiffness: 256, damping: 19.2, haze: 40 }
 /**
  * A toast goes where it stands, as a notification does when its cross is pressed: within `time`
  * seconds what it says blurs away (to `blur` px, a fifth of that on the very first frame), and
@@ -413,22 +440,40 @@ function Reveal({ shown, children }: { shown: boolean; children: ReactNode }) {
  * folds the list back into a pile, and one that clears it. The clear button is a cross until the
  * pointer or focus is on it; then it opens into its word, and the other folds into an arrow.
  * Both are GlassButtons, small and solid (tint 1), so they read over whatever the list covers:
- * buttons, so they take the light of a press. The row they stand in frosts the page behind it
- * and is nothing else (FROST): the name reads on it, in the tone of the page. It stands over the list on both sides of the
- * screen: at the top of the region, or lifted from its bottom by the list under it (`lift`).
+ * buttons, so they take the light of a press. The row they stand in frosts the page behind it,
+ * with no edge where the frost begins (HAZE), and is nothing else: the name reads on it, in the
+ * tone of the toasts' glass. It stands over the list on both sides of the screen: at the top of the
+ * region, or lifted from its bottom by the list under it (`lift`).
+ * (The row and its frost fade layer by layer: a backdrop blur inside an element that fades sees
+ * nothing of the page until the fade is over.)
  */
 function ToastHead({ shown, side, lift, title, less, clear, moved, onLess, onClear }: { shown: boolean; side: 'top' | 'bottom'; lift?: string; title: ReactNode; less?: string; clear: string; moved: (host: HTMLElement | null) => void; onLess: () => void; onClear: () => void }) {
   const row = useRef<HTMLDivElement>(null)
   const glass = useContext(GlassContext)
+  const blur = glass?.blur ?? BLUR
+  // How far the frost reaches past the row's sides, and how much of that would be past the edges of the screen (`cut`): it is cut there.
+  const reach = Math.max(0, HAZE.x)
+  const [cut, setCut] = useState({ left: 0, right: 0 })
+  useLayoutEffect(() => {
+    const el = row.current
+    if (!el) return
+    const measure = () => {
+      const box = el.getBoundingClientRect()
+      const left = Math.max(0, Math.ceil(reach - box.left))
+      const right = Math.max(0, Math.ceil(reach - (document.documentElement.clientWidth - box.right)))
+      setCut((was) => (was.left === left && was.right === right ? was : { left, right }))
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [reach])
+  const haze = hazeLayers(blur, cut)
   const [clearing, setClearing] = useState(false)
   // The buttons change width by CSS, and the row is moved by it: their glass follows as the toasts' does.
   useEffect(() => {
     const el = row.current
     if (!el) return
-    const follow = () => {
-      moved(el)
-      el.querySelectorAll<HTMLElement>('[data-glass-host]').forEach(moved)
-    }
+    const follow = () => el.querySelectorAll<HTMLElement>('[data-glass-host]').forEach(moved)
     follow()
     el.addEventListener('transitionrun', follow)
     return () => el.removeEventListener('transitionrun', follow)
@@ -438,48 +483,54 @@ function ToastHead({ shown, side, lift, title, less, clear, moved, onLess, onCle
   }, [shown])
   const icon = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, className: 'pointer-events-none size-3' } as const
   const pill = 'gap-0! transition-[padding] duration-300 ease-out motion-reduce:transition-none'
+  const fade = `transition-opacity duration-300 ease-out ${shown ? 'opacity-100' : 'opacity-0'}`
   return (
     <div
       ref={row}
       inert={!shown}
-      data-glass-host=""
-      className={`absolute inset-x-0 flex h-11 items-center gap-2 rounded-full pr-1.5 pl-4 backdrop-blur-(--glass-toast-blur) data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-opacity ${side === 'top' ? 'top-0' : 'bottom-0'} ${shown ? 'opacity-100' : `pointer-events-none opacity-0 ${lift ? '' : 'translate-y-2'}`}`}
+      className={`absolute inset-x-0 h-11 transition-[translate] duration-300 ease-out motion-reduce:transition-none ${side === 'top' ? 'top-0' : 'bottom-0'} ${shown ? '' : `pointer-events-none ${lift ? '' : 'translate-y-2'}`}`}
       // (Hidden, it waits 8 px nearer the list, as it does at the top.)
       style={lift ? { translate: `0 calc(${lift} + ${shown ? 0 : 8}px)` } : undefined}
     >
-      {/* The glass layer must be the host's first child. */}
-      <GlassLayer material="clear" tint={0} blur={glass?.blur ?? BLUR} swell={false} pull={false} slack={SLACK} optics={FROST} />
-      <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{title}</span>
-      {less !== undefined && (
-        <GlassButton size="sm" tint={1} pull={false} aria-label={less} onClick={onLess} className={`${pill} ${clearing ? 'px-2.5!' : 'px-3.5!'}`}>
-          <Reveal shown={!clearing}>{less}</Reveal>
-          <Reveal shown={clearing}>
+      <span aria-hidden className="pointer-events-none absolute" style={{ top: -HAZE.top, bottom: -HAZE.bottom, left: cut.left - reach, right: cut.right - reach }}>
+        {haze.map((layer, i) => (
+          <span key={i} className={`absolute inset-0 ${fade}`} style={{ backdropFilter: layer.blur, WebkitBackdropFilter: layer.blur, maskImage: layer.mask, WebkitMaskImage: layer.mask, maskComposite: 'intersect', WebkitMaskComposite: 'source-in' }} />
+        ))}
+      </span>
+      {/* The name in the tone of the toasts' glass (the page's own colour before it draws, and without WebGL2). */}
+      <div className={`relative flex h-full items-center gap-2 pr-1.5 pl-4 group-has-[[data-glass-toast][data-glass-tone=dark]]/toaster:text-white group-has-[[data-glass-toast][data-glass-tone=light]]/toaster:text-neutral-900 ${fade}`}>
+        <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{title}</span>
+        {less !== undefined && (
+          <GlassButton size="sm" tint={1} pull={false} aria-label={less} onClick={onLess} className={`${pill} ${clearing ? 'px-2.5!' : 'px-3.5!'}`}>
+            <Reveal shown={!clearing}>{less}</Reveal>
+            <Reveal shown={clearing}>
+              <svg {...icon}>
+                {/* Towards the pile: the list folds up at the top of the screen, down at the bottom. */}
+                <path d={side === 'top' ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
+              </svg>
+            </Reveal>
+          </GlassButton>
+        )}
+        <GlassButton
+          size="sm"
+          tint={1}
+          pull={false}
+          aria-label={clear}
+          onClick={onClear}
+          onPointerEnter={() => setClearing(true)}
+          onPointerLeave={() => setClearing(false)}
+          onFocus={(event: FocusEvent<HTMLElement>) => event.target.matches(':focus-visible') && setClearing(true)}
+          onBlur={() => setClearing(false)}
+          className={`${pill} ${clearing ? 'px-3.5!' : 'px-2.5!'}`}
+        >
+          <Reveal shown={!clearing}>
             <svg {...icon}>
-              {/* Towards the pile: the list folds up at the top of the screen, down at the bottom. */}
-              <path d={side === 'top' ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
+              <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </Reveal>
+          <Reveal shown={clearing}>{clear}</Reveal>
         </GlassButton>
-      )}
-      <GlassButton
-        size="sm"
-        tint={1}
-        pull={false}
-        aria-label={clear}
-        onClick={onClear}
-        onPointerEnter={() => setClearing(true)}
-        onPointerLeave={() => setClearing(false)}
-        onFocus={(event: FocusEvent<HTMLElement>) => event.target.matches(':focus-visible') && setClearing(true)}
-        onBlur={() => setClearing(false)}
-        className={`${pill} ${clearing ? 'px-3.5!' : 'px-2.5!'}`}
-      >
-        <Reveal shown={!clearing}>
-          <svg {...icon}>
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </Reveal>
-        <Reveal shown={clearing}>{clear}</Reveal>
-      </GlassButton>
+      </div>
     </div>
   )
 }
@@ -541,7 +592,7 @@ export function GlassToast({ children, icon, className = '', ...rest }: GlassToa
       // At the bottom the newest stands on the toasts behind it: under the header of a list, 10 px over each in a pile.
       const behind = Math.max(0, (Number(region.style.getPropertyValue('--toast-count')) || 1) - 1)
       const y = side === 'top' ? box.top + height / 2 : region.hasAttribute('data-listed') ? box.top + HEAD + height / 2 : box.bottom - behind * 10 - height / 2
-      gatherPage({ x: box.left + box.width / 2, y }, { skip: (el) => el === region })
+      gatherPage({ x: box.left + box.width / 2, y }, { skip: (el) => el === region, haze: ARRIVE.haze })
     }, LEAD)
     // With the page leaning in, the toast waits for it; otherwise it comes at once.
     const wait = met ? LEAD + Math.round(GATHER.in * ARRIVE.wait) : 0

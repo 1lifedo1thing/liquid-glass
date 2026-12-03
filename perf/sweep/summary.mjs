@@ -1,0 +1,65 @@
+// The numbers of measure.mjs runs (--out files) side by side, per trigger (first, repeat) and window:
+// median and worst over the rounds, and the noise (the spread of the same code against itself).
+//
+//   node perf/sweep/summary.mjs --noise noise.json [--window burst] a.json b.json …
+//
+// Each file's side A is read; `file.json:b` reads its side B (the --vs server). The noise file's
+// two sides are the same code, and both count.
+import { readFileSync } from 'node:fs'
+import { median } from './analyze.mjs'
+
+const args = process.argv.slice(2)
+const opt = (name, fallback) => {
+  const i = args.indexOf(`--${name}`)
+  if (i < 0) return fallback
+  const v = args[i + 1]
+  args.splice(i, 2)
+  return v
+}
+const noiseFile = opt('noise', null)
+const windows = opt('window', 'burst,all').split(',')
+const files = args
+
+const runsOf = (arg) => {
+  const [, file, side = 'a'] = arg.match(/^(.*?)(?::([ab]))?$/)
+  return JSON.parse(readFileSync(file, 'utf8'))[side]
+}
+const pick = (runs, t, w, k) => runs.map((r) => r[t]?.windows[w]?.[k]).filter((v) => v !== undefined)
+
+const KEYS = [
+  ['late', 'late frames'],
+  ['longest', 'longest ms'],
+  ['jank', 'jank ms'],
+  ['dd', 'drawDom'],
+  ['tex', 'uploads'],
+  ['texMB', 'upload MB'],
+]
+const f1 = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1))
+
+let noise = null
+if (noiseFile) {
+  const n = JSON.parse(readFileSync(noiseFile, 'utf8'))
+  noise = [...n.a, ...(n.b ?? [])]
+}
+
+for (const w of windows)
+  for (const t of [0, 1]) {
+    console.log(`\n${w} · ${t ? 'repeat' : 'first trigger'}`)
+    console.log(['file'.padEnd(28), ...KEYS.map(([, l]) => l.padStart(18))].join(''))
+    if (noise) {
+      const cells = KEYS.map(([k]) => {
+        const xs = pick(noise, t, w, k)
+        return `${f1(median(xs))} ±${f1((Math.max(...xs) - Math.min(...xs)) / 2)}`.padStart(18)
+      })
+      console.log(['noise (same code ×' + noise.length + ')'.padEnd(10), ...cells].join('').padStart(0))
+    }
+    for (const file of files) {
+      const runs = runsOf(file)
+      const cells = KEYS.map(([k]) => {
+        const xs = pick(runs, t, w, k)
+        return xs.length ? `${f1(median(xs))} / ${f1(Math.max(...xs))}`.padStart(18) : '-'.padStart(18)
+      })
+      const label = file.split('/').pop().replace('.json', '')
+      console.log([(label.endsWith(':b') ? label : `${label}:a`).padEnd(28), ...cells].join(''))
+    }
+  }

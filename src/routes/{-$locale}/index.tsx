@@ -134,8 +134,10 @@ function Home() {
             </p>
             {/* The one glass on the page, straight on the page: slide it and the docs open. */}
             <div ref={slide} className="enter mt-12 flex w-full justify-center" style={at(0.75, '12px')}>
-              {/* Room for the thumb's shadow: the page leans in around this box, not around the track alone. */}
-              <div data-sweep-keep="" className="-mx-8 -mt-3 -mb-16 box-content w-full max-w-sm rounded-[80px] px-8 pt-3 pb-16">
+              {/* Room for the thumb's shadow: the page leans in around this box, not around the track alone.
+                  It reaches as far as the held thumb's glass does (about 80 px to the sides, 110 px below
+                  at this size): smaller, and the leaning page cuts the shadow off where the slide ends. */}
+              <div data-sweep-keep="" className="-mx-20 -mt-8 -mb-28 box-content w-full max-w-sm rounded-[80px] px-20 pt-8 pb-28">
                 <GlassSlideToConfirm size="xl" fill={false} pendingLabel={t.hero.opening} successLabel={t.hero.opening} onConfirm={openDocs}>
                   {t.hero.slide}
                 </GlassSlideToConfirm>

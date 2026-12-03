@@ -193,11 +193,12 @@ export const SWEEP = {
  * (`data-sweep-kept`, for as long as the turn lasts) is a layer over the band: as it is on the
  * new page when it is still there, and as a picture of what it was when it is not. The pictures
  * stay up until the sweep ends the transition, and take no press. All of it holds only while a sweep is on the
- * screen (`html[data-sweep]`). Added to the page once, on the first sweep.
+ * screen (`html[data-sweep]`). Added to the page once, on the first sweep. The page's own
+ * view transition names are held off by `unname` (`data-sweep-unnamed`), not by a rule on every element.
  */
 export const SWEEP_CSS = `
 html[data-sweep] { view-transition-name: root !important; }
-html[data-sweep] * { view-transition-name: none !important; }
+html[data-sweep] [data-sweep-unnamed] { view-transition-name: none !important; }
 html[data-sweep] [data-glass-gather] { view-transition-name: sweep-lean !important; }
 html[data-sweep] [data-sweep-band] { view-transition-name: sweep-band !important; }
 html[data-sweep] [data-sweep-kept] { view-transition-name: sweep-keep !important; }
@@ -470,6 +471,27 @@ function bringCss() {
   document.head.appendChild(css)
 }
 
+/**
+ * The page's own view transition names, held off while a sweep turns it, so that the page is one
+ * picture: the elements that carry a name are found by their style and marked, and the sweep's CSS
+ * takes the name off them; `marked` gathers them, the old page's and then the new one's, for
+ * `rename`. (A rule on every element did the same at a cost to every element's style, the new
+ * page's too, worked out while the browser holds the screen still to put it up.)
+ */
+function unname(marked: Set<Element>) {
+  for (const el of document.documentElement.getElementsByTagName('*')) {
+    if (marked.has(el) || el.hasAttribute('data-glass-gather') || el.hasAttribute('data-sweep-band')) continue
+    const name = getComputedStyle(el).getPropertyValue('view-transition-name')
+    if (!name || name === 'none') continue
+    el.setAttribute('data-sweep-unnamed', '')
+    marked.add(el)
+  }
+}
+function rename(marked: Set<Element>) {
+  for (const el of marked) el.removeAttribute('data-sweep-unnamed')
+  marked.clear()
+}
+
 // ── The wave ─────────────────────────────────────────────────────────────────
 //
 // What crosses the screen once the page has been struck (`SWEEP.look`, `wave` unless a caller
@@ -705,6 +727,8 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
 
   let transition: ViewTransition | null = null
   let keptFade: Animation | null = null
+  /** What carries a view transition name of its own, on either page (`unname`). */
+  const unnamed = new Set<Element>()
   const uncut = () => {
     for (const rule of w.cut ?? []) rule.style.clipPath = ''
   }
@@ -731,6 +755,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
     uncut()
     for (const type of INPUT) removeEventListener(type, release_, true)
     root.removeAttribute('data-sweep')
+    rename(unnamed)
     keep?.removeAttribute('data-sweep-kept')
     // (Ended by the browser itself while the wave ran: the old page has gone all the same.)
     if (phase === 'run') leave()
@@ -754,6 +779,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
     lean?.still()
     take(0, 'content')
     document.body.appendChild(canvas)
+    unname(unnamed)
     root.setAttribute('data-sweep', '')
     // What a ring comes out from under is a layer of its own, over the wave.
     if (over) keep?.setAttribute('data-sweep-kept', '')
@@ -763,7 +789,10 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
       changed = Promise.resolve().then(change)
       late = !(await Promise.race([changed.then(() => true, () => true), wait(FREEZE).then(() => false)]))
       // The new page is there, under the browser's picture of the old one: its own picture is taken now.
-      if (!late) two = take(1, 'revealed')
+      if (!late) {
+        two = take(1, 'revealed')
+        unname(unnamed)
+      }
     })
     transition = vt
     vt.finished.catch(() => {}).then(settle)
@@ -1178,6 +1207,8 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
 
   let transition: ViewTransition | null = null
   let clips: Animation[] = []
+  /** What carries a view transition name of its own, on either page (`unname`). */
+  const unnamed = new Set<Element>()
   /**
    * The old page goes, and the lean with it, however far in the page still is: the lean is a
    * picture of the old page, and only the transition's cut keeps the new page clear of it. (A page
@@ -1199,6 +1230,7 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
     clips = []
     for (const type of INPUT) removeEventListener(type, release, true)
     root.removeAttribute('data-sweep')
+    rename(unnamed)
     keep?.removeAttribute('data-sweep-kept')
     // (Ended by the browser itself while the band ran: the old page has gone all the same.)
     if (phase === 'run') leave()
@@ -1214,6 +1246,7 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
     phase = 'turn'
     // The page under the lean is about to be another page: its picture stays as it is.
     lean?.still()
+    unname(unnamed)
     root.setAttribute('data-sweep', '')
     // What a ring comes out from under is a layer of its own, over the band.
     if (over) keep?.setAttribute('data-sweep-kept', '')
@@ -1222,6 +1255,7 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
     const vt = document.startViewTransition(async () => {
       changed = Promise.resolve().then(change)
       late = !(await Promise.race([changed.then(() => true, () => true), wait(FREEZE).then(() => false)]))
+      if (!late) unname(unnamed)
     })
     transition = vt
     vt.finished.catch(() => {}).then(settle)

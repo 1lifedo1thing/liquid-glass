@@ -1,14 +1,16 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass'
 import { GATHER } from '@/components/liquid-glass/glass-gather'
-import { ARRIVE, createToaster, GlassToaster, LEAVE } from '@/components/liquid-glass/glass-toast'
+import { ARRIVE, createToaster, GlassToaster, HAZE, LEAVE } from '@/components/liquid-glass/glass-toast'
 
 // Development only (a 404 in production): a toast's arrival, tuned by hand. The sliders write
 // the kit's own objects, GATHER in glass-gather.ts (the page leaning in and the ripple) and
-// ARRIVE in glass-toast.tsx (when the toast comes up, and on what spring), and LEAVE beside it
-// (how a toast goes: how long it takes, how far it blurs and grows); the glass goes in
+// ARRIVE in glass-toast.tsx (when the toast comes up, on what spring, and the toast's own ring of
+// blur in the lean, which Sweep's lean does not share), and LEAVE beside it
+// (how a toast goes: how long it takes, how far it blurs and grows), and HAZE (the frost behind
+// the open list's header: how far it reaches and how gradually it comes on); the glass goes in
 // through GlassToaster's `tint` and `blur`. "Copy values" gives them under those names, to paste
 // back as the kit's defaults. Speed and "hold the lean" are the lab's own: they slow the motion
 // down or stop it at its deepest, to look at, and are not copied.
@@ -21,15 +23,16 @@ export const Route = createFileRoute('/{-$locale}/toast-lab')({
 })
 
 type Locale = 'en' | 'tr'
-type Gather = Pick<typeof GATHER, 'pull' | 'falloff' | 'span' | 'in' | 'release' | 'haze' | 'crest' | 'trough' | 'run' | 'tight' | 'wake' | 'split'>
-type Values = { gather: Gather; arrive: typeof ARRIVE; leave: typeof LEAVE; tint: number; blur: number }
+type Gather = Pick<typeof GATHER, 'pull' | 'falloff' | 'span' | 'in' | 'release' | 'crest' | 'trough' | 'run' | 'tight' | 'wake' | 'split'>
+type Values = { gather: Gather; arrive: typeof ARRIVE; leave: typeof LEAVE; haze: typeof HAZE; tint: number; blur: number }
 
 // The kit's own values, as they stood when the page loaded.
 const KIT_GATHER = { ...GATHER }
 const KIT_ARRIVE = { ...ARRIVE }
 const KIT_LEAVE = { ...LEAVE }
-const pick = ({ pull, falloff, span, in: lean, release, haze, crest, trough, run, tight, wake, split }: typeof GATHER): Gather => ({ pull, falloff, span, in: lean, release, haze, crest, trough, run, tight, wake, split })
-const DEFAULTS: Values = { gather: pick(KIT_GATHER), arrive: { ...KIT_ARRIVE }, leave: { ...KIT_LEAVE }, tint: 0.6, blur: 10.25 }
+const KIT_HAZE = { ...HAZE }
+const pick = ({ pull, falloff, span, in: lean, release, crest, trough, run, tight, wake, split }: typeof GATHER): Gather => ({ pull, falloff, span, in: lean, release, crest, trough, run, tight, wake, split })
+const DEFAULTS: Values = { gather: pick(KIT_GATHER), arrive: { ...KIT_ARRIVE }, leave: { ...KIT_LEAVE }, haze: { ...KIT_HAZE }, tint: 0.6, blur: 10.25 }
 
 type Knob<K extends string> = { key: K; min: number; max: number; step: number }
 const LEAN: Knob<keyof Gather>[] = [
@@ -38,7 +41,6 @@ const LEAN: Knob<keyof Gather>[] = [
   { key: 'span', min: 150, max: 900, step: 10 },
   { key: 'in', min: 60, max: 1500, step: 10 },
   { key: 'release', min: 40, max: 1200, step: 10 },
-  { key: 'haze', min: 0, max: 40, step: 0.5 },
 ]
 const RIPPLE: Knob<keyof Gather>[] = [
   { key: 'crest', min: 0, max: 80, step: 1 },
@@ -60,6 +62,17 @@ const GOING: Knob<keyof typeof LEAVE>[] = [
   { key: 'blur', min: 0, max: 24, step: 0.5 },
   { key: 'scale', min: 0.9, max: 1.12, step: 0.005 },
 ]
+// (Where the screen ends the kit cuts the frost, and keeps its masks where they would be.)
+const FROST: Knob<keyof typeof HAZE>[] = [
+  { key: 'x', min: 0, max: 120, step: 1 },
+  { key: 'top', min: 0, max: 160, step: 1 },
+  { key: 'bottom', min: 0, max: 120, step: 1 },
+  { key: 'rampX', min: 0, max: 300, step: 1 },
+  { key: 'rampTop', min: 0, max: 240, step: 1 },
+  { key: 'rampBottom', min: 0, max: 120, step: 1 },
+  { key: 'layers', min: 1, max: 8, step: 1 },
+  { key: 'peak', min: 0, max: 4, step: 0.05 },
+]
 const SPEEDS = [1, 0.5, 0.25, 0.1]
 const SIDES = ['top', 'bottom'] as const
 const ALIGNS = ['start', 'center', 'end'] as const
@@ -76,12 +89,13 @@ const COPY = {
     clear: 'Clear',
     repeat: 'Keep sending',
     hold: 'Hold the lean',
+    keep: 'Keep the list open',
     lean: 'The page leans in',
     speed: 'Speed',
     place: 'Place',
     backdrop: 'Page',
     backdrops: { colour: 'Colour', plain: 'Text' },
-    sections: { lean: 'The page leaning in', ripple: 'The ripple', coming: 'The toast coming up', going: 'The toast going', glass: 'Glass' },
+    sections: { lean: 'The page leaning in', ripple: 'The ripple', coming: 'The toast coming up', going: 'The toast going', head: 'Frost behind the list\'s header', glass: 'Glass' },
     on: 'On',
     off: 'Off',
     sides: { top: 'Top', bottom: 'Bottom' },
@@ -108,6 +122,7 @@ const COPY = {
       blur: 'Frost (px)',
     },
     going: { time: 'Time (s)', blur: 'Blur of what it says (px)', scale: 'Size it grows to' },
+    frost: { x: 'Past the sides (px)', top: 'Above (px)', bottom: 'Below (px)', rampX: 'Coming on from the sides (px)', rampTop: 'Coming on from the top (px)', rampBottom: 'Coming on from the bottom (px)', layers: 'Layers', peak: 'Strength in the middle (× frost)' },
     heading: 'Notifications',
     less: 'Show less',
     words: ['Harbour', 'Atlas', 'Field notes', 'Orchard'],
@@ -135,12 +150,13 @@ const COPY = {
     clear: 'Temizle',
     repeat: 'Göndermeye devam et',
     hold: 'Bükülmeyi tut',
+    keep: 'Listeyi açık tut',
     lean: 'Sayfa içe bükülsün',
     speed: 'Hız',
     place: 'Yer',
     backdrop: 'Sayfa',
     backdrops: { colour: 'Renkli', plain: 'Yazı' },
-    sections: { lean: 'Sayfanın içe bükülmesi', ripple: 'Dalga', coming: 'Bildirimin çıkışı', going: 'Bildirimin gidişi', glass: 'Cam' },
+    sections: { lean: 'Sayfanın içe bükülmesi', ripple: 'Dalga', coming: 'Bildirimin çıkışı', going: 'Bildirimin gidişi', head: 'Liste başlığının arkasındaki buz', glass: 'Cam' },
     on: 'Açık',
     off: 'Kapalı',
     sides: { top: 'Üst', bottom: 'Alt' },
@@ -167,6 +183,7 @@ const COPY = {
       blur: 'Buz (px)',
     },
     going: { time: 'Süre (sn)', blur: 'Yazının bulanıklığı (px)', scale: 'Büyüdüğü boy' },
+    frost: { x: 'Yanlardan taşma (px)', top: 'Üste taşma (px)', bottom: 'Alta taşma (px)', rampX: 'Yanlardan geçiş (px)', rampTop: 'Üstten geçiş (px)', rampBottom: 'Alttan geçiş (px)', layers: 'Katman', peak: 'Ortadaki güç (× buz)' },
     heading: 'Bildirimler',
     less: 'Daha az göster',
     words: ['Liman', 'Atlas', 'Saha notları', 'Bahçe'],
@@ -223,6 +240,7 @@ function ToastLab() {
   const [hold, setHold] = useState(false)
   const [lean, setLean] = useState(true)
   const [repeat, setRepeat] = useState(false)
+  const [keep, setKeep] = useState(false)
   const [colourful, setColourful] = useState(true)
   const [side, setSide] = useState<(typeof SIDES)[number]>('top')
   const [align, setAlign] = useState<(typeof ALIGNS)[number]>('end')
@@ -234,7 +252,7 @@ function ToastLab() {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORE) ?? 'null')
-      if (saved) setValues((v) => ({ ...v, ...saved, gather: { ...v.gather, ...saved.gather }, arrive: { ...v.arrive, ...saved.arrive }, leave: { ...v.leave, ...saved.leave } }))
+      if (saved) setValues((v) => ({ ...v, ...saved, gather: pick({ ...KIT_GATHER, ...v.gather, ...saved.gather }), arrive: { ...v.arrive, ...saved.arrive }, leave: { ...v.leave, ...saved.leave }, haze: { ...v.haze, ...saved.haze } }))
     } catch {
       // Nothing saved, or storage is unavailable: the defaults stand.
     }
@@ -259,11 +277,14 @@ function ToastLab() {
     Object.assign(ARRIVE, values.arrive, { stiffness: values.arrive.stiffness * speed * speed, damping: values.arrive.damping * speed })
     Object.assign(LEAVE, values.leave, { time: values.leave.time / speed })
   }, [values, speed, hold])
+  // The header reads HAZE as it renders, so it takes the values before the lab's children render.
+  useMemo(() => Object.assign(HAZE, values.haze), [values.haze])
   useEffect(
     () => () => {
       Object.assign(GATHER, KIT_GATHER)
       Object.assign(ARRIVE, KIT_ARRIVE)
       Object.assign(LEAVE, KIT_LEAVE)
+      Object.assign(HAZE, KIT_HAZE)
       toast.dismiss()
     },
     [toast],
@@ -271,7 +292,7 @@ function ToastLab() {
 
   const notify = () => {
     const news = t.news[sent.current++ % t.news.length]
-    toast(news.title, { description: news.description || undefined, action: news.action ? { label: news.action } : undefined, type: news.action ? 'default' : 'success', duration: 6000 / speed })
+    toast(news.title, { description: news.description || undefined, action: news.action ? { label: news.action } : undefined, type: news.action ? 'default' : 'success', duration: keep ? Infinity : 6000 / speed })
   }
   // One after another for as long as it is on, each once the last has landed.
   const send = useRef(notify)
@@ -283,7 +304,7 @@ function ToastLab() {
   }, [repeat, speed])
 
   // Under the names the values have in the kit.
-  const text = JSON.stringify({ GATHER: values.gather, ARRIVE: values.arrive, LEAVE: values.leave, TINT: values.tint, BLUR: values.blur }, null, 2)
+  const text = JSON.stringify({ GATHER: values.gather, ARRIVE: values.arrive, LEAVE: values.leave, HAZE: values.haze, TINT: values.tint, BLUR: values.blur }, null, 2)
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text)
@@ -298,6 +319,7 @@ function ToastLab() {
   const setGather = (key: keyof Gather, n: number) => setValues((v) => ({ ...v, gather: { ...v.gather, [key]: n } }))
   const setArrive = (key: keyof typeof ARRIVE, n: number) => setValues((v) => ({ ...v, arrive: { ...v.arrive, [key]: n } }))
   const setLeave = (key: keyof typeof LEAVE, n: number) => setValues((v) => ({ ...v, leave: { ...v.leave, [key]: n } }))
+  const setHaze = (key: keyof typeof HAZE, n: number) => setValues((v) => ({ ...v, haze: { ...v.haze, [key]: n } }))
   const row = 'flex items-center justify-between gap-2'
 
   return (
@@ -339,7 +361,7 @@ function ToastLab() {
           ))}
         </div>
       </section>
-      <GlassToaster toaster={toast} side={side} align={align} gather={lean} tint={values.tint} blur={values.blur} title={t.heading} labels={{ less: t.less, clear: t.clear }} aria-label={t.heading} />
+      <GlassToaster toaster={toast} side={side} align={align} gather={lean} expanded={keep} tint={values.tint} blur={values.blur} title={t.heading} labels={{ less: t.less, clear: t.clear }} aria-label={t.heading} />
       {/* On the left, and part of the page: the toasts arrive on the right, and the panel bends with the rest. */}
       <aside className="fixed top-24 bottom-4 left-4 z-40 flex w-64 flex-col gap-3 overflow-y-auto rounded-xl border border-border bg-background p-4 text-ui text-foreground xl:w-72 max-lg:static max-lg:mx-auto max-lg:mt-6 max-lg:w-[calc(100%-2rem)]">
         <div className="flex items-center justify-between">
@@ -367,6 +389,7 @@ function ToastLab() {
             [t.lean, lean, setLean],
             [t.hold, hold, setHold],
             [t.repeat, repeat, setRepeat],
+            [t.keep, keep, setKeep],
           ] as const
         ).map(([label, on, set]) => (
           <div key={label} className={row}>
@@ -410,6 +433,8 @@ function ToastLab() {
         {LEAN.map((k) => (
           <Slider key={k.key} label={t.knobs[k.key]} value={values.gather[k.key]} min={k.min} max={k.max} step={k.step} onChange={(n) => setGather(k.key, n)} />
         ))}
+        {/* The toast's own (ARRIVE.haze): Sweep's lean keeps GATHER's. */}
+        <Slider label={t.knobs.haze} value={values.arrive.haze} min={0} max={80} step={0.5} onChange={(n) => setArrive('haze', n)} />
         <hr className="border-border" />
         <h3 className="font-semibold">{t.sections.ripple}</h3>
         {RIPPLE.map((k) => (
@@ -424,6 +449,11 @@ function ToastLab() {
         <h3 className="font-semibold">{t.sections.going}</h3>
         {GOING.map((k) => (
           <Slider key={k.key} label={t.going[k.key]} value={values.leave[k.key]} min={k.min} max={k.max} step={k.step} onChange={(n) => setLeave(k.key, n)} />
+        ))}
+        <hr className="border-border" />
+        <h3 className="font-semibold">{t.sections.head}</h3>
+        {FROST.map((k) => (
+          <Slider key={k.key} label={t.frost[k.key]} value={values.haze[k.key]} min={k.min} max={k.max} step={k.step} onChange={(n) => setHaze(k.key, n)} />
         ))}
         <hr className="border-border" />
         <h3 className="font-semibold">{t.sections.glass}</h3>
