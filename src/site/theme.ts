@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
+import { BAR } from './head-script'
 import { THEME_KEY } from './i18n'
 
 export type Theme = 'light' | 'dark'
@@ -84,6 +85,7 @@ export function setTheme(t: Theme) {
   document.head.appendChild(freeze)
   document.documentElement.setAttribute('data-theme', t)
   document.documentElement.style.colorScheme = t
+  for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.setAttribute('content', BAR[t])
   try {
     localStorage.setItem(THEME_KEY, t)
   } catch {}

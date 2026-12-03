@@ -7,6 +7,9 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Switch } from '@/components/liquid-glass/controls/Switch'
+import { setGlassTempo } from '@/components/liquid-glass/engine'
+import { useGlassTempo } from '@/components/liquid-glass/glass-layer'
 import { GROUPS, PAGES, REGISTRY, badgeOf, pageBySlug, type Block, type DocPage, type PropRow } from '@/docs/content'
 import { DEMOS } from '@/docs/demos'
 import { cn } from '@/lib/utils'
@@ -116,7 +119,22 @@ export function DocsShell({ locale, children }: { locale: Locale; children: Reac
 // ── Blocks ──
 
 /** A live demo with a Preview / Code switch (shadcn Tabs). The code is the demo file itself. */
-export function Preview({ id, locale, title, className = '' }: { id: string; locale: Locale; title?: string; className?: string }) {
+/**
+ * The kit's own Switch for the kit's `tempo` (off: default, on: quick, in orange): it sets the page's tempo (`setGlassTempo`), so every
+ * preview on the page plays it, and leaving the page puts it back to the default.
+ */
+function TempoSwitch({ locale }: { locale: Locale }) {
+  const t = UI[locale].tempo
+  const tempo = useGlassTempo()
+  useEffect(() => () => setGlassTempo('default'), [])
+  return (
+    <div title={t.quickHint} className="flex items-center pr-1">
+      <Switch size="sm" color="#ff9500" label={t.quick} checked={tempo === 'quick'} onChange={(on) => setGlassTempo(on ? 'quick' : 'default')} />
+    </div>
+  )
+}
+
+export function Preview({ id, locale, title, tempo = false, className = '' }: { id: string; locale: Locale; title?: string; tempo?: boolean; className?: string }) {
   const demo = DEMOS[id]
   if (!demo) throw new Error(`Unknown demo "${id}"`)
   const { Component, source } = demo
@@ -128,7 +146,12 @@ export function Preview({ id, locale, title, className = '' }: { id: string; loc
           <TabsTrigger value="preview">{t.preview}</TabsTrigger>
           <TabsTrigger value="code">{t.code}</TabsTrigger>
         </TabsList>
-        <span className="ml-auto truncate pr-2 font-mono text-micro text-muted-foreground">{id}.tsx</span>
+        <span className={cn('ml-auto truncate pr-2 font-mono text-micro text-muted-foreground', tempo && 'max-sm:hidden')}>{id}.tsx</span>
+        {tempo && (
+          <div className="max-sm:ml-auto">
+            <TempoSwitch locale={locale} />
+          </div>
+        )}
       </div>
       {/* The preview stays mounted so the glass keeps its state when you peek at the code. */}
       <TabsContent value="preview" forceMount className="data-[state=inactive]:hidden">
@@ -476,7 +499,7 @@ export function DocArticle({ page, locale }: { page: DocPage; locale: Locale }) 
           </div>
         </header>
         {page.group === 'components' && <ComponentNews slug={page.slug} locale={locale} />}
-        {page.hero && <Preview id={page.hero} locale={locale} />}
+        {page.hero && <Preview id={page.hero} locale={locale} tempo={page.tempo} />}
         {withoutExamples(page.blocks, page.slug).map((b, k) => <BlockView key={k} block={b} locale={locale} />)}
         <DocSponsors locale={locale} />
         <nav aria-label={t.pagination} className="mt-7 grid grid-cols-2 gap-3 text-ui">

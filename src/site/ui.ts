@@ -6,6 +6,7 @@ export const UI = {
     lang: { label: 'Language', en: 'English', tr: 'Türkçe' },
     theme: { label: 'Toggle theme', light: 'Light', dark: 'Dark' },
     code: { copy: 'Copy', copied: 'Copied', preview: 'Preview', code: 'Code', packageManager: 'Package manager', example: 'Example' },
+    tempo: { label: 'Speed', default: 'Default', quick: 'Quick', quickHint: 'Emil Kowalski\'s timings: in by 250 ms, out by 200' },
     docs: {
       pagination: 'Previous and next page',
       onThisPage: 'On this page',
@@ -112,6 +113,7 @@ export const UI = {
     lang: { label: 'Dil', en: 'English', tr: 'Türkçe' },
     theme: { label: 'Temayı değiştir', light: 'Açık', dark: 'Koyu' },
     code: { copy: 'Kopyala', copied: 'Kopyalandı', preview: 'Önizleme', code: 'Kod', packageManager: 'Paket yöneticisi', example: 'Örnek' },
+    tempo: { label: 'Hız', default: 'Varsayılan', quick: 'Hızlı', quickHint: 'Emil Kowalski\'nin süreleri: 250 ms\'de açılır, 200 ms\'de kapanır' },
     docs: {
       pagination: 'Önceki ve sonraki sayfa',
       onThisPage: 'Bu sayfada',

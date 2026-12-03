@@ -36,7 +36,7 @@ function NavigationMenuItem(props: React.ComponentProps<typeof NavigationMenuPri
 
 /** A dock item: triggers and the plain links beside them look the same. */
 const navigationMenuTriggerStyle = () =>
-  'relative z-10 flex h-8 cursor-pointer items-center gap-1 rounded-full px-3.5 text-ui whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:text-foreground data-[state=open]:text-foreground'
+  'relative z-10 flex h-8 cursor-pointer items-center gap-1 rounded-full px-3.5 press text-ui whitespace-nowrap text-muted-foreground hover:text-foreground data-[state=open]:text-foreground'
 
 function NavigationMenuTrigger({ className, children, ...props }: React.ComponentProps<typeof NavigationMenuPrimitive.Trigger>) {
   return (
