@@ -3026,6 +3026,27 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '3.0.2',
+    date: '2026-12-03',
+    title: t('The landing page: its turn moves as it did before.', 'Ana sayfa: dönüşü eskisi gibi hareket ediyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'The ring that the landing page\'s slide ends in moves as it did in 3.0.0 again: a narrow colour on the edges of the screen that goes sooner, the band and the ripple as the kit has them. It keeps the kit\'s own palette.',
+          'Ana sayfadaki kaydırmanın bittiği halka yine 3.0.0\'daki gibi hareket ediyor: ekranın kenarlarında daha dar ve daha çabuk giden bir renk, bant ve dalga kitteki gibi. Kitin kendi paletini koruyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Sweep: a ring that opens from a slide no longer leaves the shape of the slide\'s track clear of its colour. The track has drawn in around the thumb by then, so the ring comes out from under the thumb alone.',
+          'Sweep: bir kaydırmadan açılan halka artık kaydırmanın rayının şeklini renginin dışında bırakmıyor. Ray o sırada tutamağın çevresine toplanmış olduğu için halka yalnızca tutamağın altından çıkıyor.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.0.1',
     date: '2026-12-03',
     title: t('The landing page: its turn in the kit\'s own colours.', 'Ana sayfa: dönüşü kitin kendi renklerinde.'),

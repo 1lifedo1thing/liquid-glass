@@ -936,7 +936,9 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
  * the bend and the light are one thing: for a band from a side, the place on that side of the
  * screen in line with the control (the band's middle, the first of it to come, is in line with it
  * too); for a ring, the control's middle, or the far end of a slide's track, where the slide
- * ended. A ring comes out from under the control itself. What is left as it is, is the control, or the box around it marked
+ * ended. A ring comes out from under the control itself, or from under a slide's thumb: its track
+ * has drawn in around the thumb by then, and a band kept clear of where the track was would show
+ * its shape. What is left as it is, is the control, or the box around it marked
  * `data-sweep-keep`: glass reaches past its host (a held thumb's shadow falls under the track),
  * and the picture of the page, which lies over everything, would cut it off at the host's edge.
  * The lean stays under anything above the control that is marked `data-sweep-above` (a band from
@@ -955,7 +957,8 @@ export function sweepFrom(control: Element, from: SweepFrom = SWEEP.from): Pick<
   const at = from === 'top' ? { x: middle.x, y: over } : from === 'bottom' ? { x: middle.x, y: innerHeight } : from === 'left' ? { x: 0, y: middle.y } : from === 'right' ? { x: innerWidth, y: middle.y } : middle
   // (A ring's lean ends short of that line. A side's is as wide as the screen is short, and is cut at the line.)
   const reach = from === 'center' && above < middle.y ? (middle.y - above) / GATHER.reach : Infinity
-  return { at, keep: control.closest('[data-sweep-keep]') ?? control, under: control, span: Math.min(innerWidth, innerHeight, reach), above: over, from }
+  const under = (ended && control.querySelector('[data-glass-slide="disc"]')) || control
+  return { at, keep: control.closest('[data-sweep-keep]') ?? control, under, span: Math.min(innerWidth, innerHeight, reach), above: over, from }
 }
 
 /**
