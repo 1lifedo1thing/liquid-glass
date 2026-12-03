@@ -59,7 +59,7 @@ const pick = ({ gather, hold, strike, snap, ripple, rippleRun, release, run, ram
   dragHaze,
 })
 // What the lab opens with and Reset goes back to: the landing page's turn.
-const DEFAULTS: Values = { ...pick(KIT), ...LANDING_TURN.tune, from: LANDING_TURN.from, colors: [...LANDING_TURN.colors] }
+const DEFAULTS: Values = { ...pick(KIT), ...LANDING_TURN.tune, from: LANDING_TURN.from, colors: LANDING_TURN.colors && [...LANDING_TURN.colors] }
 // From the back of the wake to its front: deep, vivid, light, pale.
 const GREEN = ['#0d4d1e', '#3fae2a', '#86d44a', '#e4f5dc']
 
