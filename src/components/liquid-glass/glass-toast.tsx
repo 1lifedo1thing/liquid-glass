@@ -109,13 +109,22 @@ const DARK = { tintColor: '#000000', borderColor: '#ffffff', borderAlpha: 0.79 }
  * The toasts travel over a page that stays where it is: back as a newer one arrives, apart as
  * the stack opens, aside under a swipe. Each takes its picture of that page this many px wider
  * than itself and reads from it while it moves, instead of picturing the page again on every
- * frame; one that goes further takes one more.
+ * frame; one that goes further takes one more. A toast keeps its width (`fixedWidth`), so its
+ * canvas ends 8 px past it: on a phone a toast stands 16 px from the edge of the screen, and
+ * nothing of it may reach past that edge (iOS would count it into the width of the page).
  */
-const SLACK = { x: 96, y: 240 }
+const SLACK = { x: 96, y: 240, fixedWidth: true }
 /** The gap between the toasts of an open stack (px). (Closed, each toast behind the newest shows 10 px past the one before it and is 5% smaller: PLACE, below.) */
 const GAP = 10
-/** The room the header of an open list takes: its buttons' height and the gap under them (px). */
-const HEAD = 42
+/** The header of an open list: how tall its row is, and the room it takes with the gap under it (px). */
+const ROW = 44
+const HEAD = ROW + 10
+/**
+ * The header's row has no glass to show: no tint, no line, no bend, no light and no shadow.
+ * It only frosts the page behind it, as the toasts' glass does (the same blur, letting the same
+ * 11% of the sharp page through), so the list's name reads over whatever the list covers.
+ */
+const FROST: GlassOptics = { bendMode: 'radial', frostMix: 0.89, frostEdge: 1, saturation: 1, refraction: 0, bendDepth: 0, dispersion: 0, magnify: 0, light: 0, mirror: 0, cursorLight: false, shadow: 0, borderAlpha: 0, outlineAlpha: 0, dark: { tint: 0, borderAlpha: 0 } }
 /**
  * A toast comes up once the page has leant in half way: `wait` is that share of the lean's time
  * (GATHER.in). It then grows from `from` of its size on a spring, a little past its size and
@@ -124,6 +133,16 @@ const HEAD = 42
  * Read as each toast arrives, so /toast-lab can tune them.
  */
 export const ARRIVE = { wait: 0.5, from: 0.8, mass: 1, stiffness: 256, damping: 19.2 }
+/**
+ * A toast goes where it stands, as a notification does when its cross is pressed: within `time`
+ * seconds what it says blurs away (to `blur` px, a fifth of that on the very first frame), and
+ * the glass fades as it grows to `scale` of its size, so the page shows sharp through it before
+ * it has gone. The cross in its corner is gone on that first frame. Closed from its corner or
+ * with a button, left by itself or cleared with the list, every toast goes this way; one that is
+ * swiped away does too, on its way off to the side. Read as each toast arrives, so /toast-lab
+ * can tune them.
+ */
+export const LEAVE = { time: 0.15, blur: 10, scale: 1.03 }
 /** How long after a toast is shown the page begins to lean in for it (ms): by then a toast that was only passing through has gone. */
 const LEAD = 48
 
@@ -155,23 +174,31 @@ const FALLBACK =
   'border border-black/8 bg-white/(--glass-toast-tint) text-neutral-900 backdrop-blur-(--glass-toast-blur) backdrop-saturate-150 dark:border-white/8 dark:bg-black/(--glass-toast-tint) dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'
 /**
  * A toast's place in the stack, from what UI SDK measures (`--toast-index`, `--toast-offset`,
- * `--toast-height`, `--toast-front-height`) and the side the stack is on (`--glass-toast-dir`:
- * 1 on top, where the stack grows downwards, −1 at the bottom). Closed, the toasts behind the
- * newest are as tall as it, a little smaller each, and show 10 px past it; open, each stands
- * under the ones before it, the whole list a header's height from the edge. Which of the two it
- * is, is one number the toaster writes (`--glass-toast-open`, 0 or 1): every measure here is
+ * `--toast-height`, `--toast-front-height`, and the region's `--toast-count` and
+ * `--toast-stack-height`). Closed, the toasts behind the newest are as tall as it, a little
+ * smaller each, and show 10 px under it; open, each stands under the ones before it, below the
+ * list's header. The stack looks the same on both sides of the screen, the newest on top and the
+ * rest under it: at the top it hangs from its place (FROM_TOP), at the bottom it stands on it
+ * (FROM_BOTTOM), so the newest is lifted by whatever is under it. Which of the two it
+ * is, pile or list, is one number the toaster writes (`--glass-toast-open`, 0 or 1): every measure here is
  * mixed by it, so the stack opens and closes as one transition. A swipe moves a toast by
- * `--toast-swipe-x` / `-y`, with no transition. It leaves the way it was swiped, or sinks a
- * little and goes; the toasts of a list that is cleared only fade, each where it stands.
+ * `--toast-swipe-x` / `-y`, with no transition. It leaves the way it was swiped, or goes where
+ * it stands (LEAVE, above): a little larger than the size its place in the stack gives it.
  * A toast on its way out keeps the place it had (`--glass-toast-index`, `--glass-toast-offset`,
- * written by GlassToast as it begins to leave): UI SDK lays out only the toasts that stay, and
+ * `--glass-toast-count` and `--glass-toast-stack`, written by GlassToast as it begins to leave): UI SDK lays out only the toasts that stay, and
  * one dismissed along with those in front of it is handed the front's place as it goes.
  */
 // (One literal: Tailwind reads class names from the source as they are written.)
 const PLACE =
-  'absolute inset-x-0 z-[calc(100-var(--glass-toast-index,var(--toast-index)))] h-[calc(var(--glass-toast-open)*var(--toast-height)+(1-var(--glass-toast-open))*var(--toast-front-height))] data-[front]:h-(--toast-height) [--y:calc(var(--glass-toast-dir)*(var(--glass-toast-open)*(var(--glass-toast-offset,var(--toast-offset))+var(--glass-toast-index,var(--toast-index))*var(--glass-toast-gap)+var(--glass-toast-head))+(1-var(--glass-toast-open))*var(--glass-toast-index,var(--toast-index))*10px))] [translate:var(--toast-swipe-x,0px)_calc(var(--y)+var(--toast-swipe-y,0px))] [scale:calc(1-(1-var(--glass-toast-open))*var(--glass-toast-index,var(--toast-index))*0.05)]'
+  'absolute inset-x-0 origin-bottom z-[calc(100-var(--glass-toast-index,var(--toast-index)))] h-[calc(var(--glass-toast-open)*var(--toast-height)+(1-var(--glass-toast-open))*var(--toast-front-height))] data-[front]:h-(--toast-height) [translate:var(--toast-swipe-x,0px)_calc(var(--y)+var(--toast-swipe-y,0px))] [scale:calc(1-(1-var(--glass-toast-open))*var(--glass-toast-index,var(--toast-index))*0.05)]'
+/** From the top of the region, downwards: by the toasts before it and the header (a list), or 10 px for each (a pile). */
+const FROM_TOP =
+  'top-0 [--y:calc(var(--glass-toast-open)*(var(--glass-toast-offset,var(--toast-offset))+var(--glass-toast-index,var(--toast-index))*var(--glass-toast-gap)+var(--glass-toast-head))+(1-var(--glass-toast-open))*var(--glass-toast-index,var(--toast-index))*10px)]'
+/** From the bottom of the region, upwards: by the toasts after it (`--glass-toast-after` is how many), which is the stack less itself and those before it (a list), or 10 px for each (a pile). */
+const FROM_BOTTOM =
+  'bottom-0 [--glass-toast-after:max(0,var(--glass-toast-count,var(--toast-count))-1-var(--glass-toast-index,var(--toast-index)))] [--y:calc(-1*(var(--glass-toast-open)*(var(--glass-toast-stack,var(--toast-stack-height))-var(--glass-toast-offset,var(--toast-offset))-var(--toast-height,0px)+var(--glass-toast-after)*var(--glass-toast-gap))+(1-var(--glass-toast-open))*var(--glass-toast-after)*10px))]'
 const MOTION =
-  '[transition:translate_.45s_cubic-bezier(.22,1,.36,1),scale_.45s_cubic-bezier(.22,1,.36,1),height_.45s_cubic-bezier(.22,1,.36,1),opacity_.25s_ease-out] data-[arriving]:[transition:opacity_.2s_ease-out_var(--glass-toast-wait),scale_var(--glass-toast-time,.6s)_var(--glass-toast-spring,linear(0,0.094,0.303,0.54,0.752,0.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,0.993,0.991,0.991,0.993,0.995,1))_var(--glass-toast-wait),translate_.45s_cubic-bezier(.22,1,.36,1),height_.45s_cubic-bezier(.22,1,.36,1)] data-[starting-style]:opacity-0 data-[starting-style]:[transition:none] data-[starting-style]:data-[front]:[scale:var(--glass-toast-from,0.8)] data-[ending-style]:opacity-0 data-[ending-style]:[scale:0.96] group-data-[clearing]/toaster:data-[ending-style]:[scale:1] data-[ending-style]:[transition:opacity_.18s_ease-in,scale_.18s_ease-in,translate_.3s_ease-in] data-[ending-style]:data-[swipe-direction=left]:[translate:-110%_var(--y)] data-[ending-style]:data-[swipe-direction=right]:[translate:110%_var(--y)] data-[ending-style]:data-[swipe-direction=up]:[translate:0_calc(var(--y)-100%)] data-[ending-style]:data-[swipe-direction=down]:[translate:0_calc(var(--y)+100%)] data-[swiping]:[transition:none] motion-reduce:[transition-property:opacity]! motion-reduce:[transition-delay:0s]!'
+  '[transition:translate_.45s_cubic-bezier(.22,1,.36,1),scale_.45s_cubic-bezier(.22,1,.36,1),height_.45s_cubic-bezier(.22,1,.36,1),opacity_.25s_ease-out] data-[arriving]:[transition:opacity_.2s_ease-out_var(--glass-toast-wait),scale_var(--glass-toast-time,.6s)_var(--glass-toast-spring,linear(0,0.094,0.303,0.54,0.752,0.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,0.993,0.991,0.991,0.993,0.995,1))_var(--glass-toast-wait),translate_.45s_cubic-bezier(.22,1,.36,1),height_.45s_cubic-bezier(.22,1,.36,1)] data-[starting-style]:opacity-0 data-[starting-style]:[transition:none] data-[starting-style]:data-[front]:[scale:var(--glass-toast-from,0.8)] data-[ending-style]:opacity-0 motion-safe:data-[ending-style]:[scale:calc((1-(1-var(--glass-toast-open))*var(--glass-toast-index,var(--toast-index))*0.05)*var(--glass-toast-leave-scale,1.03))] data-[ending-style]:[transition:opacity_var(--glass-toast-leave,.15s)_ease-out,scale_var(--glass-toast-leave,.15s)_ease-out,translate_.3s_ease-in] data-[ending-style]:data-[swipe-direction=left]:[translate:-110%_var(--y)] data-[ending-style]:data-[swipe-direction=right]:[translate:110%_var(--y)] data-[ending-style]:data-[swipe-direction=up]:[translate:0_calc(var(--y)-100%)] data-[ending-style]:data-[swipe-direction=down]:[translate:0_calc(var(--y)+100%)] data-[swiping]:[transition:none] motion-reduce:[transition-property:opacity]! motion-reduce:[transition-delay:0s]!'
 /** The buttons on a toast: the action is a soft pill in the toast's own tone, the cancel plain text. */
 const BUTTON =
   'inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap outline-none transition-[background-color,scale,opacity] duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] active:scale-[0.97] data-[pending]:opacity-60'
@@ -222,10 +249,10 @@ function useFollow() {
 
 /**
  * The stack of toasts. Place it once, near the root of your app; `toast()` then shows a toast
- * from anywhere. It stands in the top layer, 16 px from the edges of the screen: at the middle of the bottom
- * edge, or on the side and the end you give it.
+ * from anywhere. It stands in the top layer, 16 px from the edges of the screen: at the end of the top
+ * edge (the top right corner), or on the side and the end you give it.
  */
-export function GlassToaster({ children, gather = true, offset = 16, title, labels, tint = TINT, blur = BLUR, optics, className = '', side = 'bottom', align = 'center', expanded = false, toaster, ...rest }: GlassToasterProps) {
+export function GlassToaster({ children, gather = true, offset = 16, title, labels, tint = TINT, blur = BLUR, optics, className = '', side = 'top', align = 'end', expanded = false, toaster, ...rest }: GlassToasterProps) {
   const moved = useFollow()
   // The stack is a pile until it is pressed, then a list until it is told to show less.
   const [listed, setListed] = useState(false)
@@ -234,17 +261,25 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
   const [count, setCount] = useState(0)
   const [staying, setStaying] = useState(0)
   const open = expanded || (listed && count > 1)
+  // What the stack measured while it had a header to show (two toasts or more that stay): the
+  // header of a list at the bottom stands on the list, and stays up there while the list goes.
+  const held = useRef({ stack: 0, count: 1 })
   // The list's own children, counted as they come, begin to leave and go.
   useEffect(() => {
     const list = region?.querySelector('[data-slot="toast-list"]')
-    if (!list) return
+    if (!region || !list) return
     const read = () => {
+      const stay = list.querySelectorAll(':scope > :not([data-ending-style])').length
       setCount(list.children.length)
-      setStaying(list.querySelectorAll(':scope > :not([data-ending-style])').length)
+      setStaying(stay)
+      const stack = parseFloat(region.style.getPropertyValue('--toast-stack-height'))
+      if (stay > 1 && stack > 0 && Number(region.style.getPropertyValue('--toast-count')) === stay) held.current = { stack, count: stay }
     }
     read()
     const watch = new MutationObserver(read)
     watch.observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-ending-style'] })
+    // (UI SDK writes the stack's measures on the region.)
+    watch.observe(region, { attributes: true, attributeFilter: ['style'] })
     return () => watch.disconnect()
   }, [region])
   // A list of one is a toast: it closes by itself. Not before the others have gone, though: a
@@ -252,8 +287,6 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
   useEffect(() => {
     if (count < 2) setListed(false)
   }, [count])
-  // A list being cleared: every toast in it is on its way out. They fade where they stand.
-  const clearing = open && count > 1 && staying === 0
   // The header goes with the toasts it is about, and is kept for as long as it takes to fade.
   const [kept, setKept] = useState(false)
   useEffect(() => {
@@ -289,6 +322,14 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
   }
   const head = open && count > 1
   const headed = head && staying > 1
+  // The header of a list at the bottom: above the list, a gap over its newest toast. It follows the
+  // list as toasts come and go, and keeps the last place it had once there is no list to head.
+  const lift =
+    side === 'bottom'
+      ? headed
+        ? `calc(-1 * (var(--toast-stack-height, 0px) + (var(--toast-count, 1) - 1) * ${GAP}px + ${HEAD - ROW}px))`
+        : `${-(held.current.stack + (held.current.count - 1) * GAP + HEAD - ROW)}px`
+      : undefined
   // Where the region stands. Written here, not left to the stylesheet: it is a popover, and the
   // browser's own rule for one (`inset: 0; margin: auto`) would otherwise centre it.
   const edge = `${Math.max(0, offset)}px`
@@ -296,7 +337,6 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
     inset: 'auto',
     [side]: side === 'top' ? `calc(env(safe-area-inset-top, 0px) + ${edge})` : `calc(var(--keyboard-inset, 0px) + env(safe-area-inset-bottom, 0px) + ${edge})`,
     ...(align === 'center' ? { left: '50%', translate: '-50% 0' } : align === 'start' ? { insetInlineStart: `calc(env(safe-area-inset-left, 0px) + ${edge})` } : { insetInlineEnd: `calc(env(safe-area-inset-right, 0px) + ${edge})` }),
-    '--glass-toast-dir': side === 'top' ? 1 : -1,
     '--glass-toast-gap': `${GAP}px`,
     // A pile (0) or a list (1), the room the list's header takes, and whether the toasts behind the newest have their corner buttons.
     '--glass-toast-open': open ? 1 : 0,
@@ -312,7 +352,6 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
         // No glass pictures the toasts: they stand over the page, and they move.
         data-glass-skip=""
         data-listed={open ? '' : undefined}
-        data-clearing={clearing ? '' : undefined}
         toaster={toaster}
         side={side}
         align={align}
@@ -321,7 +360,9 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
         onPointerDown={(event: ReactPointerEvent<HTMLElement>) => (down.current = { x: event.clientX, y: event.clientY })}
         onClick={press}
         onFocus={focus}
-        className={`group/toaster m-0 h-(--toast-front-height) w-[min(22.5rem,calc(100vw-2rem))] overflow-visible border-0 bg-transparent p-0 text-inherit data-[listed]:h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*var(--glass-toast-gap)+var(--glass-toast-head))] ${className}`}
+        // (`contain: layout`: what reaches past the region, a toast as it lands a little larger than its size or one swiped off to the side, is paint and no part of the page's width. iOS would otherwise let the page be dragged sideways for as long as it does.)
+        // (`interpolate-size: numeric-only`: UI SDK measures a toast by setting its height to `auto` for a moment and reading it. On a page that sets `interpolate-size: allow-keywords`, the toast's height transition would run towards `auto` from the height it has, and what is read is where it starts: a toast behind the newest, which is as tall as the newest in a pile, was measured as tall as the newest, and stood cut to that height in the open list.)
+        className={`group/toaster m-0 h-(--toast-front-height) [contain:layout] [interpolate-size:numeric-only] w-[min(22.5rem,calc(100vw-2rem))] overflow-visible border-0 bg-transparent p-0 text-inherit data-[listed]:h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*var(--glass-toast-gap)+var(--glass-toast-head))] ${className}`}
         {...rest}
       >
         {children ??
@@ -343,6 +384,7 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
           <ToastHead
             shown={headed}
             side={side}
+            lift={lift}
             title={title}
             less={expanded ? undefined : (labels?.less ?? 'Show less')}
             clear={labels?.clear ?? 'Clear'}
@@ -371,16 +413,22 @@ function Reveal({ shown, children }: { shown: boolean; children: ReactNode }) {
  * folds the list back into a pile, and one that clears it. The clear button is a cross until the
  * pointer or focus is on it; then it opens into its word, and the other folds into an arrow.
  * Both are GlassButtons, small and solid (tint 1), so they read over whatever the list covers:
- * buttons, so they take the light of a press.
+ * buttons, so they take the light of a press. The row they stand in frosts the page behind it
+ * and is nothing else (FROST): the name reads on it, in the tone of the page. It stands over the list on both sides of the
+ * screen: at the top of the region, or lifted from its bottom by the list under it (`lift`).
  */
-function ToastHead({ shown, side, title, less, clear, moved, onLess, onClear }: { shown: boolean; side: 'top' | 'bottom'; title: ReactNode; less?: string; clear: string; moved: (host: HTMLElement | null) => void; onLess: () => void; onClear: () => void }) {
+function ToastHead({ shown, side, lift, title, less, clear, moved, onLess, onClear }: { shown: boolean; side: 'top' | 'bottom'; lift?: string; title: ReactNode; less?: string; clear: string; moved: (host: HTMLElement | null) => void; onLess: () => void; onClear: () => void }) {
   const row = useRef<HTMLDivElement>(null)
+  const glass = useContext(GlassContext)
   const [clearing, setClearing] = useState(false)
-  // The buttons change width by CSS: their glass follows as the toasts' does.
+  // The buttons change width by CSS, and the row is moved by it: their glass follows as the toasts' does.
   useEffect(() => {
     const el = row.current
     if (!el) return
-    const follow = () => el.querySelectorAll<HTMLElement>('[data-glass-host]').forEach(moved)
+    const follow = () => {
+      moved(el)
+      el.querySelectorAll<HTMLElement>('[data-glass-host]').forEach(moved)
+    }
     follow()
     el.addEventListener('transitionrun', follow)
     return () => el.removeEventListener('transitionrun', follow)
@@ -394,15 +442,21 @@ function ToastHead({ shown, side, title, less, clear, moved, onLess, onClear }: 
     <div
       ref={row}
       inert={!shown}
-      className={`absolute inset-x-0 flex h-8 items-center gap-2 transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-opacity ${side === 'top' ? 'top-0' : 'bottom-0'} ${shown ? 'opacity-100' : `pointer-events-none opacity-0 ${side === 'top' ? 'translate-y-2' : '-translate-y-2'}`}`}
+      data-glass-host=""
+      className={`absolute inset-x-0 flex h-11 items-center gap-2 rounded-full pr-1.5 pl-4 backdrop-blur-(--glass-toast-blur) data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-opacity ${side === 'top' ? 'top-0' : 'bottom-0'} ${shown ? 'opacity-100' : `pointer-events-none opacity-0 ${lift ? '' : 'translate-y-2'}`}`}
+      // (Hidden, it waits 8 px nearer the list, as it does at the top.)
+      style={lift ? { translate: `0 calc(${lift} + ${shown ? 0 : 8}px)` } : undefined}
     >
-      <span className="min-w-0 flex-1 truncate pl-1 text-[15px] font-semibold">{title}</span>
+      {/* The glass layer must be the host's first child. */}
+      <GlassLayer material="clear" tint={0} blur={glass?.blur ?? BLUR} swell={false} pull={false} slack={SLACK} optics={FROST} />
+      <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{title}</span>
       {less !== undefined && (
         <GlassButton size="sm" tint={1} pull={false} aria-label={less} onClick={onLess} className={`${pill} ${clearing ? 'px-2.5!' : 'px-3.5!'}`}>
           <Reveal shown={!clearing}>{less}</Reveal>
           <Reveal shown={clearing}>
             <svg {...icon}>
-              <path d="M6 15l6-6 6 6" />
+              {/* Towards the pile: the list folds up at the top of the screen, down at the bottom. */}
+              <path d={side === 'top' ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
             </svg>
           </Reveal>
         </GlassButton>
@@ -452,19 +506,25 @@ export function GlassToast({ children, icon, className = '', ...rest }: GlassToa
     // writes it, and only while it stays: dismissed with every other toast, each is first made
     // the front one and then sent off, all before that frame, so what is remembered is where it
     // stood. As it begins to leave, that place is written over the one it was handed.
-    let stood = { index: '', offset: '' }
+    // (At the bottom a toast stands on the ones after it, so it keeps the stack's count and height too.)
+    const region = host.closest<HTMLElement>('[data-slot="toast-region"]')
+    let stood = { index: '', offset: '', count: '', stack: '' }
     let frame = 0
     const remember = () => {
       frame = 0
-      if (!host.hasAttribute('data-ending-style')) stood = { index: host.style.getPropertyValue('--toast-index'), offset: host.style.getPropertyValue('--toast-offset') }
+      if (host.hasAttribute('data-ending-style')) return
+      stood = { index: host.style.getPropertyValue('--toast-index'), offset: host.style.getPropertyValue('--toast-offset'), count: region?.style.getPropertyValue('--toast-count') ?? '', stack: region?.style.getPropertyValue('--toast-stack-height') ?? '' }
     }
     const watch = new MutationObserver(() => {
       if (!host.hasAttribute('data-ending-style')) return void (frame ||= requestAnimationFrame(remember))
       if (!stood.index || host.style.getPropertyValue('--glass-toast-index')) return
       host.style.setProperty('--glass-toast-index', stood.index)
       host.style.setProperty('--glass-toast-offset', stood.offset || '0px')
+      if (stood.count) host.style.setProperty('--glass-toast-count', stood.count)
+      if (stood.stack) host.style.setProperty('--glass-toast-stack', stood.stack)
     })
     watch.observe(host, { attributes: true, attributeFilter: ['style', 'data-ending-style'] })
+    if (region) watch.observe(region, { attributes: true, attributeFilter: ['style'] })
     remember()
     // The newest toast is met by the page: it leans in towards the middle of where the toast
     // will stand (its place in the region, whatever size it has while it grows). Only a toast
@@ -472,14 +532,16 @@ export function GlassToast({ children, icon, className = '', ...rest }: GlassToa
     // room are shown and taken away again within a few milliseconds, and the page would lean in
     // and ripple for toasts nobody sees. So the lean begins LEAD ms after the toast is shown, if
     // it is still there, and the toast waits that much longer to come up.
-    const region = host.closest<HTMLElement>('[data-slot="toast-region"]')
     if (region) seen(region)
     const met = gather && !!region && host.hasAttribute('data-front') && !host.hasAttribute('data-ending-style') && canGather()
     const begin = window.setTimeout(() => {
       if (!met || !region || !host.isConnected || host.hasAttribute('data-ending-style')) return
       const box = region.getBoundingClientRect()
       const height = host.offsetHeight
-      gatherPage({ x: box.left + box.width / 2, y: side === 'top' ? box.top + height / 2 : box.bottom - height / 2 }, { skip: (el) => el === region })
+      // At the bottom the newest stands on the toasts behind it: under the header of a list, 10 px over each in a pile.
+      const behind = Math.max(0, (Number(region.style.getPropertyValue('--toast-count')) || 1) - 1)
+      const y = side === 'top' ? box.top + height / 2 : region.hasAttribute('data-listed') ? box.top + HEAD + height / 2 : box.bottom - behind * 10 - height / 2
+      gatherPage({ x: box.left + box.width / 2, y }, { skip: (el) => el === region })
     }, LEAD)
     // With the page leaning in, the toast waits for it; otherwise it comes at once.
     const wait = met ? LEAD + Math.round(GATHER.in * ARRIVE.wait) : 0
@@ -488,6 +550,10 @@ export function GlassToast({ children, icon, className = '', ...rest }: GlassToa
     host.style.setProperty('--glass-toast-from', String(ARRIVE.from))
     host.style.setProperty('--glass-toast-time', `${spring.time.toFixed(3)}s`)
     host.style.setProperty('--glass-toast-spring', spring.easing)
+    // How it will go, when it does.
+    host.style.setProperty('--glass-toast-leave', `${LEAVE.time}s`)
+    host.style.setProperty('--glass-toast-leave-blur', `${LEAVE.blur}px`)
+    host.style.setProperty('--glass-toast-leave-scale', String(LEAVE.scale))
     // It counts as arriving for its wait and its spring.
     const timer = window.setTimeout(() => setArriving(false), wait + spring.time * 1000 + 50)
     return () => {
@@ -509,17 +575,17 @@ export function GlassToast({ children, icon, className = '', ...rest }: GlassToa
       data-glass-host=""
       data-glass-toast=""
       data-arriving={arriving ? '' : undefined}
-      className={`group/toast ${side === 'top' ? 'top-0 origin-bottom' : 'bottom-0 origin-top'} ${PLACE} ${MOTION} ${corners} ${FALLBACK} text-sm outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] ${className}`}
+      className={`group/toast ${side === 'top' ? FROM_TOP : FROM_BOTTOM} ${PLACE} ${MOTION} ${corners} ${FALLBACK} text-sm outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] ${className}`}
       {...rest}
     >
       {/* The glass layer must be the host's first child. */}
       <GlassLayer material="clear" tint={glass.tint} blur={glass.blur} swell={false} slack={SLACK} optics={glass.optics} />
       {/* A soft shadow under the glass: the toast stands off the page. An outer box-shadow never paints inside its own box. */}
       <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[0_10px_30px_rgb(0_0_0/0.1)]" style={{ zIndex: -2 }} />
-      {/* What the toast says. It is cut to the toast's height: a toast behind the newest is as tall as the newest, and says nothing until the pile is opened into a list. (It goes quiet a moment late: by then the newer toast has come up over it.) */}
+      {/* What the toast says. It is cut to the toast's height: a toast behind the newest is as tall as the newest, and says nothing until the pile is opened into a list. (It goes quiet a moment late: by then the newer toast has come up over it.) As the toast goes it blurs away, and the blur begins a fifth of the way in: one that grew from nothing would be under a pixel on its first frame, which WebKit draws badly on an element that is also cut. */}
       <div
         ref={inner}
-        className="flex h-full items-center gap-3 overflow-hidden rounded-[inherit] py-3 pr-3 pl-4 transition-opacity duration-200 group-[:not([data-front])]/toast:opacity-(--glass-toast-open) group-[:not([data-front])]/toast:[transition-delay:calc((1-var(--glass-toast-open))*300ms)]"
+        className="flex h-full items-center gap-3 overflow-hidden rounded-[inherit] py-3 pr-3 pl-4 transition-opacity duration-200 group-[:not([data-front])]/toast:opacity-(--glass-toast-open) group-[:not([data-front])]/toast:[transition-delay:calc((1-var(--glass-toast-open))*300ms)] motion-safe:group-data-[ending-style]/toast:[filter:blur(var(--glass-toast-leave-blur,10px))] motion-safe:group-data-[ending-style]/toast:[transition:filter_var(--glass-toast-leave,.15s)_linear(0.2,0.55,0.8,0.93,1)]"
       >
         <ToastContent icon={icon}>{children}</ToastContent>
       </div>
@@ -573,12 +639,13 @@ export function GlassToastClose({ className = '', ...rest }: { className?: strin
 /**
  * The close button in the toast's corner, as a notification has it: it shows while the pointer
  * is on the toast or the keyboard's focus is in it, and always where there is no pointer to hover with.
+ * It is gone the moment the toast begins to leave.
  */
 function ToastCorner() {
   return (
     <ToastClose
       aria-label="Close"
-      className="absolute -top-1.5 -left-1.5 z-[1] grid size-5.5 cursor-pointer place-items-center rounded-full bg-white text-neutral-600 opacity-0 shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] outline-none transition-[opacity,scale] duration-150 group-hover/toast:opacity-100 group-focus-visible/toast:opacity-100 group-has-[:focus-visible]/toast:opacity-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] active:scale-[0.92] group-[:not([data-front])]/toast:[visibility:var(--glass-toast-behind)] group-data-[glass-tone=dark]/toast:bg-neutral-800 group-data-[glass-tone=dark]/toast:text-neutral-300 group-data-[glass-tone=dark]/toast:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)] group-data-[glass-tone=dark]/toast:hover:text-white [@media(hover:none)]:opacity-100"
+      className="absolute -top-1.5 -left-1.5 z-[1] grid size-5.5 cursor-pointer place-items-center rounded-full bg-white text-neutral-600 opacity-0 shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] outline-none transition-[opacity,scale] duration-150 group-hover/toast:opacity-100 group-focus-visible/toast:opacity-100 group-has-[:focus-visible]/toast:opacity-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] active:scale-[0.92] group-[:not([data-front])]/toast:[visibility:var(--glass-toast-behind)] group-data-[ending-style]/toast:invisible! group-data-[glass-tone=dark]/toast:bg-neutral-800 group-data-[glass-tone=dark]/toast:text-neutral-300 group-data-[glass-tone=dark]/toast:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)] group-data-[glass-tone=dark]/toast:hover:text-white [@media(hover:none)]:opacity-100"
     >
       <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.75} strokeLinecap="round" className="pointer-events-none size-2.5">
         <path d="M6 6l12 12M18 6L6 18" />

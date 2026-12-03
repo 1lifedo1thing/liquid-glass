@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils'
 import { GitHubMark, Rivets, Wordmark, column } from './chrome'
 import { REPO_URL, SITE_ORIGIN, localeParam, type Locale } from './i18n'
 import { DocLink, exactActive } from './links'
-import { setTheme, useTheme } from './theme'
+import { turnTheme, useTheme, warmTheme } from './theme'
 import { UI } from './ui'
 
 // The header: logo, a dock in the middle (Docs ▾, Components ▾, Changelog, For AI) with one
@@ -33,7 +33,14 @@ type MenuId = 'docs' | 'components'
 function ThemeToggle({ locale }: { locale: Locale }) {
   const [theme] = useTheme()
   return (
-    <Button variant="ghost" size="icon" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={UI[locale].theme.label}>
+    <Button
+      variant="ghost"
+      size="icon"
+      onPointerEnter={warmTheme}
+      onFocus={warmTheme}
+      onClick={(event) => turnTheme(theme === 'dark' ? 'light' : 'dark', event.currentTarget)}
+      aria-label={UI[locale].theme.label}
+    >
       <HugeiconsIcon icon={Sun01Icon} className="dark:hidden" />
       <HugeiconsIcon icon={MoonStarIcon} className="hidden dark:block" />
     </Button>

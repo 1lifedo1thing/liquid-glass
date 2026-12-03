@@ -74,7 +74,7 @@ const ITEMS: RegistryItem[] = [
   {
     name: 'action-button',
     title: 'GlassActionButton',
-    description: 'Merge: an async action button whose arrow droplet melts into the body when pressed, and stays.',
+    description: 'Merge: an async action button whose arrow droplet melts into the body when pressed, and stays; with `sweep`, its success turns the whole page behind a band of colour (sweepPage and the page\'s gather included).',
     entries: [liquid('glass-action-button.tsx')],
   },
   { name: 'tabs', title: 'GlassTabs', description: 'Travel: a segmented control whose selection travels as a lens (GlassLens included). Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-tabs.tsx')], dependencies: ['@ui-sdk/core'] },
@@ -157,6 +157,12 @@ const ITEMS: RegistryItem[] = [
     description: 'Arrive: toasts of frosted glass that the page leans in towards as they arrive, piled up behind the newest, opened by a press into a list with a header that shows less or clears it, and swiped away (the page\'s gather and GlassButton included). Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-toast.tsx')],
     dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'sweep',
+    title: 'sweepPage',
+    description: 'Turn: a page that turns behind a band of colour crossing the screen, from the side you choose and in your colours, while the page leans in towards where the band will come from and is struck as the band leaves (the page\'s gather included). No packages.',
+    entries: [liquid('glass-sweep.ts')],
   },
 ]
 
@@ -751,6 +757,37 @@ and do not modify the files in components/liquid-glass/.`,
           '`resetAfter={2400}` ile damla, başarıdan 2,4 saniye sonra yeniden ayrılır ve bir sonraki basışa hazır olur. `icon` ile herhangi bir ikon damla olabilir; döner simge ve onay işareti hazır gelir.',
         ),
       },
+      h('An action that turns the page', 'Sayfayı çeviren bir eylem'),
+      {
+        type: 'p',
+        text: t(
+          'Some actions change everything on the screen: Publish, Pay, Sign in. Give that one button `sweep`. The page leans in towards where the band will come from (the top of the screen, unless `from` says otherwise) for as long as the action runs, the button showing its `pendingLabel` and its spinner meanwhile; when the action succeeds the page is struck further in, a band of colour crosses the screen, and behind it the success has landed and the page is the next one. The button at the top of this page has it: press Deploy.',
+          'Bazı eylemler ekrandaki her şeyi değiştirir: Yayınla, Öde, Giriş yap. O tek butona `sweep` ver. Eylem sürdükçe sayfa bandın geleceği yere doğru (`from` başka bir şey demedikçe ekranın üstüne doğru) içe bükülür, buton da bu sırada `pendingLabel`\'ını ve döner simgesini gösterir; eylem başarıyla bitince sayfa bir vuruşla daha da içe oturur, ekrandan bir renk bandı geçer ve onun ardında başarı yerine oturmuş, sayfa da sıradaki sayfa olmuştur. Bu sayfanın başındaki butonda var: Deploy\'a bas.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'publish.tsx',
+        code: `<GlassActionButton
+  pendingLabel="Publishing"
+  successLabel="Published"
+  onAction={publish}                                   // what the page waits on
+  sweep={{
+    change: () => router.push('/published'),           // what turns the page
+    from: 'top',                                       // or bottom, left, right, center
+    colors: ['#cb30e0', '#ff2d55', '#ff8d28', '#ffcc00'],
+  }}
+>
+  Publish
+</GlassActionButton>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'This is Sweep (`sweepPage` of `glass-sweep.ts`), called from the button: `onAction` is the work the page waits on, and `sweep.change` is what turns the page, a navigation or a state update (flushed for you). `from` and `colors` are Sweep\'s own, and default to `SWEEP`\'s; `sweep` alone, with no `change`, sends the band across the page as it is. The page is given a second and a half to lean in however soon the action is done, so keep `sweep` for an action worth that wait. An action that fails lets the page go without turning it. Where no sweep can play (reduced motion, no WebGL, no view transitions) the button behaves as it does without `sweep`, and `change` is still called. It is the same motion as glimm\'s Publish demo (glimm.dev, MIT), from which Sweep is ported.',
+          'Bu, butondan çağrılan Sweep\'tir (`glass-sweep.ts` içindeki `sweepPage`): `onAction` sayfanın beklediği iştir, `sweep.change` de sayfayı çeviren şeydir; bir gezinme ya da bir durum güncellemesi (senin yerine hemen işlenir). `from` ve `colors` Sweep\'in kendi seçenekleridir, varsayılanları `SWEEP`\'ten gelir; `change` vermeden yalnızca `sweep` yazarsan bant sayfanın üstünden olduğu gibi geçer. Eylem ne kadar çabuk biterse bitsin sayfaya bükülmesi için bir buçuk saniye verilir; bu yüzden `sweep`\'i o bekleyişe değen bir eyleme sakla. Başarısız olan bir eylem sayfayı çevirmeden bırakır. Dönüşün oynayamadığı yerde (hareketi azalt açıkken, WebGL ya da görünüm geçişi yokken) buton `sweep` yokmuş gibi davranır ve `change` yine çağrılır. Hareket, Sweep\'in taşındığı glimm\'in Publish demosundaki hareketle aynıdır (glimm.dev, MIT).',
+        ),
+      },
       h('API reference', 'API referansı'),
       {
         type: 'props',
@@ -763,6 +800,15 @@ and do not modify the files in components/liquid-glass/.`,
           { name: 'resetAfter', type: 'number', default: '0', description: t('Milliseconds before splitting off again after a success. `0` stays merged.', 'Başarıdan sonra yeniden ayrılmadan önceki milisaniye. `0` birleşik kalır.') },
           { name: 'resetKey', type: 'unknown', description: t('Change it to return to idle: the droplet splits off again. A running action\'s result is dropped.', 'Değiştirince buton boşta durumuna döner: damla yeniden ayrılır. Süren eylemin sonucu yok sayılır.') },
           { name: 'icon', type: 'ReactNode', default: 'arrow', description: t('The droplet\'s idle icon.', 'Damlanın boştaki ikonu.') },
+          {
+            name: 'sweep',
+            type: 'boolean | { change?: () => unknown; from?: SweepFrom; colors?: string[] | null }',
+            default: 'false',
+            description: t(
+              'Turns the page on a success: the page leans in towards where the band will come from while the action runs, then a band of colour crosses the screen with the success, and what `change` did, behind it. `from` and `colors` as on Sweep.',
+              'Başarıyla birlikte sayfayı çevirir: eylem sürerken sayfa bandın geleceği yere doğru içe bükülür, sonra ekrandan bir renk bandı geçer; başarı ve `change`\'in yaptığı onun ardındadır. `from` ve `colors` Sweep\'teki gibidir.',
+            ),
+          },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('As on GlassButton.', 'GlassButton\'daki gibi.') },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Height 32, 40 or 48 px.', 'Yükseklik 32, 40 ya da 48 px.') },
           { name: '…rest', type: 'button attributes', description: t('Passed to the `<button>` (not `onClick`: use `onAction`).', '`<button>`\'a aktarılır (`onClick` değil: `onAction` kullan).') },
@@ -775,7 +821,7 @@ and do not modify the files in components/liquid-glass/.`,
           t('A real `<button>`; Enter and Space run the action.', 'Gerçek bir `<button>`; Enter ve Space eylemi çalıştırır.'),
           t('Pending sets `aria-busy`, and pending or done sets `aria-disabled` instead of `disabled`, so focus stays on the button.', 'Bekleme `aria-busy` koyar; bekleme ya da bitmiş durum `disabled` yerine `aria-disabled` koyar, böylece odak butonda kalır.'),
           t('A `role="status"` region announces the pending and success labels.', 'Bir `role="status"` bölgesi bekleme ve başarı etiketlerini duyurur.'),
-          t('With reduced motion the droplet and labels switch without animation.', 'Hareketi azalt açıksa damla ve etiketler animasyonsuz değişir.'),
+          t('With reduced motion the droplet and labels switch without animation, and `sweep` plays nothing: the page just turns.', 'Hareketi azalt açıksa damla ve etiketler animasyonsuz değişir, `sweep` de hiçbir şey oynatmaz: sayfa yalnızca döner.'),
         ],
       },
     ],
@@ -1040,7 +1086,7 @@ const [view, setView] = useState('week')
       {
         type: 'list',
         items: [
-          t('**Idle.** The thumb rests at the start as frosted white glass; the instruction is written in the track.', '**Boşta.** Topuz başta buzlu beyaz cam olarak durur; yönerge rayın içinde yazar.'),
+          t('**Idle.** The thumb rests at the start as frosted white glass; the instruction is written in the track, dim, and a band of light keeps crossing it (`shimmer`).', '**Boşta.** Topuz başta buzlu beyaz cam olarak durur; yönerge rayın içinde soluk yazar ve üzerinden sürekli bir ışık bandı geçer (`shimmer`).'),
           t('**Drag.** The thumb turns to clear glass and bends the fill and the label it passes; its chevron stays in place, in the fill\'s text colour. It stays round while held, and speed stretches it along its travel. The fill trails a moment behind, joined to the thumb by a bridge that thins as they pull apart, and the track and the fill swell around the thumb like a membrane. Pushed past the end the track stretches like a rubber band; pushed against the start the wall gives a little. The thumb stays round at both.', '**Sürükle.** Topuz berrak cama dönüşür, geçtiği dolguyu ve etiketi büker; oku yerinde kalır ve dolgunun yazı rengini alır. Tutulurken yuvarlak kalır, hız onu gittiği yönde uzatır. Dolgu bir an geriden gelir; topuza, aralarındaki mesafe açıldıkça incelen bir köprüyle bağlıdır. Ray ve dolgu da topuzun çevresinde bir zar gibi şişer. Sonu aşacak kadar itilince ray lastik gibi uzar; başa doğru itilince duvar biraz esner. Topuz iki uçta da yuvarlak kalır.'),
           t('**Let go early.** Below `threshold` the thumb springs back; the fill\'s tail follows and is absorbed after it.', '**Erken bırak.** `threshold` altında topuz geri yaylanır; dolgunun kuyruğu arkasından gelir ve emilir.'),
           t('**Pending.** Past the threshold the thumb lands at the end, the track draws in to a ring around it and `pendingLabel` appears beside it while a spinner takes the chevron\'s place, until the promise from `onConfirm` settles.', '**Bekleme.** Eşiği geçince topuz sona oturur, ray onun çevresinde bir halkaya çekilir ve `pendingLabel` yanında belirir, okun yerini bir döner simge alır; `onConfirm`\'in döndürdüğü söz sonuçlanana dek.'),
@@ -1077,6 +1123,7 @@ const [view, setView] = useState('week')
           { name: 'threshold', type: 'number', default: '0.9', description: t('Share of the track the thumb must pass before letting go confirms.', 'Bırakınca onaylanması için topuzun geçmesi gereken ray payı.') },
           { name: 'resetAfter', type: 'number', default: '0', description: t('Milliseconds after a success before the track opens again. `0` stays confirmed.', 'Başarıdan sonra rayın yeniden açılmasından önceki milisaniye. `0` onaylı kalır.') },
           { name: 'hint', type: 'boolean', default: 'true', description: t('Nudges the thumb every few seconds until it has been touched. Off with reduced motion.', 'Dokunulana dek topuzu birkaç saniyede bir hafifçe iter. Hareketi azalt açıksa kapalıdır.') },
+          { name: 'shimmer', type: 'boolean', default: 'true', description: t('The label is dim and a band of light crosses it, at rest and while the thumb is dragged. `false` leaves the label plain. Off with reduced motion.', 'Etiket soluk durur ve üzerinden bir ışık bandı geçer; dururken de, topuz sürüklenirken de. `false` etiketi düz bırakır. Hareketi azalt açıksa kapalıdır.') },
           { name: 'icon', type: 'ReactNode', default: 'chevron', description: t('The thumb\'s idle icon.', 'Topuzun boştaki ikonu.') },
           { name: 'size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", description: t('Track height 40, 48, 56 or 96 px.', 'Ray yüksekliği 40, 48, 56 ya da 96 px.') },
           { name: 'fillClassName', type: 'string', default: "'bg-[#3291FF] text-white'", description: t('Classes of the fill: its colour and the colour of the text on it.', 'Dolgunun sınıfları: rengi ve üstündeki yazının rengi.') },
@@ -2664,8 +2711,8 @@ toast('Message archived', { action: { label: 'Undo', onAction: restore } })`,
       {
         type: 'p',
         text: t(
-          'Newer toasts come in front: the ones behind stand as tall as the newest, a little smaller each, and show 10 px past it. Press the pile, or move the keyboard\'s focus into it, and it opens into a list, as a notification centre does: each toast under the one before it, below a header with the list\'s name (`title`) and two small glass buttons. Show less folds the list back into the pile. The other is a cross that opens into Clear while the pointer is on it, as Show less folds into an arrow, and dismisses every toast. The words are yours to translate (`labels`), `expanded` keeps the stack a list, and a list left with one toast closes by itself. The timers wait while the pointer or focus is in the stack. A toast leaves after five seconds (`duration`, in ms, on one toast or on a toaster made with `createToaster`; `Infinity` keeps it). It can be swiped towards the edge it stands on or the end it is aligned to, the glass following the finger over a picture of the page it already has, and the close button in its corner shows while the pointer is on it.',
-          'Yeni bildirimler öne gelir: arkadakiler en yenisi kadar boyda, her biri biraz daha küçük durur ve ondan 10 px taşar. Yığına bas ya da klavyenin odağını içine taşı; bir bildirim merkezindeki gibi listeye açılır: her bildirim bir öncekinin altında, listenin adını (`title`) ve iki küçük cam butonu taşıyan bir başlığın altında. Daha az göster listeyi yeniden yığına katlar. Öbürü bir çarpıdır; işaretçi üstündeyken Temizle\'ye açılır, o sırada Daha az göster bir oka katlanır; basınca bütün bildirimleri kapatır. Sözcükleri sen çevirirsin (`labels`), `expanded` yığını hep liste tutar, tek bildirimi kalan liste kendiliğinden kapanır. İşaretçi ya da odak yığındayken zamanlayıcılar bekler. Bir bildirim beş saniye sonra gider (`duration`, ms olarak, tek bir bildirimde ya da `createToaster` ile oluşturulan bir toaster\'da; `Infinity` onu tutar). Durduğu kenara ya da hizalandığı uca doğru kaydırılabilir; cam, sayfanın elindeki resminin üstünde parmağı izler. Köşesindeki kapatma düğmesi işaretçi üstündeyken görünür.',
+          'The stack stands at the top right of the screen unless you place it elsewhere (`side`, `align`). Newer toasts come in front: the ones behind stand as tall as the newest, a little smaller each, and show 10 px under it. It looks the same wherever it stands, the newest on top and the rest under it: at the bottom of the screen the stack stands on its place, so the newest is lifted by the ones under it. Press the pile, or move the keyboard\'s focus into it, and it opens into a list, as a notification centre does: each toast under the one before it, below a header with the list\'s name (`title`) and two small glass buttons. The header\'s row only frosts the page behind it, with the toasts\' own blur: no tint, no line and no bend, so the name reads over whatever the list covers. Show less folds the list back into the pile. The other is a cross that opens into Clear while the pointer is on it, as Show less folds into an arrow, and dismisses every toast. The words are yours to translate (`labels`), `expanded` keeps the stack a list, and a list left with one toast closes by itself. The timers wait while the pointer or focus is in the stack. A toast leaves after five seconds (`duration`, in ms, on one toast or on a toaster made with `createToaster`; `Infinity` keeps it). It can be swiped towards the edge it stands on or the end it is aligned to, the glass following the finger over a picture of the page it already has, and the close button in its corner shows while the pointer is on it. However a toast is closed, it goes where it stands, as a notification does: within a seventh of a second what it says blurs away and the glass fades as it grows a little, so the page shows sharp through it before it has gone. A swiped one goes the same way on its way off to the side.',
+          'Yığın, başka bir yere koymadıkça (`side`, `align`) ekranın sağ üstünde durur. Yeni bildirimler öne gelir: arkadakiler en yenisi kadar boyda, her biri biraz daha küçük durur ve onun altından 10 px taşar. Nerede durursa dursun aynı görünür, en yenisi üstte, ötekiler altında: ekranın altında yığın yerinin üstüne oturur, en yeni bildirimi altındakiler yukarı kaldırır. Yığına bas ya da klavyenin odağını içine taşı; bir bildirim merkezindeki gibi listeye açılır: her bildirim bir öncekinin altında, listenin adını (`title`) ve iki küçük cam butonu taşıyan bir başlığın altında. Başlığın satırı arkasındaki sayfayı yalnızca buzlar, bildirimlerin kendi bulanıklığıyla: ton yok, çizgi yok, bükme yok; böylece ad, listenin örttüğü her şeyin üstünde okunur. Daha az göster listeyi yeniden yığına katlar. Öbürü bir çarpıdır; işaretçi üstündeyken Temizle\'ye açılır, o sırada Daha az göster bir oka katlanır; basınca bütün bildirimleri kapatır. Sözcükleri sen çevirirsin (`labels`), `expanded` yığını hep liste tutar, tek bildirimi kalan liste kendiliğinden kapanır. İşaretçi ya da odak yığındayken zamanlayıcılar bekler. Bir bildirim beş saniye sonra gider (`duration`, ms olarak, tek bir bildirimde ya da `createToaster` ile oluşturulan bir toaster\'da; `Infinity` onu tutar). Durduğu kenara ya da hizalandığı uca doğru kaydırılabilir; cam, sayfanın elindeki resminin üstünde parmağı izler. Köşesindeki kapatma düğmesi işaretçi üstündeyken görünür. Bildirim nasıl kapatılırsa kapatılsın, bir bildirimin yaptığı gibi durduğu yerde gider: saniyenin yedide biri içinde yazısı bulanıklaşarak kaybolur, cam da hafifçe büyürken solar; cam daha gitmeden sayfa arkasında net görünür. Kaydırılan bildirim de yana giderken aynı biçimde gider.',
         ),
       },
       h('Types and promises', 'Türler ve promise\'ler'),
@@ -2725,11 +2772,14 @@ import { gatherPage } from '@/components/liquid-glass/glass-gather'
 gatherPage({ x: 640, y: 80 })
 
 // The lean alone, for a page that waits on something it was asked for: you say how far in it is
-// (0 to 1) and when it ends. \`keep\` is left as it is while the page leans in around it.
+// (0 to 1 is a toast's own lean; up to 2 is further in) and when it ends. \`keep\` is left as it
+// is while the page leans in around it. The ripple is yours to run too: where its crest is, as a
+// share of the field (0 to 1), and how strong.
 import { leanPage } from '@/components/liquid-glass/glass-gather'
 
 const page = leanPage({ x: 640, y: 400 }, { keep: button })
 page?.lean(1)
+page?.ripple(0.4, 1)
 page?.end()`,
       },
       h('API reference', 'API referansı'),
@@ -2742,7 +2792,7 @@ page?.end()`,
           { name: 'action', type: '{ label, onAction?, href?, dismiss? }', description: t('On a toast: a button that does something, like Undo. A Promise from `onAction` keeps the toast open until it settles; `href` makes it a link.', 'Bir bildirimde: bir şey yapan bir buton, Geri Al gibi. `onAction`\'dan dönen Promise, sonuçlanana kadar bildirimi açık tutar; `href` onu bağlantı yapar.') },
           { name: 'cancel / dismissible / onDismiss', type: '{ label, onCancel? } / boolean / (details) => void', description: t('On a toast: a button that only dismisses it, whether the visitor can dismiss it (default `true`), and a callback with the reason it closes; `details.cancel()` keeps it.', 'Bir bildirimde: onu yalnızca kapatan bir buton, ziyaretçinin onu kapatıp kapatamayacağı (varsayılan `true`) ve kapanma nedenini veren bir geri çağırma; `details.cancel()` onu tutar.') },
           { name: 'id / type / priority / data', type: "string / ToastType / 'polite' | 'assertive' / unknown", description: t('On a toast: an id of your own (a toast with an id that is showing is updated in place), its type, how it is announced, and anything else for your own rendering.', 'Bir bildirimde: kendi id\'in (gösterilmekte olan bir id\'ye sahip bildirim yerinde güncellenir), türü, nasıl duyurulduğu ve kendi çizimin için başka her şey.') },
-          { name: 'GlassToaster side / align', type: "'top' | 'bottom' / 'start' | 'center' | 'end'", default: "'bottom' / 'center'", description: t('Where the stack stands. Swiping towards the side dismisses a toast and, unless it is centred, so does swiping towards the end it is aligned to.', 'Yığının durduğu yer. Kenara doğru kaydırmak bildirimi kapatır; ortalanmamışsa hizalandığı uca doğru kaydırmak da.') },
+          { name: 'GlassToaster side / align', type: "'top' | 'bottom' / 'start' | 'center' | 'end'", default: "'top' / 'end'", description: t('Where the stack stands: the top right corner by default. On either side the newest is on top and the rest show under it. Swiping towards the side dismisses a toast and, unless it is centred, so does swiping towards the end it is aligned to.', 'Yığının durduğu yer: varsayılan olarak sağ üst köşe. İki kenarda da en yenisi üstte durur, ötekiler altından görünür. Kenara doğru kaydırmak bildirimi kapatır; ortalanmamışsa hizalandığı uca doğru kaydırmak da.') },
           { name: 'GlassToaster gather', type: 'boolean', default: 'true', description: t('The page leans in towards a toast as it arrives, and ripples as it lets go. `false` leaves the page still.', 'Bildirim gelirken sayfa ona doğru içe bükülür, bırakırken dalgalanır. `false` sayfayı yerinde bırakır.') },
           { name: 'GlassToaster maxVisible / expanded', type: 'number / boolean', default: '3 / false', description: t('How many toasts show at once (the rest wait, with their timers stopped), and whether the stack is always a list (its header then has no Show less).', 'Aynı anda kaç bildirimin göründüğü (gerisi zamanlayıcıları durmuş hâlde bekler) ve yığının hep liste olup olmadığı (başlığında o zaman Daha az göster olmaz).') },
           { name: 'GlassToaster title / labels', type: 'ReactNode / { less?: string; clear?: string }', default: "— / { less: 'Show less', clear: 'Clear' }", description: t('The name of the open list, at the start of its header (left out: the two buttons alone), and the words on those buttons, in the page\'s language.', 'Açık listenin adı, başlığının başında (verilmezse yalnızca iki buton) ve o butonların üstündeki sözcükler, sayfanın dilinde.') },
@@ -2767,6 +2817,176 @@ page?.end()`,
           t('F6 moves focus to the newest toast and back, and the pile opens into a list as the keyboard\'s focus comes in; Tab goes through the header\'s buttons, the toasts and their buttons, and Escape dismisses the toast that has focus. The stack stays reachable over a modal dialog.', 'F6 odağı en yeni bildirime ve geri taşır, klavyenin odağı girince yığın listeye açılır; Tab başlığın butonları, bildirimler ve butonları arasında gezer, Escape odaktaki bildirimi kapatır. Yığına kipli bir dialog\'un üstündeyken de ulaşılır.'),
           t('The timers wait while the pointer or focus is in the stack, while the page is hidden and while its window is inactive.', 'İşaretçi ya da odak yığındayken, sayfa gizliyken ve penceresi etkin değilken zamanlayıcılar bekler.'),
           t('With reduced motion the page stays still and a toast only fades. Without WebGL2 it is a plain frosted panel, and the page stays still too.', 'Hareketi azalt açıksa sayfa yerinde kalır ve bildirim yalnızca belirir. WebGL2 yoksa düz, buzlu bir paneldir ve sayfa yine yerinde kalır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'sweep',
+    group: 'components',
+    title: t('Sweep', 'Sweep'),
+    name: 'sweepPage',
+    description: t(
+      'A page that turns behind a band of colour: the page leans in towards where the band will come from while the work runs and is struck further in when it is done, a band crosses the screen, and the next page is there behind it. You choose where the band comes from and what it is coloured with.',
+      'Bir renk bandının ardında dönen sayfa: iş sürerken sayfa bandın geleceği yere doğru içe bükülür, iş bitince bir vuruşla daha da içe oturur, ekrandan bir bant geçer ve sıradaki sayfa onun ardında durur. Bandın nereden geleceğini ve renklerini sen seçersin.',
+    ),
+    verb: t('Turn', 'Dön'),
+    signature: t('A band of colour crosses the screen, and the next page is there behind it.', 'Ekrandan bir renk bandı geçer ve sıradaki sayfa onun ardında durur.'),
+    hero: 'glass-sweep-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('The one step that changes everything on the screen: signing in, paying, opening the product from its landing page.', 'Ekrandaki her şeyi değiştiren tek adım: giriş yapmak, ödemek, ürünü tanıtım sayfasından açmak.'),
+          t('A page that has to wait for something first (a route that loads, a request): the lean is the wait, and the band leaves when it is over.', 'Önce bir şeyi beklemesi gereken sayfa (yüklenen bir rota, bir istek): bükülme bekleyiştir, bekleyiş bitince bant yola çıkar.'),
+          t('The end of a Slide to Confirm: the page starts leaning in while the thumb is still being pulled (`pullPage`).', 'Bir Slide to Confirm\'ün sonu: topuz daha çekilirken sayfa bükülmeye başlar (`pullPage`).'),
+        ],
+        avoid: [
+          t('Every link and every tab: it takes the whole screen for two seconds. Ordinary navigation just navigates.', 'Her bağlantı ve her sekme: iki saniyeliğine bütün ekranı alır. Sıradan gezinme yalnızca gezinir.'),
+          t('Something that changes a part of the page: a Dialog, a Popover or an Accordion opens where it is.', 'Sayfanın bir parçasını değiştiren şeyler: Dialog, Popover ya da Accordion olduğu yerde açılır.'),
+          t('News nobody asked for: that is Toast. Its page leans in the same way, and stays the same page.', 'Kimsenin istemediği haber: o Toast\'tur. Onda da sayfa aynı biçimde bükülür, ama aynı sayfa olarak kalır.'),
+        ],
+      },
+      { type: 'install', item: 'sweep' },
+      {
+        type: 'note',
+        text: t(
+          'Sweep needs no package and is not a React component: it is a function you call. The turn is a view transition (the View Transitions API), and the band and the lean are drawn with WebGL. Where one of them is missing, or with reduced motion on, `sweepPage` plays nothing and returns `false`: turn the page yourself, as the examples do. It brings its own CSS, added to the page on the first sweep.',
+          'Sweep paket istemez ve bir React bileşeni değildir: çağırdığın bir fonksiyondur. Dönüş bir görünüm geçişidir (View Transitions API); bant ve bükülme WebGL ile çizilir. Bunlardan biri yoksa ya da hareketi azalt açıksa `sweepPage` hiçbir şey oynatmaz ve `false` döndürür: örneklerdeki gibi sayfayı kendin çevir. Kendi CSS\'ini getirir; ilk dönüşte sayfaya eklenir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'open.tsx',
+        code: `import { GlassButton } from '@/components/liquid-glass'
+import { sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
+
+function open(button: Element) {
+  const work = router.preloadRoute({ to: '/app' })      // what the page waits on
+  const change = () => router.navigate({ to: '/app' })  // what turns it
+  // false: nothing plays here (reduced motion, no WebGL, no view transitions).
+  if (!sweepPage({ ...sweepFrom(button), work, change })) work.then(change)
+}
+
+<GlassButton onClick={(event) => open(event.currentTarget)}>Open the app</GlassButton>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          '`sweepFrom(control)` gives the sweep what it needs from the control that was pressed: the point the page leans in towards, which is where the band will come from (the place on that side of the screen in line with the control, or the control itself for a ring), and the control itself, which is left as it is while the page leans in. `work` is a promise the page waits on. The page leans in for as long as it takes, a second and a half at the least, and is struck further in when it settles. Then `change` runs, inside a view transition: whatever it does (a navigation, a state update flushed with `flushSync`), the new page has to be there when it returns or resolves. The band crosses, with the old page still ahead of it and the new one behind, and a ripple leaves the control through the old page. The new page takes presses as soon as the band\'s front has left the screen, and a press, a scroll or a key ends the turn at once. One sweep plays at a time, and what was pressed takes no second press until the turn is over (it is `inert` for that long). A `work` that fails lets the page go without turning it.',
+          '`sweepFrom(control)`, dönüşe basılan kontrolden gerekenleri verir: sayfanın bükülerek yöneldiği nokta, yani bandın geleceği yer (ekranın o kenarında kontrolle aynı hizadaki yer; halkada kontrolün kendisi) ve kontrolün kendisi; sayfa bükülürken kontrol olduğu gibi bırakılır. `work`, sayfanın beklediği bir promise\'tir. Sayfa o sürdükçe, en az da bir buçuk saniye boyunca içe bükülür ve iş bitince bir vuruşla daha da içe oturur. Sonra `change` çalışır, bir görünüm geçişinin içinde: ne yaparsa yapsın (bir gezinme, `flushSync` ile hemen işlenen bir durum güncellemesi), döndüğünde ya da sonuçlandığında yeni sayfa orada olmalıdır. Bant geçer; eski sayfa hâlâ önünde, yenisi ardındadır ve kontrolden çıkan bir dalga eski sayfanın içinden geçer. Bandın ön kenarı ekrandan çıkar çıkmaz yeni sayfa basışları alır; bir basış, bir kaydırma ya da bir tuş dönüşü hemen bitirir. Aynı anda tek bir dönüş oynar ve basılan şey, dönüş bitene kadar ikinci bir basış almaz (o süre boyunca `inert` olur). Başarısız olan bir `work`, sayfayı çevirmeden bırakır.',
+        ),
+      },
+      h('Where it comes from, and its colours', 'Geldiği yer ve renkleri'),
+      {
+        type: 'p',
+        text: t(
+          '`from` is where the band comes from: `top` (the default), `bottom`, `left` or `right` send a band across the screen from that side, its ends trailing its middle; `center` opens a ring from under the control instead: the band is drawn around the control, never over it, and the control stays in front until the ring has left it behind. The page leans in towards the same place the band comes from, so the bend and the light are one thing. `colors` is four colours of your own, as hex; `null` is the kit\'s own palette (cyan, blue, indigo, purple). A band given colours is a front with a wake: a pale line at the front, the brightest colour right behind it, and a wake that deepens towards where it came from, with specks of light in it. The four are read from the back of the wake to its front: deep, vivid, light, pale. Give them to one call, or set them once for the whole app on `SWEEP`, the object every sweep reads its defaults from. Choose below and play it: a set fills the four colours, and each of the four can be changed. What you see is what the call under the button gives you.',
+          '`from`, bandın geldiği yerdir: `top` (varsayılan), `bottom`, `left` ya da `right` o kenardan ekranı geçen bir bant gönderir, bandın uçları ortasının gerisinden gelir; `center` ise kontrolün altından açılan bir halkadır: bant kontrolün üstüne değil çevresine çizilir ve halka onu geride bırakana kadar kontrol önde kalır. Sayfa da bandın geldiği yere doğru bükülür: bükülme ile ışık aynı yerden gelir. `colors`, kendi dört rengindir (hex); `null` kitin kendi paletidir (camgöbeği, mavi, çivit, mor). Renk verilen bant, ardında iz bırakan bir cephedir: önde soluk bir çizgi, hemen ardında en parlak renk ve geldiği yere doğru koyulaşan, içinde ışık noktaları taşıyan bir iz. Dört renk izin gerisinden önüne doğru okunur: koyu, canlı, açık, soluk. Bunları tek bir çağrıya ver ya da her dönüşün varsayılanlarını okuduğu `SWEEP` nesnesinde bütün uygulama için bir kez ayarla. Aşağıda seç ve oynat: bir takım dört rengi doldurur, dördünün her biri de değiştirilebilir. Gördüğün, butonun altındaki çağrının verdiğidir.',
+        ),
+      },
+      { type: 'demo', id: 'glass-sweep-options', title: t('Choose a side and four colours, then play it', 'Bir kenar ve dört renk seç, sonra oynat') },
+      {
+        type: 'code',
+        title: 'sweep.ts',
+        code: `import { SWEEP, sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
+
+// From the back of the wake to its front: deep, vivid, light, pale.
+const GREEN = ['#0d4d1e', '#3fae2a', '#86d44a', '#e4f5dc']
+
+// For one call:
+sweepPage({ ...sweepFrom(button, 'left'), colors: GREEN, work, change })
+
+// Or once, for every sweep in the app:
+SWEEP.from = 'left'
+SWEEP.colors = GREEN`,
+      },
+      h('After a slide', 'Bir kaydırmanın ardından'),
+      {
+        type: 'p',
+        text: t(
+          'A Slide to Confirm is pulled before it is confirmed, and the page can lean in with the pull: `pullPage(slider)` draws the page in a little as the thumb goes, and takes it back with the thumb when it is let go early. The `sweepPage` that the slide\'s `onConfirm` calls carries on from where the slide left the page. Give it the slide itself, the element with `role="slider"`. A box around the slide marked `data-sweep-keep` is what the page leans in around, instead of the track alone: a held thumb\'s shadow falls outside the track, and the picture of the page would cut it off there. Something above the control that moves by itself (a marquee) is marked `data-sweep-above`, and the lean stops short of it.',
+          'Bir Slide to Confirm onaylanmadan önce çekilir ve sayfa bu çekişle birlikte bükülebilir: `pullPage(slider)`, topuz ilerledikçe sayfayı biraz içe çeker, topuz erken bırakılırsa onunla birlikte geri verir. Kaydırmanın `onConfirm`\'ünde çağrılan `sweepPage`, sayfayı kaydırmanın bıraktığı yerden devralır. Ona kaydırmanın kendisini ver: `role="slider"` taşıyan elemanı. Kaydırmanın çevresinde `data-sweep-keep` ile işaretli bir kutu varsa sayfa yalnızca rayın değil o kutunun etrafında bükülür: tutulan topuzun gölgesi rayın dışına düşer ve sayfanın resmi onu orada keserdi. Kontrolün üstünde kendi kendine hareket eden bir şey (kayan bir yazı) `data-sweep-above` ile işaretlenir; bükülme ona varmadan durur.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'hero.tsx',
+        code: `import { useEffect, useRef } from 'react'
+
+import { GlassSlideToConfirm } from '@/components/liquid-glass'
+import { pullPage, sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
+
+const slide = useRef<HTMLDivElement>(null)
+const slider = () => slide.current?.querySelector('[role="slider"]')
+
+// The page leans in as the thumb is pulled. What it returns stops it.
+useEffect(() => {
+  const control = slider()
+  if (control) return pullPage(control)
+}, [])
+
+const open = () => {
+  const work = router.preloadRoute({ to: '/app' })
+  const change = () => router.navigate({ to: '/app' })
+  const control = slider()
+  if (!control || !sweepPage({ ...sweepFrom(control), work, change })) work.then(change)
+  return work  // the slide shows its spinner until then
+}
+
+// Room for the thumb's shadow: the page leans in around this box.
+<div ref={slide} data-sweep-keep="" className="rounded-[80px] px-8 pt-3 pb-16">
+  <GlassSlideToConfirm onConfirm={open}>Slide to open</GlassSlideToConfirm>
+</div>`,
+      },
+      h('The numbers', 'Sayılar'),
+      {
+        type: 'p',
+        text: t(
+          'Everything else about the turn is a number on `SWEEP`, read as each sweep begins: how long the page leans in (`gather`), how far in it waits and how far the blow takes it (`hold`, `strike`), the ripple that leaves the control (`ripple`, `rippleRun`), how long the page takes to let go and the band to cross (`release`, `run`), how narrow and how curved the band is (`tight`, `curve`), its brightness on a light page and on a dark one (`brightness`, `dim`), the wake a band with colours of its own leaves, the line at its front and the specks of light in it (`wake`, `line`, `dots`; with `wake` at 0 that band is a crest like the palette\'s, its four colours run into one another), and how far a slide draws the page in (`drag`). Each is described in `glass-sweep.ts`. They are tuned together: change one at a time, and leave them alone if the turn already looks right. The motion is ported from glimm (glimm.dev, MIT); what was taken and what is different is written at the top of the file.',
+          'Dönüşün geri kalan her şeyi `SWEEP` üzerindeki bir sayıdır ve her dönüş başlarken okunur: sayfanın ne kadar sürede büküldüğü (`gather`), beklerken ne kadar içeride durduğu ve vuruşun onu nereye götürdüğü (`hold`, `strike`), kontrolden çıkan dalga (`ripple`, `rippleRun`), sayfanın bırakılma ve bandın geçiş süresi (`release`, `run`), bandın darlığı ve kavisi (`tight`, `curve`), açık ve koyu sayfadaki parlaklığı (`brightness`, `dim`), kendi renkleriyle gelen bir bandın bıraktığı iz, önündeki çizgi ve içindeki ışık noktaları (`wake`, `line`, `dots`; `wake` 0 iken o bant da paletinki gibi bir tepedir, dört rengi birbirine karışır) ve bir kaydırmanın sayfayı ne kadar içe çektiği (`drag`). Her biri `glass-sweep.ts` içinde anlatılır. Birlikte ayarlanmışlardır: birer birer değiştir, dönüş zaten doğru görünüyorsa dokunma. Hareket glimm\'den (glimm.dev, MIT) taşındı; neyin alındığı ve neyin farklı olduğu dosyanın başında yazar.',
+        ),
+      },
+      h('A turn of its own', 'Kendi sayılarıyla bir dönüş'),
+      {
+        type: 'p',
+        text: t(
+          'One turn in an app can differ from the rest without touching `SWEEP`: `tune` takes any of its numbers for that call alone. This site\'s theme switch is such a turn. It is glimm\'s "Toggle the theme" (glimm.dev/demos/theme, MIT), with that demo\'s numbers: the page leans in all the way in 620 ms with nothing to wait on, the theme changes, and a narrower band takes 2.7 s to come down, with the new theme behind it. A `hold` that is no less than `strike` leaves nothing for a blow: the page then softens and the band comes up to strength with the lean itself. Two numbers exist for a turn like this one, and are off by default. `soft` lets the old page run into the new one under the band (in half-widths of the band, either side of its crest; 0 cuts the old page along the crest), which a turn between a light page and a dark one needs: a cut shows as a line there. `dusk` darkens the rest of the page a little while it leans in. `palette` is the cosine palette the band reads when `colors` is `null`.',
+          'Bir uygulamadaki tek bir dönüş, `SWEEP`\'e dokunmadan ötekilerden farklı olabilir: `tune`, o sayılardan dilediğini yalnızca o çağrı için alır. Bu sitenin tema düğmesi böyle bir dönüştür. glimm\'in "Toggle the theme" demosudur (glimm.dev/demos/theme, MIT), o demonun sayılarıyla: sayfa beklenecek bir iş olmadan 620 ms\'de sonuna kadar içe bükülür, tema değişir ve daha dar bir bant 2,7 saniyede aşağı iner; ardında yeni tema durur. `strike`\'tan küçük olmayan bir `hold`, vuruşa yer bırakmaz: o zaman sayfa bükülürken yumuşar ve bant da gücüne bükülmeyle birlikte ulaşır. Böyle bir dönüş için iki sayı daha var; ikisi de varsayılan olarak kapalıdır. `soft`, eski sayfanın bandın altında yenisine karışmasını sağlar (bandın yarı genişliği cinsinden, tepesinin iki yanında; 0 eski sayfayı tepe boyunca keser); açık bir sayfayla koyu bir sayfa arasındaki dönüş buna ihtiyaç duyar, çünkü orada kesik bir çizgi olarak görünür. `dusk`, sayfa bükülürken geri kalanını biraz karartır. `palette`, `colors` `null` iken bandın okuduğu kosinüs paletidir.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'theme.ts',
+        code: `import { sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
+
+// glimm's theme demo: a quick lean with no blow, a narrow band, a soft edge.
+const TURN = { gather: 620, hold: 1, strike: 1, snap: 440, release: 220, run: 2700, tight: 28, curve: 0.12, alpha: 1.1, brightness: 1.15, dim: 1.15, swell: 0.15, tones: 0, soft: 1.2, dusk: 0.09 }
+
+function turnTheme(next: 'light' | 'dark', button: Element) {
+  const change = () => document.documentElement.setAttribute('data-theme', next)
+  if (!sweepPage({ ...sweepFrom(button, 'top'), tune: TURN, work: Promise.resolve(), change })) change()
+}`,
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'sweepPage(options)', type: '(options) => boolean', description: t('Turns the page behind a band. Returns `false` when nothing plays (reduced motion, no WebGL, no view transitions, a hidden page, or a sweep already on the screen): `change` is not called then.', 'Sayfayı bir bandın ardında çevirir. Hiçbir şey oynamadığında `false` döndürür (hareketi azalt, WebGL yok, görünüm geçişi yok, gizli sayfa ya da ekranda zaten bir dönüş var): o zaman `change` çağrılmaz.') },
+          { name: 'work', type: 'Promise<unknown>', description: t('What the page waits on. It leans in for as long as this takes (`SWEEP.gather` ms at the least), and the band leaves when it settles. If it rejects, the page is let go and nothing turns.', 'Sayfanın beklediği şey. Bu sürdükçe (en az `SWEEP.gather` ms) sayfa içe bükülür, sonuçlanınca bant yola çıkar. Reddedilirse sayfa bırakılır ve hiçbir şey dönmez.') },
+          { name: 'change', type: '() => unknown', description: t('Turns the page. It runs inside the view transition, so what it returns is waited for, 200 ms at most: a page that takes longer is not held under a still picture, and the band runs over it once it is there.', 'Sayfayı çevirir. Görünüm geçişinin içinde çalışır; döndürdüğü şey en çok 200 ms beklenir: daha uzun süren bir sayfa donmuş bir resmin altında bekletilmez, bant o geldiğinde üzerinden geçer.') },
+          { name: 'from', type: "'top' | 'bottom' | 'left' | 'right' | 'center'", default: 'SWEEP.from (top)', description: t('Where the band comes from: a side of the screen, or `center`, a ring that opens from `at`, from under the control.', 'Bandın geldiği yer: ekranın bir kenarı ya da `center`, yani `at` noktasından, kontrolün altından açılan bir halka.') },
+          { name: 'colors', type: 'string[] | null', default: 'SWEEP.colors (null)', description: t('Four colours of your own (hex), read from the back of the band\'s wake to its front: deep, vivid, light, pale. `null` is the kit\'s palette.', 'Kendi dört rengin (hex); bandın izinin gerisinden önüne doğru okunur: koyu, canlı, açık, soluk. `null` kitin paletidir.') },
+          { name: 'at', type: '{ x: number; y: number }', description: t('The point of the viewport the page leans in towards, in CSS px. `sweepFrom` gives where the band comes from: the place on that side of the screen in line with the control, or the control\'s middle for `center`.', 'Sayfanın bükülerek yöneldiği nokta, görünüm alanında, CSS px. `sweepFrom` bandın geldiği yeri verir: ekranın o kenarında kontrolle aynı hizadaki yer, `center` için kontrolün ortası.') },
+          { name: 'keep', type: 'Element', description: t('The element that was pressed: it is left as it is, live, while the page leans in around it, and takes no press until the turn is over. `sweepFrom` gives the control, or the box around it marked `data-sweep-keep`.', 'Basılan eleman: sayfa etrafında bükülürken olduğu gibi, canlı bırakılır ve dönüş bitene kadar basış almaz. `sweepFrom` kontrolü ya da çevresindeki `data-sweep-keep` ile işaretli kutuyu verir.') },
+          { name: 'under', type: 'Element', default: 'keep', description: t('What a ring (`center`) comes out from under: the band is drawn around it, and it stays in front until the ring has left it behind. `sweepFrom` gives the control itself.', 'Bir halkanın (`center`) altından çıktığı şey: bant onun çevresine çizilir ve halka onu geride bırakana kadar önde kalır. `sweepFrom` kontrolün kendisini verir.') },
+          { name: 'span', type: 'number', description: t('How far the lean reaches, in CSS px. Default: the shorter side of the screen. `sweepFrom` stops it short of anything above the control marked `data-sweep-above`.', 'Bükülmenin ne kadar uzağa vardığı, CSS px. Varsayılan: ekranın kısa kenarı. `sweepFrom` onu, kontrolün üstünde `data-sweep-above` ile işaretli şeylere varmadan durdurur.') },
+          { name: 'above', type: 'number', description: t('A line of the viewport the lean does not reach above, in CSS px from its top: what runs by itself up there (a marquee) is left alone. `sweepFrom` gives the bottom of anything above the control marked `data-sweep-above`.', 'Bükülmenin üstüne çıkmadığı çizgi, görünüm alanının tepesinden CSS px: orada kendi kendine hareket eden şey (kayan bir yazı) olduğu gibi bırakılır. `sweepFrom`, kontrolün üstünde `data-sweep-above` ile işaretli şeylerin alt kenarını verir.') },
+          { name: 'tune', type: 'Partial<typeof SWEEP>', description: t('Numbers of `SWEEP` for this turn alone (see "A turn of its own"). `from` and `colors` win over it.', '`SWEEP` sayılarından yalnızca bu dönüş için geçerli olanlar ("Kendi sayılarıyla bir dönüş" bölümüne bak). `from` ve `colors` ondan önce gelir.') },
+          { name: 'sweepFrom(control, from?)', type: '(Element, from?) => { at, keep, under, span, above, from }', description: t('What a sweep from a control is given, ready to spread into `sweepPage`. The point is where the band comes from: on a side, the place of that side in line with the control; with `center`, the control\'s middle, or for a slide the far end of its track, where the slide ended.', 'Bir kontrolden başlayan dönüşe verilecekler, `sweepPage`\'e yayılmaya hazır. Nokta bandın geldiği yerdir: bir kenarda, o kenarın kontrolle aynı hizadaki yeri; `center` ile kontrolün ortası, bir kaydırmada ise rayın uzak ucu, yani kaydırmanın bittiği yer.') },
+          { name: 'pullPage(slider, from?)', type: '(Element, from?) => () => void', description: t('The page leans in as a slide is pulled, before its sweep; `slider` is the element with `role="slider"`. Returns what stops it.', 'Sayfa, dönüşten önce, kaydırma çekilirken bükülür; `slider`, `role="slider"` taşıyan elemandır. Bunu durduran fonksiyonu döndürür.') },
+          { name: 'SWEEP', type: 'object', description: t('The defaults every sweep reads as it begins: `from`, `colors`, and the numbers of the turn (see above).', 'Her dönüşün başlarken okuduğu varsayılanlar: `from`, `colors` ve dönüşün sayıları (yukarıya bak).') },
         ],
       },
     ],
@@ -2805,6 +3025,195 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 export const RELEASES: Release[] = [
+  {
+    version: '3.0.0',
+    date: '2026-12-03',
+    title: t('Sweep: a page turns behind a band of colour.', 'Sweep: sayfa bir renk bandının ardında dönüyor.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'sweep',
+        text: t(
+          'Sweep is the turn of this site\'s landing page, now yours: `sweepPage()` in `glass-sweep.ts`. The page leans in while the work runs and is struck further in when it is done; a band of colour crosses the screen, and the next page is there behind it. You choose where the band comes from (`from`: a side of the screen, or `center`, a ring from under the control) and what it is coloured with (`colors`: four of your own, or the kit\'s palette), for one call or for the whole app on `SWEEP`. The page leans in towards the place the band comes from, so the bend and the light are one thing. A band given colours is a front with a wake: a pale line at the front, the brightest colour right behind it, a wake that deepens towards where it came from, and specks of light in it; the four are read from the back of the wake to its front (deep, vivid, light, pale), and `SWEEP.wake = 0` makes it a crest like the palette\'s. The docs page has both to try: choose a side, start from one of six sets of colours or change each of the four, play, and copy the call. `pullPage()` lets the page lean in while a Slide to Confirm is still being pulled. What was pressed takes no second press until the turn is over. It needs no package, brings its own CSS, and plays nothing under reduced motion, without WebGL or without view transitions.',
+          'Sweep bu sitenin ana sayfasındaki dönüş; artık senin: `glass-sweep.ts` içindeki `sweepPage()`. İş sürerken sayfa içe bükülür, iş bitince bir vuruşla daha da içe oturur; ekrandan bir renk bandı geçer ve sıradaki sayfa onun ardında durur. Bandın nereden geleceğini (`from`: ekranın bir kenarı ya da `center`, kontrolün altından açılan bir halka) ve renklerini (`colors`: kendi dört rengin ya da kitin paleti) sen seçersin; tek bir çağrı için ya da `SWEEP` üzerinde bütün uygulama için. Sayfa bandın geldiği yere doğru bükülür: bükülme ile ışık aynı yerden gelir. Renk verilen bant, ardında iz bırakan bir cephedir: önde soluk bir çizgi, hemen ardında en parlak renk, geldiği yere doğru koyulaşan bir iz ve içinde ışık noktaları; dört renk izin gerisinden önüne doğru okunur (koyu, canlı, açık, soluk), `SWEEP.wake = 0` ise onu paletinki gibi bir tepe yapar. Doküman sayfasında ikisi de denenebiliyor: bir kenar seç, altı renk takımından biriyle başla ya da dört rengin her birini değiştir, oynat ve çağrıyı kopyala. `pullPage()`, bir Slide to Confirm daha çekilirken sayfanın bükülmeye başlamasını sağlar. Basılan şey, dönüş bitene kadar ikinci bir basış almaz. Paket istemez, kendi CSS\'ini getirir; hareketi azalt açıkken, WebGL ya da görünüm geçişi yokken hiçbir şey oynatmaz.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'sweep',
+        text: t(
+          'One turn can differ from the rest: `sweepPage` takes `tune`, any of `SWEEP`\'s numbers for that call alone. Two of them are for such a turn and off by default: `soft`, which lets the old page run into the new one under the band instead of being cut along the crest, and `dusk`, which darkens the page a little while it leans in. A lean that goes all the way in while it waits (`hold` no less than `strike`) softens and brings the band up to strength as it goes. However far the lean reaches, it stays under whatever is marked `data-sweep-above` (`above`).',
+          'Tek bir dönüş ötekilerden farklı olabilir: `sweepPage` `tune` alır; `SWEEP` sayılarından dilediğin, yalnızca o çağrı için. Bunlardan ikisi böyle bir dönüş içindir ve varsayılan olarak kapalıdır: `soft`, eski sayfanın tepe boyunca kesilmek yerine bandın altında yenisine karışmasını sağlar; `dusk`, sayfa bükülürken onu biraz karartır. Beklerken sonuna kadar içe giren bir bükülme (`hold`, `strike`\'tan küçük değilse) giderken yumuşar ve bandı da gücüne ulaştırır. Bükülme ne kadar uzağa varırsa varsın `data-sweep-above` ile işaretli şeyin altında kalır (`above`).',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'action-button',
+        also: ['sweep'],
+        text: t(
+          'Action Button takes `sweep`, for the one action that changes everything on the screen (Publish, Pay, Sign in). The page leans in towards where the band will come from while the action runs, the button showing its pending label and spinner meanwhile; on the success a band of colour crosses the screen, and behind it the button has landed and the page is the next one. It is Sweep called from the button: `onAction` is the work, `sweep.change` what turns the page, `from` and `colors` as on Sweep. Where no sweep can play the button behaves as before. The page\'s lean now follows the control it leaves alone, so a button whose label grows while the page leans in is never covered.',
+          'Action Button artık `sweep` alıyor; ekrandaki her şeyi değiştiren tek eylem için (Yayınla, Öde, Giriş yap). Eylem sürerken sayfa bandın geleceği yere doğru içe bükülür, buton da bu sırada bekleme etiketini ve döner simgesini gösterir; başarıyla birlikte ekrandan bir renk bandı geçer ve onun ardında buton yerine oturmuş, sayfa da sıradaki sayfa olmuştur. Bu, butondan çağrılan Sweep\'tir: `onAction` iştir, `sweep.change` sayfayı çeviren şeydir, `from` ve `colors` Sweep\'teki gibidir. Dönüşün oynayamadığı yerde buton eskisi gibi davranır. Sayfanın bükülmesi artık dışarıda bıraktığı kontrolü izliyor; böylece sayfa bükülürken etiketi uzayan bir butonun üstü hiç örtülmüyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'This site\'s landing page turns with it. The slide draws the page in a fifth of the way as it is pulled, not all of it, so that the lean has somewhere left to go; when the slide ends a ring opens from where it ended, in four warm colours, and leaves its colour on the edges of the screen for a moment as it passes. It is Sweep with `from: \'center\'`, `colors` and three numbers of its own (`edge`, `tones`, `linger`) given to that one call. Its styles left the site\'s stylesheet for the kit\'s file.',
+          'Bu sitenin ana sayfası da onunla dönüyor. Kaydırma çekilirken sayfayı tümüyle değil beşte bir oranında içe çeker; böylece bükülmenin gidecek yeri kalır. Kaydırma bitince, bittiği yerden dört sıcak renkte bir halka açılır ve geçerken rengini bir an ekranın kenarlarında bırakır. Bu, o tek çağrıya `from: \'center\'`, `colors` ve kendine ait üç sayı (`edge`, `tones`, `linger`) verilmiş Sweep\'tir. Stilleri de sitenin stil dosyasından kitin dosyasına taşındı.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'This site\'s theme switch turns the theme behind a band: it is glimm\'s "Toggle the theme" demo (glimm.dev, MIT), played by Sweep with that demo\'s numbers and its two palettes, one on the way to dark and one on the way to light. With reduced motion on, the theme changes at once, as before.',
+          'Bu sitenin tema düğmesi temayı bir bandın ardında çeviriyor: glimm\'in "Toggle the theme" demosu (glimm.dev, MIT); Sweep onu o demonun sayılarıyla ve iki paletiyle oynatıyor, biri koyuya, biri açığa giderken. Hareketi azalt açıkken tema eskisi gibi hemen değişir.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'sweep',
+        also: ['toast'],
+        text: t(
+          'A band centred on a control near a side of a tall screen changed its width along a line; it now runs on evenly. An icon drawn for the first time was missing from the picture of a page that leans in (Sweep, and a toast\'s arrival); the picture is taken again as soon as the icon is there.',
+          'Dar ve uzun bir ekranda, kenara yakın bir kontrole göre ortalanan bant bir çizgi boyunca genişlik değiştiriyordu; artık kesintisiz ilerliyor. İlk kez çizilen bir simge, içe bükülen sayfanın resminde eksik kalıyordu (Sweep\'te ve bir bildirimin gelişinde); simge hazır olur olmaz resim yeniden alınıyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.4.8',
+    date: '2026-12-03',
+    title: t('Toast: at the top right, and the same stack at the bottom.', 'Toast: sağ üstte, altta da aynı yığın.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'Toasts now arrive at the top right of the screen: `GlassToaster` stands at `side="top"` and `align="end"` unless you say otherwise (it stood at the middle of the bottom edge; `side="bottom" align="center"` keeps it there).',
+          'Bildirimler artık ekranın sağ üstünden geliyor: `GlassToaster`, aksini söylemedikçe `side="top"` ve `align="end"` ile durur (önceden alt kenarın ortasındaydı; `side="bottom" align="center"` onu orada tutar).',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'A stack at the bottom of the screen now looks as it does at the top: the newest toast on top and the ones behind it showing 10 px under it, where they used to show over it. The pile stands on its place, so the newest is lifted by the ones under it and nothing reaches past the gap to the edge. Opened, the list reads downwards too, under its header: the newest first, the rest below. The header follows the list as toasts come and go and stays where it was while a list is cleared, a toast on its way out keeps its place, and Show less folds into an arrow that points down, towards the pile.',
+          'Ekranın altındaki yığın artık üstteki gibi görünüyor: en yeni bildirim üstte, arkasındakiler onun altından 10 px taşıyor; önceden üstünden taşıyorlardı. Yığın yerinin üstüne oturuyor: en yeni bildirimi altındakiler yukarı kaldırıyor ve hiçbir şey kenardaki boşluğa taşmıyor. Açılınca liste de başlığının altında aşağı doğru okunuyor: önce en yenisi, altında ötekiler. Başlık, bildirimler gelip giderken listeyi izliyor ve liste temizlenirken olduğu yerde kalıyor; giden bildirim yerini koruyor, Daha az göster de yığına doğru, aşağı bakan bir oka katlanıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'The header of an open list now stands on a row that frosts the page behind it, with the blur the toasts and Dialog\'s pane have (10.25 px, set by `blur`): a row 44 px tall with round ends and nothing else of glass, no tint, no line, no bend, no light and no shadow. The list\'s name reads on it over text and colour, in the tone of the page.',
+          'Açık listenin başlığı artık arkasındaki sayfayı buzlayan bir satırın üstünde duruyor; bulanıklık, bildirimlerin ve Dialog panosunun bulanıklığı (10,25 px, `blur` ile ayarlanır): 44 px boyunda, uçları yuvarlak bir satır ve camdan başka hiçbir şey taşımıyor; ton yok, çizgi yok, bükme yok, ışık yok, gölge yok. Listenin adı, sayfanın tonunda, yazının ve rengin üstünde okunuyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'toast',
+        text: t(
+          'On a page that sets `interpolate-size: allow-keywords` (this site does), the toasts behind the newest were measured as tall as the newest: after a one-line toast arrived, the two-line toasts behind it stood cut to its height in the open list, their text against the edge, and a short toast behind a tall one stood too tall. UI SDK measures a toast by setting its height to `auto` for a moment; with that setting the toast\'s height began a transition towards `auto`, and what was read was the height it started from. The stack now keeps `interpolate-size: numeric-only` for itself, so every toast is measured at its own height.',
+          '`interpolate-size: allow-keywords` kullanan bir sayfada (bu site kullanıyor) en yeni bildirimin arkasındakiler onun boyunda ölçülüyordu: tek satırlık bir bildirim gelince arkasındaki iki satırlık bildirimler açık listede onun boyuna kesiliyor, yazıları kenara yapışıyordu; uzun bir bildirimin arkasındaki kısa bildirim de fazla uzun duruyordu. UI SDK bir bildirimi, boyunu bir an için `auto` yaparak ölçüyor; o ayarla bildirimin boyu `auto`ya doğru bir geçişe başlıyor ve okunan değer geçişin başladığı boy oluyordu. Yığın artık kendi içinde `interpolate-size: numeric-only` tutuyor; her bildirim kendi boyunda ölçülüyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'The Save Children band above the header now stands on the landing page only; the docs, the changelog and the sponsors page begin with the header.',
+          'Başlığın üstündeki Çocukları kurtar bandı artık yalnızca ana sayfada duruyor; doküman, sürüm notları ve sponsorlar sayfası başlıkla başlıyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.4.7',
+    date: '2026-12-03',
+    title: t('The landing page: nothing of the old page stays behind the band.', 'Ana sayfa: bandın ardında eski sayfadan bir şey kalmıyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        text: t(
+          'After the band had crossed, the landing page\'s text could stay on the docs for about half a second, unbending as it faded. The turn ends once the band\'s front has left the screen, while the page\'s lean, which is a picture of the landing page, was kept until the page had been let go: only the turn\'s cut kept the docs clear of it. It showed whenever the page was let go over longer than the band takes to cross, as it now is. The lean ends with the turn now: when the band has crossed, on a press, a scroll or a key that ends it early, and when the docs arrive late.',
+          'Bant geçtikten sonra ana sayfanın yazısı dokümanın üstünde yarım saniye kadar kalabiliyor, düzelerek soluyordu. Dönüş, bandın ön kenarı ekrandan çıkınca bitiyor; sayfanın bükülmesi ise ana sayfanın bir resmi ve sayfa bırakılana kadar tutuluyordu: dokümanı ondan yalnızca dönüşün kesimi koruyordu. Sayfa, bandın geçişinden uzun sürede bırakıldığında görünüyordu; şimdi öyle bırakılıyor. Bükülme artık dönüşle birlikte bitiyor: bant geçtiğinde, dönüşü erken bitiren bir basışta, kaydırmada ya da tuşta ve doküman geç geldiğinde.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'The turn has new numbers, tuned by hand. The slide draws the page in, late in the pull and soft around the slide, and the page no longer stands still once the slide has ended: it goes on leaning in for the second and a half it waits, is struck further in when the docs are there (a sixth of a second), and as the band comes a ripple leaves the slide through the landing page. The page is let go over 1.2 s while the band crosses in 1.7 s. The band is wider and brighter, and its ends trail further behind its middle.',
+          'Dönüşün sayıları elle yeniden ayarlandı. Kaydırma sayfayı içe çekiyor, çekişin sonuna doğru ve kaydırmanın çevresinde yumuşayarak; kaydırma bitince de sayfa artık yerinde durmuyor: beklediği bir buçuk saniye boyunca bükülmeyi sürdürüyor, doküman hazır olunca bir vuruşla daha da içe oturuyor (saniyenin altıda biri) ve bant gelirken kaydırmadan çıkan bir dalga ana sayfanın içinden geçiyor. Bant 1,7 saniyede geçerken sayfa 1,2 saniyede bırakılıyor. Bant daha geniş ve daha parlak; uçları ortasının daha gerisinden geliyor.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'toast',
+        text: t(
+          '`leanPage`, the lean alone in `glass-gather.ts`, can go further and can ripple. `lean()` takes up to 2 (1 is as far as a toast draws the page in), and `ripple(along, strength)` places the crest of the ripple yourself: how far out of the point it is, as a share of the field, and how strong. A toast\'s own lean is as it was.',
+          '`glass-gather.ts` içindeki yalın bükülme `leanPage` artık daha ileri gidebiliyor ve dalga da çıkarabiliyor. `lean()` 2\'ye kadar değer alıyor (1, bir bildirimin sayfayı çektiği kadardır); `ripple(along, strength)` ise dalganın tepesini senin yerleştirmeni sağlıyor: noktadan ne kadar uzakta olduğunu alanın payı olarak, bir de gücünü veriyorsun. Bildirimin kendi bükülmesi olduğu gibi duruyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.4.6',
+    date: '2026-12-03',
+    title: t('Slide to Confirm: the label shimmers.', 'Slide to Confirm: etiket ışıldıyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'slide-to-confirm',
+        text: t(
+          'The label of the slide is now dim, and a band of light crosses it from left to right every two seconds (motion-primitives\' Text Shimmer at its defaults: light grey to black on a light page, grey to white on a dark one). It shimmers at rest and goes on while the thumb is dragged: the clear glass bends the band with the label it passes, and the fill covers both behind the thumb, where the label is written on it as before. It stops once the track has drawn in around the thumb, and does not run on an error, on a disabled slide, while the slide is out of view, or with reduced motion (the label is then plain, as it was). The reference moves a gradient clipped to the text, which a browser paints again on every frame; here the lit label lies under a mask shaped like the band, and the two move against each other, so only two transforms are animated, which a browser can run without painting anything again. The glass\'s picture of the track cannot see a mask, so the band is painted into it by hand, and that picture is taken on every frame while the glass is held clear over the label. No new dependency. `shimmer={false}` leaves the label plain.',
+          'Kaydırmanın etiketi artık soluk duruyor ve üzerinden iki saniyede bir soldan sağa bir ışık bandı geçiyor (motion-primitives\'in Text Shimmer\'ı, varsayılan değerleriyle: açık sayfada açık griden siyaha, koyu sayfada griden beyaza). Etiket dururken de, topuz sürüklenirken de ışıldıyor: berrak cam, üstünden geçtiği etiketle birlikte bandı da büküyor; topuzun arkasında dolgu ikisini de örtüyor ve etiket orada eskisi gibi dolgunun üstünde yazıyor. Ray topuzun çevresine çekilince ışıltı duruyor; hata yazısında, devre dışı kaydırmada, kaydırma görünür değilken ve hareketi azalt açıkken çalışmıyor (etiket o zaman eskisi gibi düz). Referans, yazıya kırpılmış bir geçişi kaydırıyor; tarayıcı bunu her karede yeniden boyuyor. Burada aydınlık etiket, bant biçiminde bir maskenin altında duruyor ve ikisi birbirine karşı hareket ediyor; yalnızca iki transform canlanıyor, tarayıcı bunu hiçbir şeyi yeniden boyamadan yürütebiliyor. Camın ray resmi maskeyi göremediği için bant o resme elle çiziliyor; cam etiketin üstünde berrak tutulduğu sürece resim her karede yeniden alınıyor. Yeni bağımlılık yok. `shimmer={false}` etiketi düz bırakır.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.4.5',
+    date: '2026-12-03',
+    title: t('Toast: a toast no longer widens the page on a phone.', 'Toast: bildirim telefonda sayfayı artık genişletmiyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'toast',
+        text: t(
+          'On an iPhone a toast made the page wider than the screen for as long as it stood there: the toast came out wider than it should, and the picture the page leans in with sat a few pixels off the page under it. The toast\'s glass kept its canvas\'s width to steps of 128 px, as glass that grows sideways does, and the columns it had to spare reached past the right edge of the screen (17 px on a screen 375 px wide). iOS counts that into the width of the page, even from what is pinned to the viewport. A toast keeps its width, so its canvas now ends 8 px past it (GlassLayer\'s `slack` takes `fixedWidth` for glass like this), which is also that much less to draw. The stack is its own layout too (`contain: layout`): a toast that lands a little larger than its size, or is swiped off to the side, is no part of the page\'s width either.',
+          'iPhone\'da bir bildirim, durduğu sürece sayfayı ekrandan geniş yapıyordu: bildirim olması gerekenden geniş çıkıyor, sayfanın içe büküldüğü resim de altındaki sayfadan birkaç piksel kayık duruyordu. Bildirimin camı, yana doğru büyüyen camlar gibi tuvalinin genişliğini 128 px\'lik adımlarda tutuyordu ve yedekte kalan sütunlar ekranın sağ kenarını aşıyordu (375 px genişliğindeki bir ekranda 17 px). iOS bunu, görüntü alanına sabitlenmiş bir şeyden gelse bile sayfanın genişliğine sayıyor. Bildirimin genişliği değişmiyor; tuvali artık ondan 8 px ötede bitiyor (GlassLayer\'ın `slack` değeri böyle camlar için `fixedWidth` alıyor), çizilecek alan da o kadar küçüldü. Yığın artık kendi yerleşimi de (`contain: layout`): boyundan biraz büyük konan ya da yana kaydırılıp atılan bir bildirim de sayfanın genişliğine katılmıyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.4.4',
+    date: '2026-12-03',
+    title: t('Toast: a toast goes where it stands.', 'Toast: bildirim durduğu yerde gidiyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'A toast that is closed no longer shrinks as it fades. It goes where it stands, as a notification does when its cross is pressed: within a seventh of a second what it says blurs away (10 px, and already a fifth of that on the first frame), and the glass fades as it grows to 103% of its size, so the page shows sharp through it before it has gone. The cross in its corner is gone on that first frame. Every toast goes this way: closed from its corner or with one of its buttons, left by itself, or cleared with the list; one that is swiped away does too, on its way off to the side. With reduced motion it only fades.',
+          'Kapatılan bildirim artık solarken küçülmüyor. Çarpısına basılan bir bildirimin yaptığı gibi durduğu yerde gidiyor: saniyenin yedide biri içinde yazısı bulanıklaşarak kayboluyor (10 px; daha ilk karede bunun beşte biri), cam da boyunun %103\'üne büyürken soluyor; cam daha gitmeden sayfa arkasında net görünüyor. Köşedeki çarpı o ilk karede kayboluyor. Her bildirim böyle gidiyor: köşesinden ya da butonlarından biriyle kapatılan, kendiliğinden giden, listeyle birlikte temizlenen; kaydırılan da yana giderken aynı biçimde. Hareketi azalt açıksa yalnızca soluyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.4.3',
+    date: '2026-12-02',
+    title: t('The landing page: the page leans in as the slide is pulled.', 'Ana sayfa: kaydırma çekilirken sayfa bükülmeye başlıyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'The landing page no longer waits for the slide to reach the end before it leans in. The page is drawn in towards the slide as the thumb is pulled, further the further it goes, and goes back with the thumb when it is let go early; at the end of the track the turn takes the lean from where the slide left it. One picture of the page is taken for a pull, as the thumb first moves. The slide is left out of that picture now: its spinner, which turns unseen all the time, had the picture taken again every 120 ms while the page waited for the docs.',
+          'Ana sayfa artık bükülmek için kaydırmanın sona varmasını beklemiyor. Topuz çekildikçe sayfa kaydırmaya doğru toplanıyor, topuz ilerledikçe daha çok; erken bırakılırsa topuzla birlikte geri dönüyor. Rayın sonunda dönüş, bükülmeyi kaydırmanın bıraktığı yerden devralıyor. Bir çekiş için sayfanın tek resmi alınıyor, topuz ilk kıpırdadığında. Kaydırma artık o resmin dışında: hiç görünmeden sürekli dönen döner simgesi, sayfa dokümanı beklerken resmi 120 ms\'de bir yeniden aldırıyordu.',
+        ),
+      },
+    ],
+  },
   {
     version: '2.4.2',
     date: '2026-12-02',

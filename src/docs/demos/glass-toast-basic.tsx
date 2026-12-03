@@ -21,7 +21,7 @@ const NEWS = [
   { title: 'Invoice sent', description: 'Inès Moreau · $240.00', action: 'View' },
 ]
 
-// Press it: at the bottom of the screen the page leans in, a toast comes up out of it and a
+// Press it: at the top right of the screen the page leans in, a toast comes up out of it and a
 // ripple runs out as the page lets go. Press again and the toasts pile up behind the newest.
 // Press the pile and it opens into a list under its header: Show less folds it back, and the
 // cross opens into Clear under the pointer. Swipe a toast down, close it from its

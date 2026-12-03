@@ -3,14 +3,17 @@ import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 import { GlassButton, GlassSlideToConfirm } from '@/components/liquid-glass'
-import { GATHER } from '@/components/liquid-glass/glass-gather'
-import { SWEEP, sweepPage, type SweepFrom } from '#/site/sweep'
+import { SWEEP, pullPage, sweepFrom, sweepPage, type SweepFrom } from '@/components/liquid-glass/glass-sweep'
+import { LANDING_TURN } from '#/site/landing-turn'
 
 // Development only (a 404 in production): the landing page's turn, tuned by hand. The controls
-// write the site's own object, SWEEP in src/site/sweep.ts: where the band comes from, its
-// colours, its times and its shape. Two pages stand in for the landing page and the docs; the
+// write the kit's own object, SWEEP in glass-sweep.ts: where the band comes from, its
+// colours, its times and its shape, how far the page leans in while the slide is pulled, and the blow
+// it ends in. It opens with the landing page's own values (the kit's, with what
+// src/site/landing-turn.ts brings over them). Two pages stand in for the landing page and the docs; the
 // slide on the first and the button on the second turn one into the other, as does Play.
-// "Copy values" gives the values under the name SWEEP, to paste back as the site's defaults.
+// "Copy values" gives the values under the name SWEEP, to paste back: what differs from the kit's
+// SWEEP goes to the landing page's turn, the rest is the kit's.
 // Speed is the lab's own: it slows the turn down to look at, and is not copied.
 export const Route = createFileRoute('/{-$locale}/sweep-lab')({
   beforeLoad: () => {
@@ -21,17 +24,20 @@ export const Route = createFileRoute('/{-$locale}/sweep-lab')({
 })
 
 type Locale = 'en' | 'tr'
-type Numbers = Pick<typeof SWEEP, 'gather' | 'hold' | 'snap' | 'release' | 'run' | 'ramp' | 'peek' | 'tight' | 'curve' | 'alpha' | 'brightness' | 'dim' | 'swell' | 'edge' | 'tones' | 'wake' | 'line' | 'dots' | 'linger'>
+type Numbers = Pick<typeof SWEEP, 'gather' | 'hold' | 'strike' | 'snap' | 'ripple' | 'rippleRun' | 'release' | 'run' | 'ramp' | 'peek' | 'tight' | 'curve' | 'alpha' | 'brightness' | 'dim' | 'swell' | 'edge' | 'tones' | 'wake' | 'line' | 'dots' | 'linger' | 'drag' | 'dragCurve' | 'dragHaze'>
 type Values = Numbers & { from: SweepFrom; colors: string[] | null }
 
-// The site's own values, as they stood when the page loaded.
+// The kit's own values, as they stood when the page loaded.
 const KIT = { ...SWEEP }
-const pick = ({ gather, hold, snap, release, run, ramp, peek, tight, curve, alpha, brightness, dim, swell, edge, tones, wake, line, dots, linger, from, colors }: typeof SWEEP): Values => ({
+const pick = ({ gather, hold, strike, snap, ripple, rippleRun, release, run, ramp, peek, tight, curve, alpha, brightness, dim, swell, edge, tones, wake, line, dots, linger, drag, dragCurve, dragHaze, from, colors }: typeof SWEEP): Values => ({
   from,
   colors: colors ? [...colors] : null,
   gather,
   hold,
+  strike,
   snap,
+  ripple,
+  rippleRun,
   release,
   run,
   ramp,
@@ -48,19 +54,29 @@ const pick = ({ gather, hold, snap, release, run, ramp, peek, tight, curve, alph
   line,
   dots,
   linger,
+  drag,
+  dragCurve,
+  dragHaze,
 })
-const DEFAULTS = pick(KIT)
+// What the lab opens with and Reset goes back to: the landing page's turn.
+const DEFAULTS: Values = { ...pick(KIT), ...LANDING_TURN.tune, from: LANDING_TURN.from, colors: [...LANDING_TURN.colors] }
 // From the back of the wake to its front: deep, vivid, light, pale.
 const GREEN = ['#0d4d1e', '#3fae2a', '#86d44a', '#e4f5dc']
-// What the lab opens with: a green ring from where the slide ended, its colour left on the edges.
-// Reset goes back to the site's own values.
-const START: Values = { ...DEFAULTS, from: 'center', colors: GREEN, edge: 60, tones: 1, wake: 220, line: 7, dots: 0.5, peek: 0.02 }
 
 type Knob = { key: keyof Numbers; min: number; max: number; step: number }
+// While the slide is pulled, before the turn.
+const PULL: Knob[] = [
+  { key: 'drag', min: 0, max: 1, step: 0.01 },
+  { key: 'dragCurve', min: 0.2, max: 4, step: 0.05 },
+  { key: 'dragHaze', min: 0, max: 1, step: 0.01 },
+]
 const TIMES: Knob[] = [
   { key: 'gather', min: 100, max: 2000, step: 10 },
-  { key: 'hold', min: 0, max: 1, step: 0.01 },
+  { key: 'hold', min: 0, max: 2, step: 0.01 },
+  { key: 'strike', min: 0, max: 2, step: 0.01 },
   { key: 'snap', min: 60, max: 1500, step: 10 },
+  { key: 'ripple', min: 0, max: 2, step: 0.05 },
+  { key: 'rippleRun', min: 200, max: 3000, step: 20 },
   { key: 'release', min: 40, max: 1200, step: 10 },
   { key: 'run', min: 600, max: 6000, step: 20 },
   { key: 'ramp', min: 0, max: 600, step: 10 },
@@ -108,11 +124,17 @@ const COPY = {
     colour: 'Colour',
     sets: { kit: 'Site', green: 'Green', ocean: 'Ocean', sunset: 'Sunset', candy: 'Candy', mono: 'Mono' },
     stop: 'Colour',
-    sections: { times: 'Times', shape: 'The band' },
+    sections: { pull: 'While sliding', times: 'Times', shape: 'The band' },
     knobs: {
+      drag: 'Lean at the end of the slide (0: none)',
+      dragCurve: 'Follows the thumb (1: with it, higher: late)',
+      dragHaze: 'Softness at the end of the slide',
       gather: 'Lean time (ms)',
-      hold: 'Lean while waiting',
-      snap: 'Snap in (ms)',
+      hold: 'Lean while waiting (past 1: further in than the slide)',
+      strike: 'The blow: lean it ends at',
+      snap: 'The blow: time for the whole way (ms)',
+      ripple: 'Ripple out of the slide (0: none)',
+      rippleRun: 'Ripple travel (ms)',
       release: 'Letting go (ms)',
       run: 'Travel (ms)',
       ramp: 'Coming up (ms)',
@@ -130,7 +152,7 @@ const COPY = {
       dots: 'Specks of light',
       linger: 'Colour stays on the edges (screens)',
     },
-    first: { heading: 'The page turns behind a band.', body: 'Slide it, or press Play: the page leans in, the band crosses, and the next page is there.', slide: 'Slide to turn', turning: 'Turning' },
+    first: { heading: 'The page turns behind a band.', body: 'Slide it: the page leans in as you pull, the band crosses, and the next page is there. Play turns it without the slide.', slide: 'Slide to turn', turning: 'Turning' },
     second: { heading: 'The next page', body: 'Whatever was here is gone behind the band. Press to go back the same way.', back: 'Turn back', rows: ['Getting started', 'Button', 'Tabs', 'Card', 'Dialog', 'Toast'] },
   },
   tr: {
@@ -146,11 +168,17 @@ const COPY = {
     colour: 'Renk',
     sets: { kit: 'Site', green: 'Yeşil', ocean: 'Okyanus', sunset: 'Gün batımı', candy: 'Şeker', mono: 'Tek ton' },
     stop: 'Renk',
-    sections: { times: 'Süreler', shape: 'Bant' },
+    sections: { pull: 'Kaydırırken', times: 'Süreler', shape: 'Bant' },
     knobs: {
+      drag: 'Kaydırma sonunda bükülme (0: yok)',
+      dragCurve: 'Topuzu izleyişi (1: birlikte, büyüdükçe geç)',
+      dragHaze: 'Kaydırma sonunda yumuşama',
       gather: 'Bükülme süresi (ms)',
-      hold: 'Beklerken bükülme',
-      snap: 'İçe oturma (ms)',
+      hold: 'Beklerken bükülme (1 üstü: kaydırmadan da içeri)',
+      strike: 'Vuruş: vardığı bükülme',
+      snap: 'Vuruş: tüm yolun süresi (ms)',
+      ripple: 'Kaydırmadan çıkan dalga (0: yok)',
+      rippleRun: 'Dalganın yolu (ms)',
       release: 'Bırakma (ms)',
       run: 'Yol (ms)',
       ramp: 'Güçlenme (ms)',
@@ -168,13 +196,13 @@ const COPY = {
       dots: 'Işık noktaları',
       linger: 'Rengin kenarda kalışı (ekran)',
     },
-    first: { heading: 'Sayfa bir bandın ardında döner.', body: 'Kaydır ya da Oynat\'a bas: sayfa içe bükülür, bant geçer ve sıradaki sayfa oradadır.', slide: 'Kaydır, döndür', turning: 'Dönüyor' },
+    first: { heading: 'Sayfa bir bandın ardında döner.', body: 'Kaydır: sen çektikçe sayfa içe bükülür, bant geçer ve sıradaki sayfa oradadır. Oynat, kaydırmadan döndürür.', slide: 'Kaydır, döndür', turning: 'Dönüyor' },
     second: { heading: 'Sıradaki sayfa', body: 'Burada ne varsa bandın ardında kaldı. Aynı yoldan geri dönmek için bas.', back: 'Geri dön', rows: ['Başlarken', 'Button', 'Tabs', 'Card', 'Dialog', 'Toast'] },
   },
 }
 
 // Bumped when the set of values changes, so stale saved ones do not override the site's.
-const STORE = 'sweep-tuning-5'
+const STORE = 'sweep-tuning-7'
 
 /** A slider with its number beside it, typed in for a finer step than the drag gives. */
 function Slider({ label, value, min, max, step, onChange }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
@@ -205,7 +233,7 @@ function Slider({ label, value, min, max, step, onChange }: { label: string; val
 function SweepLab() {
   const { locale } = Route.useRouteContext() as { locale: Locale }
   const t = COPY[locale]
-  const [values, setValues] = useState<Values>(START)
+  const [values, setValues] = useState<Values>(DEFAULTS)
   const [speed, setSpeed] = useState(1)
   const [second, setSecond] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -234,26 +262,24 @@ function SweepLab() {
   // The site's own object takes the values, its times stretched by the lab's speed. Leaving the
   // lab gives the site its values back.
   useEffect(() => {
-    const { gather, snap, release, run, ramp } = values
-    Object.assign(SWEEP, values, { gather: gather / speed, snap: snap / speed, release: release / speed, run: run / speed, ramp: ramp / speed })
+    const { gather, snap, rippleRun, release, run, ramp } = values
+    Object.assign(SWEEP, values, { gather: gather / speed, snap: snap / speed, rippleRun: rippleRun / speed, release: release / speed, run: run / speed, ramp: ramp / speed })
   }, [values, speed])
   useEffect(() => () => void Object.assign(SWEEP, KIT), [])
+
+  // The page leans in as the slide is pulled, as on the landing page (the slide is there on the first page only).
+  useEffect(() => {
+    const pill = control.current?.querySelector('[role="slider"]')
+    if (pill) return pullPage(pill)
+  }, [second])
 
   /** Turns the page from its own control (the slide, or the button of the second page), as the landing page does. */
   const turn = () => {
     const flip = () => flushSync(() => setSecond((s) => !s))
     const work = new Promise<void>((leaned) => window.setTimeout(leaned, SWEEP.gather))
     const pressed = control.current?.querySelector('[role="slider"], button')
-    if (pressed) {
-      const box = pressed.getBoundingClientRect()
-      // A ring opens from where the slide ended, the far end of its track; a band leans the page in towards its middle.
-      const ended = SWEEP.from === 'center' && pressed.matches('[role="slider"]')
-      const point = { x: ended ? box.right - box.height / 2 : box.left + box.width / 2, y: box.top + box.height / 2 }
-      // The lean stops short of the band above the header, as on the landing page.
-      const above = Math.max(0, document.querySelector('a.band')?.getBoundingClientRect().bottom ?? 0)
-      const span = Math.min(innerWidth, innerHeight, (point.y - above) / GATHER.reach)
-      if (sweepPage({ at: point, keep: pressed, span, work, change: flip })) return work
-    }
+    // A ring opens from where the slide ended, the far end of its track; a band leans the page in towards its middle.
+    if (pressed && sweepPage({ ...sweepFrom(pressed), work, change: flip })) return work
     // No sweep (reduced motion, no WebGL, no view transitions, or one already playing): the page just turns.
     flip()
     return work
@@ -306,9 +332,12 @@ function SweepLab() {
           <h1 className="max-w-[16ch] font-display text-[56px] leading-none tracking-[-0.015em] text-balance">{t.first.heading}</h1>
           <p className="max-w-[44ch] text-lead text-balance text-muted-foreground">{t.first.body}</p>
           <div ref={control} className="mt-6 flex w-full justify-center">
-            <GlassSlideToConfirm className="w-full max-w-sm" size="xl" pendingLabel={t.first.turning} successLabel={t.first.turning} onConfirm={turn}>
-              {t.first.slide}
-            </GlassSlideToConfirm>
+            {/* Room for the thumb's shadow, as on the landing page: the page leans in around this box. */}
+            <div data-sweep-keep="" className="-mx-8 -mt-3 -mb-16 box-content w-full max-w-sm rounded-[80px] px-8 pt-3 pb-16">
+              <GlassSlideToConfirm size="xl" pendingLabel={t.first.turning} successLabel={t.first.turning} onConfirm={turn}>
+                {t.first.slide}
+              </GlassSlideToConfirm>
+            </div>
           </div>
         </section>
       )}
@@ -361,6 +390,11 @@ function SweepLab() {
             <input key={i} type="color" aria-label={`${t.stop} ${i + 1}`} value={hex} onChange={(e) => setStop(i, e.target.value)} className="h-8 min-w-0 flex-1 cursor-pointer rounded-md border border-border bg-background p-0.5" />
           ))}
         </div>
+        <hr className="border-border" />
+        <h3 className="font-semibold">{t.sections.pull}</h3>
+        {PULL.map((k) => (
+          <Slider key={k.key} label={t.knobs[k.key]} value={values[k.key]} min={k.min} max={k.max} step={k.step} onChange={(n) => setNumber(k.key, n)} />
+        ))}
         <hr className="border-border" />
         <h3 className="font-semibold">{t.sections.times}</h3>
         {TIMES.map((k) => (
