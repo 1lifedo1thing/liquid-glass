@@ -15,8 +15,8 @@
 //                                             icon takes the fill's text colour; the fill trails it
 //                                             on a bridge that thins as they pull apart,
 //                                             and the track swells around it like a membrane.
-//                                             Past the end the track stretches like a rubber
-//                                             band; against the start the wall gives a little
+//                                             The end confirms as the thumb reaches it, finger
+//                                             still down; against the start the wall gives a little
 //   pending              Sending ((◌))        the track draws in to a ring around the thumb; the
 //                                             chevron gives way to a spinner
 //   success                 Sent  ( ✓ )       the glass takes the fill's colour and the
@@ -52,7 +52,7 @@ export type GlassSlideToConfirmProps = {
   successLabel?: string
   /** Replaces the instruction after a failure, until the next slide. */
   errorLabel?: string
-  /** Share of the track the thumb must pass before letting go confirms. */
+  /** Share of the track the thumb must pass before letting go confirms. The end itself confirms without letting go. */
   threshold?: number
   /** Milliseconds after a success before the track opens again. `0` stays confirmed. */
   resetAfter?: number
@@ -93,12 +93,7 @@ const BULGE_REACH = 1.35
 const BULGE_SPEED = 0.8
 /** …on an underdamped spring, so its edge wobbles once as it settles. */
 const MEMBRANE = { omega: 24, zeta: 0.32 }
-/**
- * Past the end the track stretches like a rubber band: the thumb follows the finger ever less
- * (half of the way is reached with the finger this many track heights past the limit), and the
- * track's end gives this share of the thumb's way…
- */
-const RUBBER_GIVE = 1.35
+/** A thumb that lands past the end takes the track's end with it, by this share of its way… */
 const RUBBER_TRACK = 0.78
 /** …but neither end of the track ever reaches further out than this (px), however hard the pull. */
 const OVERFLOW = 16
@@ -598,12 +593,9 @@ export function GlassSlideToConfirm({
     const tick = (dt: number, still: boolean) => {
       let goal = locked ? travel : 0
       if (input === 'drag') {
-        // The finger may pass both ends: the thumb follows it there ever less.
-        const over = dragGoal - travel
-        const give = RUBBER_GIVE * h
-        // The thumb's own way past the end: as far as the track's overflow lets its end follow.
-        const most = OVERFLOW / RUBBER_TRACK
-        goal = over > 0 ? travel + (most * over) / (over + give) : dragGoal < 0 ? (pad * dragGoal) / (d / 2 - dragGoal) : dragGoal
+        // The finger may pass the start: the thumb follows it there ever less. It never passes
+        // the end, which confirms as it is reached (`onMove`).
+        goal = dragGoal < 0 ? (pad * dragGoal) / (d / 2 - dragGoal) : Math.min(dragGoal, travel)
       }
       else if (input === 'keys') goal = keyValue * travel
       else if (input === 'hold') {
@@ -811,6 +803,9 @@ export function GlassSlideToConfirm({
     const onMove = (e: PointerEvent) => {
       if (input !== 'drag') return
       dragGoal = localX(e) - grab
+      // The end confirms by itself, without waiting for the finger to lift: a touch that ends
+      // in a system gesture or outside the window may never send its `pointerup`.
+      if (dragGoal >= travel) commit()
       wake()
     }
     const onUp = (e: PointerEvent) => {

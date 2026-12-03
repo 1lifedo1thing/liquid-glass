@@ -39,7 +39,7 @@ import {
   type ReactNode,
 } from 'react'
 
-import { GlassLayer, type GlassMaterial } from './glass-layer'
+import { GlassLayer, GlassSwap, type GlassMaterial } from './glass-layer'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 
 export type GlassButtonGroupSize = 'sm' | 'md' | 'lg'
@@ -181,7 +181,7 @@ export function GlassButtonGroupItem({ children, asChild = false, className = ''
   if (bar) {
     return (
       <ToolbarButton render={asChild ? (Children.only(children) as ReactElement) : undefined} type={type} className={`${classes} ${className}`} {...rest}>
-        {asChild ? undefined : children}
+        {asChild ? undefined : <GlassSwap>{children}</GlassSwap>}
       </ToolbarButton>
     )
   }
@@ -192,7 +192,7 @@ export function GlassButtonGroupItem({ children, asChild = false, className = ''
   }
   return (
     <button type={type} className={`${classes} ${className}`} {...rest}>
-      {children}
+      <GlassSwap>{children}</GlassSwap>
     </button>
   )
 }

@@ -1,9 +1,9 @@
-import { createFileRoute, notFound } from '@tanstack/react-router'
+import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
-import { GlassButton, GlassSlideToConfirm } from '@/components/liquid-glass'
-import { SWEEP, pullPage, sweepFrom, sweepPage, type SweepFrom } from '@/components/liquid-glass/glass-sweep'
+import { GlassActionButton, GlassButton, GlassSlideToConfirm } from '@/components/liquid-glass'
+import { SWEEP, pullPage, sweepFrom, sweepPage, type SweepFrom, type SweepLook } from '@/components/liquid-glass/glass-sweep'
 import { LANDING_TURN } from '#/site/landing-turn'
 
 // Development only (a 404 in production): the landing page's turn, tuned by hand. The controls
@@ -15,12 +15,20 @@ import { LANDING_TURN } from '#/site/landing-turn'
 // "Copy values" gives the values under the name SWEEP, to paste back: what differs from the kit's
 // SWEEP goes to the landing page's turn, the rest is the kit's.
 // Speed is the lab's own: it slows the turn down to look at, and is not copied.
+// `?for=action` tunes the Action Button's turn instead (`sweep` on GlassActionButton): it opens
+// with the kit's own SWEEP, the first page's control is an Action Button, and what is copied is
+// all the kit's.
+type For = 'landing' | 'action'
 export const Route = createFileRoute('/{-$locale}/sweep-lab')({
+  validateSearch: (search: Record<string, unknown>): { for?: 'action' } => (search.for === 'action' ? { for: 'action' } : {}),
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
   },
   head: () => ({ meta: [{ title: 'Sweep lab — Liquid Glass UI' }, { name: 'robots', content: 'noindex' }] }),
-  component: SweepLab,
+  component: () => {
+    const mode: For = Route.useSearch().for === 'action' ? 'action' : 'landing'
+    return <SweepLab key={mode} mode={mode} />
+  },
 })
 
 type Locale = 'en' | 'tr'
@@ -60,8 +68,11 @@ const pick = ({ gather, hold, strike, snap, ripple, rippleRun, release, run, ram
 })
 // What the lab opens with and Reset goes back to: the landing page's turn.
 const DEFAULTS: Values = { ...pick(KIT), ...LANDING_TURN.tune, from: LANDING_TURN.from, colors: LANDING_TURN.colors && [...LANDING_TURN.colors] }
+// The Action Button's: the kit's own SWEEP, which a `sweep` on it plays.
+const ACTION_DEFAULTS: Values = pick(KIT)
 // From the back of the wake to its front: deep, vivid, light, pale.
 const GREEN = ['#0d4d1e', '#3fae2a', '#86d44a', '#e4f5dc']
+const ORANGE = ['#7a2400', '#ff6a00', '#ffa43d', '#ffe6c7']
 
 type Knob = { key: keyof Numbers; min: number; max: number; step: number }
 // While the slide is pulled, before the turn.
@@ -99,9 +110,10 @@ const SHAPE: Knob[] = [
 const SPEEDS = [1, 0.5, 0.25, 0.1]
 const FROMS: SweepFrom[] = ['top', 'bottom', 'left', 'right', 'center']
 // Sets of four to start from; the first is the site's own palette.
-const SETS: { key: 'kit' | 'green' | 'ocean' | 'sunset' | 'candy' | 'mono'; colors: string[] | null }[] = [
+const SETS: { key: 'kit' | 'green' | 'orange' | 'ocean' | 'sunset' | 'candy' | 'mono'; colors: string[] | null }[] = [
   { key: 'kit', colors: null },
   { key: 'green', colors: GREEN },
+  { key: 'orange', colors: ORANGE },
   { key: 'ocean', colors: ['#18c8ff', '#2f6bff', '#5b3dff', '#19e0c4'] },
   { key: 'sunset', colors: ['#ffc233', '#ff7a2f', '#ff3d6e', '#b45cff'] },
   { key: 'candy', colors: ['#ff5ac8', '#ffc233', '#30d5ff', '#8a5cff'] },
@@ -119,10 +131,13 @@ const COPY = {
     copied: 'Copied',
     play: 'Play',
     speed: 'Speed',
+    look: 'What crosses the screen',
+    looks: { wave: 'Wave', band: 'Band' },
+    lookNote: 'The wave has numbers of its own, tuned in /wave-lab (`SWEEP.wave`). The band\'s numbers below are read by the band alone; the lean and the blow belong to both.',
     from: 'Comes from',
     froms: { top: 'Top', bottom: 'Bottom', left: 'Left', right: 'Right', center: 'Where the slide ends' },
     colour: 'Colour',
-    sets: { kit: 'Site', green: 'Green', ocean: 'Ocean', sunset: 'Sunset', candy: 'Candy', mono: 'Mono' },
+    sets: { kit: 'Site', green: 'Green', orange: 'Orange', ocean: 'Ocean', sunset: 'Sunset', candy: 'Candy', mono: 'Mono' },
     stop: 'Colour',
     sections: { pull: 'While sliding', times: 'Times', shape: 'The band' },
     knobs: {
@@ -153,6 +168,8 @@ const COPY = {
       linger: 'Colour stays on the edges (screens)',
     },
     first: { heading: 'The page turns behind a band.', body: 'Slide it: the page leans in as you pull, the band crosses, and the next page is there. Play turns it without the slide.', slide: 'Slide to turn', turning: 'Turning' },
+    action: { body: 'Press it: the page leans in while its action runs, the band crosses, and the next page is there. Play presses it.', label: 'Publish', pending: 'Publishing', done: 'Published', center: 'Out of the button' },
+    modes: { landing: 'Landing page', action: 'Action Button' },
     second: { heading: 'The next page', body: 'Whatever was here is gone behind the band. Press to go back the same way.', back: 'Turn back', rows: ['Getting started', 'Button', 'Tabs', 'Card', 'Dialog', 'Toast'] },
   },
   tr: {
@@ -163,10 +180,13 @@ const COPY = {
     copied: 'Kopyalandı',
     play: 'Oynat',
     speed: 'Hız',
+    look: 'Ekrandan ne geçer',
+    looks: { wave: 'Dalga', band: 'Bant' },
+    lookNote: 'Dalganın kendi sayıları var; /wave-lab\'da ayarlanır (`SWEEP.wave`). Aşağıdaki bant sayılarını yalnız bant okur; bükülme ve vuruş ikisinin de.',
     from: 'Geldiği yer',
     froms: { top: 'Üst', bottom: 'Alt', left: 'Sol', right: 'Sağ', center: 'Kaydırmanın bittiği yer' },
     colour: 'Renk',
-    sets: { kit: 'Site', green: 'Yeşil', ocean: 'Okyanus', sunset: 'Gün batımı', candy: 'Şeker', mono: 'Tek ton' },
+    sets: { kit: 'Site', green: 'Yeşil', orange: 'Turuncu', ocean: 'Okyanus', sunset: 'Gün batımı', candy: 'Şeker', mono: 'Tek ton' },
     stop: 'Renk',
     sections: { pull: 'Kaydırırken', times: 'Süreler', shape: 'Bant' },
     knobs: {
@@ -197,12 +217,15 @@ const COPY = {
       linger: 'Rengin kenarda kalışı (ekran)',
     },
     first: { heading: 'Sayfa bir bandın ardında döner.', body: 'Kaydır: sen çektikçe sayfa içe bükülür, bant geçer ve sıradaki sayfa oradadır. Oynat, kaydırmadan döndürür.', slide: 'Kaydır, döndür', turning: 'Dönüyor' },
+    action: { body: 'Bas: işi sürerken sayfa içe bükülür, bant geçer ve sıradaki sayfa oradadır. Oynat ona basar.', label: 'Yayınla', pending: 'Yayınlanıyor', done: 'Yayınlandı', center: 'Butonun altından' },
+    modes: { landing: 'Ana sayfa', action: 'Action Button' },
     second: { heading: 'Sıradaki sayfa', body: 'Burada ne varsa bandın ardında kaldı. Aynı yoldan geri dönmek için bas.', back: 'Geri dön', rows: ['Başlarken', 'Button', 'Tabs', 'Card', 'Dialog', 'Toast'] },
   },
 }
 
 // Bumped when the set of values changes, so stale saved ones do not override the site's.
 const STORE = 'sweep-tuning-7'
+const ACTION_STORE = 'sweep-tuning-action-1'
 
 /** A slider with its number beside it, typed in for a finer step than the drag gives. */
 function Slider({ label, value, min, max, step, onChange }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
@@ -230,11 +253,15 @@ function Slider({ label, value, min, max, step, onChange }: { label: string; val
   )
 }
 
-function SweepLab() {
+function SweepLab({ mode }: { mode: For }) {
   const { locale } = Route.useRouteContext() as { locale: Locale }
   const t = COPY[locale]
-  const [values, setValues] = useState<Values>(DEFAULTS)
+  const action = mode === 'action'
+  const defaults = action ? ACTION_DEFAULTS : DEFAULTS
+  const store = action ? ACTION_STORE : STORE
+  const [values, setValues] = useState<Values>(defaults)
   const [speed, setSpeed] = useState(1)
+  const [look, setLook] = useState<SweepLook>(SWEEP.look)
   const [second, setSecond] = useState(false)
   const [copied, setCopied] = useState(false)
   const [loaded, setLoaded] = useState(false)
@@ -243,7 +270,7 @@ function SweepLab() {
   // Values survive a reload, so tuning can go on across sessions.
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORE) ?? 'null')
+      const saved = JSON.parse(localStorage.getItem(store) ?? 'null')
       if (saved) setValues((v) => ({ ...v, ...saved }))
     } catch {
       // Nothing saved, or storage is unavailable: the defaults stand.
@@ -253,7 +280,7 @@ function SweepLab() {
   useEffect(() => {
     if (!loaded) return
     try {
-      localStorage.setItem(STORE, JSON.stringify(values))
+      localStorage.setItem(store, JSON.stringify(values))
     } catch {
       // Storage is unavailable: the values still apply for this visit.
     }
@@ -263,8 +290,8 @@ function SweepLab() {
   // lab gives the site its values back.
   useEffect(() => {
     const { gather, snap, rippleRun, release, run, ramp } = values
-    Object.assign(SWEEP, values, { gather: gather / speed, snap: snap / speed, rippleRun: rippleRun / speed, release: release / speed, run: run / speed, ramp: ramp / speed })
-  }, [values, speed])
+    Object.assign(SWEEP, values, { look, gather: gather / speed, snap: snap / speed, rippleRun: rippleRun / speed, release: release / speed, run: run / speed, ramp: ramp / speed })
+  }, [values, speed, look])
   useEffect(() => () => void Object.assign(SWEEP, KIT), [])
 
   // The page leans in as the slide is pulled, as on the landing page (the slide is there on the first page only).
@@ -283,6 +310,13 @@ function SweepLab() {
     // No sweep (reduced motion, no WebGL, no view transitions, or one already playing): the page just turns.
     flip()
     return work
+  }
+
+  // Play presses the Action Button where there is one, so its own sweep plays.
+  const play = () => {
+    const button = action && !second ? control.current?.querySelector('button') : null
+    if (button) button.click()
+    else turn()
   }
 
   const text = JSON.stringify({ SWEEP: values }, null, 2)
@@ -330,27 +364,47 @@ function SweepLab() {
       ) : (
         <section className="mx-4 flex min-h-[calc(100dvh-9rem)] flex-col items-center justify-center gap-6 rounded-xl p-8 text-center text-foreground">
           <h1 className="max-w-[16ch] font-display text-[56px] leading-none tracking-[-0.015em] text-balance">{t.first.heading}</h1>
-          <p className="max-w-[44ch] text-lead text-balance text-muted-foreground">{t.first.body}</p>
+          <p className="max-w-[44ch] text-lead text-balance text-muted-foreground">{action ? t.action.body : t.first.body}</p>
           <div ref={control} className="mt-6 flex w-full justify-center">
-            {/* Room for the thumb's shadow, as on the landing page: the page leans in around this box. */}
-            <div data-sweep-keep="" className="-mx-8 -mt-3 -mb-16 box-content w-full max-w-sm rounded-[80px] px-8 pt-3 pb-16">
-              <GlassSlideToConfirm size="xl" pendingLabel={t.first.turning} successLabel={t.first.turning} onConfirm={turn}>
-                {t.first.slide}
-              </GlassSlideToConfirm>
-            </div>
+            {action ? (
+              // The kit's own sweep, as a user's app has it: the action is the work, the change turns the page.
+              <GlassActionButton
+                size="lg"
+                pendingLabel={t.action.pending}
+                successLabel={t.action.done}
+                sweep={{ change: () => setSecond(true) }}
+                onAction={() => new Promise<void>((done) => window.setTimeout(done, 600))}
+              >
+                {t.action.label}
+              </GlassActionButton>
+            ) : (
+              // Room for the thumb's shadow, as on the landing page: the page leans in around this box.
+              <div data-sweep-keep="" className="-mx-8 -mt-3 -mb-16 box-content w-full max-w-sm rounded-[80px] px-8 pt-3 pb-16">
+                <GlassSlideToConfirm size="xl" pendingLabel={t.first.turning} successLabel={t.first.turning} onConfirm={turn}>
+                  {t.first.slide}
+                </GlassSlideToConfirm>
+              </div>
+            )}
           </div>
         </section>
       )}
       <aside className="fixed top-24 bottom-4 left-4 z-40 flex w-64 flex-col gap-3 overflow-y-auto rounded-xl border border-border bg-background p-4 text-ui text-foreground xl:w-72 max-lg:static max-lg:mx-auto max-lg:mt-6 max-lg:w-[calc(100%-2rem)]">
         <div className="flex items-center justify-between">
           <h2 className="text-body-sm font-semibold">{t.title}</h2>
-          <button type="button" onClick={() => setValues(DEFAULTS)} className="press rounded-md px-2 py-1 text-caption text-muted-foreground hover:bg-accent">
+          <button type="button" onClick={() => setValues(defaults)} className="press rounded-md px-2 py-1 text-caption text-muted-foreground hover:bg-accent">
             {t.reset}
           </button>
         </div>
         <p className="text-caption text-muted-foreground">{t.note}</p>
+        <div className="flex gap-1">
+          {(['landing', 'action'] as const).map((m) => (
+            <Link key={m} to="." search={m === 'action' ? { for: 'action' } : {}} aria-current={mode === m ? 'page' : undefined} className={`${choice(mode === m)} flex-1 text-center`}>
+              {t.modes[m]}
+            </Link>
+          ))}
+        </div>
         <div className="flex shrink-0 gap-2">
-          <button type="button" onClick={turn} className="press flex-1 rounded-md bg-foreground px-3 py-2 text-ui font-medium text-background">
+          <button type="button" onClick={play} className="press flex-1 rounded-md bg-foreground px-3 py-2 text-ui font-medium text-background">
             {t.play}
           </button>
           <button type="button" onClick={copy} className="press flex-1 rounded-md border border-border px-3 py-2 text-ui font-medium">
@@ -368,11 +422,21 @@ function SweepLab() {
           </span>
         </div>
         <hr className="border-border" />
+        <h3 className="font-semibold">{t.look}</h3>
+        <div className="flex flex-wrap gap-1">
+          {(['wave', 'band'] as const).map((l) => (
+            <button key={l} type="button" aria-pressed={look === l} onClick={() => setLook(l)} className={choice(look === l)}>
+              {t.looks[l]}
+            </button>
+          ))}
+        </div>
+        <p className="text-caption text-muted-foreground">{t.lookNote}</p>
+        <hr className="border-border" />
         <h3 className="font-semibold">{t.from}</h3>
         <div className="flex flex-wrap gap-1">
           {FROMS.map((f) => (
             <button key={f} type="button" aria-pressed={values.from === f} onClick={() => setValues((v) => ({ ...v, from: f }))} className={choice(values.from === f)}>
-              {t.froms[f]}
+              {f === 'center' && action ? t.action.center : t.froms[f]}
             </button>
           ))}
         </div>
@@ -391,11 +455,15 @@ function SweepLab() {
           ))}
         </div>
         <hr className="border-border" />
-        <h3 className="font-semibold">{t.sections.pull}</h3>
-        {PULL.map((k) => (
-          <Slider key={k.key} label={t.knobs[k.key]} value={values[k.key]} min={k.min} max={k.max} step={k.step} onChange={(n) => setNumber(k.key, n)} />
-        ))}
-        <hr className="border-border" />
+        {!action && (
+          <>
+            <h3 className="font-semibold">{t.sections.pull}</h3>
+            {PULL.map((k) => (
+              <Slider key={k.key} label={t.knobs[k.key]} value={values[k.key]} min={k.min} max={k.max} step={k.step} onChange={(n) => setNumber(k.key, n)} />
+            ))}
+            <hr className="border-border" />
+          </>
+        )}
         <h3 className="font-semibold">{t.sections.times}</h3>
         {TIMES.map((k) => (
           <Slider key={k.key} label={t.knobs[k.key]} value={values[k.key]} min={k.min} max={k.max} step={k.step} onChange={(n) => setNumber(k.key, n)} />
