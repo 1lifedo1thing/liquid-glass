@@ -136,7 +136,7 @@ function Home() {
             <div ref={slide} className="enter mt-12 flex w-full justify-center" style={at(0.75, '12px')}>
               {/* Room for the thumb's shadow: the page leans in around this box, not around the track alone. */}
               <div data-sweep-keep="" className="-mx-8 -mt-3 -mb-16 box-content w-full max-w-sm rounded-[80px] px-8 pt-3 pb-16">
-                <GlassSlideToConfirm size="xl" pendingLabel={t.hero.opening} successLabel={t.hero.opening} onConfirm={openDocs}>
+                <GlassSlideToConfirm size="xl" fill={false} pendingLabel={t.hero.opening} successLabel={t.hero.opening} onConfirm={openDocs}>
                   {t.hero.slide}
                 </GlassSlideToConfirm>
               </div>
