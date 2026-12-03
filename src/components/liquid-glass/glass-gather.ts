@@ -50,7 +50,8 @@ import { clamp, getGlassEngine, surfaceColorOf } from './engine'
  * narrow it is (its half-width is half the reach over the root of it).
  * How hard the page moves: `pull` is the share of its distance from the point a place is read
  * further out by, at the point itself, and `falloff` the share of the span over which that fades
- * to 1/e; `haze` is the blur of the ring around the point, `crest` and `trough` how far the
+ * to 1/e; `haze` is the blur of the ring around the point (a toast asks for a wider one of its
+ * own, `haze` in the options), `crest` and `trough` how far the
  * ripple pushes the page on and pulls it back, `wake` the blur behind the crest and `split` how
  * far apart the colours are read at it (all CSS px on a span of 600 or more, less on a shorter one).
  * Read as each gather begins (the times on every frame), so /toast-lab can tune them.
@@ -255,6 +256,8 @@ export type GatherOptions = {
   keep?: Element
   /** A line of the viewport the field does not reach above (CSS px from its top): what runs by itself up there (a marquee) is left out of the picture, and is not covered by it. */
   above?: number
+  /** The blur of the ring around the point, in CSS px (default `GATHER.haze`): a toast asks for a wider one. */
+  haze?: number
 }
 
 /** Where the page is, one frame of it: how far in, how soft the ring around the point is, where the crest is (CSS px from the point) and how strong. */
@@ -354,7 +357,7 @@ function play(
   gl.uniform1f(at.uScale, scale)
   gl.uniform1f(at.uWidth, width)
   gl.uniform2f(at.uLean, GATHER.pull, GATHER.falloff)
-  gl.uniform4f(at.uWave, GATHER.haze, GATHER.crest, GATHER.trough, GATHER.wake)
+  gl.uniform4f(at.uWave, options.haze ?? GATHER.haze, GATHER.crest, GATHER.trough, GATHER.wake)
   gl.uniform1f(at.uSplit, GATHER.split)
   // What is left as it is, is followed for as long as the picture is taken: a button that was
   // pressed changes its size as its label does (GlassActionButton), and the page must not cover it.

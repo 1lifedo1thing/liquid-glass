@@ -1,0 +1,30 @@
+// Suspects, switched off for a measurement only: rewrites of what the server serves (see `patch`
+// in perf/lib/cdp.mjs). The look breaks with them; they never go into the code. Each `from` is
+// the served JavaScript, and must be found exactly once: the dev server's (types stripped) or a
+// production build's (minified; the names are those of the build measured on 2026-12-03, and
+// move with any change to the code: find them again with grep in .output/public/assets).
+export const SWITCHES = {
+  // The page does not turn: `change` is never called, so nothing is rendered inside the view
+  // transition's callback. The wave crosses the same page. What the turn costs without the new page.
+  change: {
+    dev: [{ file: 'glass-sweep.ts', replace: [['changed = Promise.resolve().then(change);\n\t\t\tlate = !await Promise.race([changed.then(() => true, () => true), wait(FREEZE).then(() => false)]);\n\t\t\tif (!late) two', 'changed = Promise.resolve();\n\t\t\tlate = !await Promise.race([changed.then(() => true, () => true), wait(FREEZE).then(() => false)]);\n\t\t\tif (!late) two']] }],
+    prod: [{ file: 'glass-sweep', replace: [['e=Promise.resolve().then(g),t=!await', 'e=Promise.resolve(),t=!await']] }],
+  },
+  // The sweep's own pictures of the page (old and new) are not taken: the wave bends nothing.
+  take: {
+    dev: [{ file: 'glass-sweep.ts', replace: [['const take = (which, slot) => {', 'const take = (which, slot) => { return false;']] }],
+    prod: [{ file: 'glass-sweep', replace: [['Ce=(e,n)=>{let r=O[e];', 'Ce=(e,n)=>{return!1;let r=O[e];']] }],
+  },
+  // The page keeps html[data-sweep] once the transition is over (it is never taken off): does taking
+  // it off, which every element's style hangs on (html[data-sweep] *), cost the frame it is taken off in?
+  unmark: {
+    dev: [{ file: 'glass-sweep.ts', replace: [['removeEventListener(type, release_, true);\n\t\troot.removeAttribute("data-sweep");', 'removeEventListener(type, release_, true);']] }],
+    prod: [{ file: 'glass-sweep', replace: [['removeEventListener(e,Me,!0);k.removeAttribute(`data-sweep`),', 'removeEventListener(e,Me,!0);']] }],
+  },
+  // The docs index's tiles show no demo but the first (Press): what the page the slide opens costs
+  // without the demos of the tiles below. A production build only (the dev server's JSX is not this).
+  tiles: {
+    dev: null,
+    prod: [{ file: 'doc-page', replace: [['children:(0,G.jsx)(i,{})}),r&&', 'children:e===ae[0]?(0,G.jsx)(i,{}):null}),r&&']] }],
+  },
+}

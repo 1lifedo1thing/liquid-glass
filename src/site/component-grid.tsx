@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
 
@@ -12,19 +14,105 @@ import { UI } from './ui'
 // Each tile renders the component's hero demo (the same file its docs page shows), centred
 // on a quiet neutral stage: colour lives only inside the demos, where the glass bends it.
 
-function Tile({ page, locale, wide = false, inspector = false }: { page: DocPage; locale: Locale; wide?: boolean; inspector?: boolean }) {
+/*
+ * When a tile's demo is put up. Always at once, but when the landing page's slide opens this page:
+ * its sweep (glass-sweep.ts) puts the new page up inside a view transition, which holds the screen
+ * still until the page is there, and every demo put up at once held it still that long. So while
+ * a sweep turns the page (`html[data-sweep]`), a tile shows its demo at once only if it is on the
+ * screen, or will be once the router has taken the page to its top; the others wait, and come one
+ * at a time, from the top, while the browser is idle and the sweep is over, or as soon as they are
+ * within a screen of the view (on the screen: in the frame they come onto it). A tile never shows
+ * its demo before the tiles above it (many demos are taller than their empty tile), so what is on
+ * the screen never moves when one comes. The server's page, a link and the back button: at once.
+ */
+type Waiting = { el: HTMLElement; index: number; show: () => void }
+const waiting = new Set<Waiting>()
+const turning = () => document.documentElement.hasAttribute('data-sweep') || !!document.querySelector('[data-sweep-band], [data-glass-gather]')
+const onScreen = (el: Element, margin = 0) => {
+  const r = el.getBoundingClientRect()
+  return r.bottom > -margin && r.top < innerHeight + margin
+}
+const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(() => fn()) : requestAnimationFrame(() => setTimeout(fn)))
+
+/** These tiles and every tile above them; `now`: before the frame is drawn. */
+function show(ws: Waiting[], now = false) {
+  if (!ws.length) return
+  const last = Math.max(...ws.map((w) => w.index))
+  const all = [...waiting].filter((w) => w.index <= last)
+  for (const w of all) waiting.delete(w)
+  now ? flushSync(() => all.forEach((w) => w.show())) : all.forEach((w) => w.show())
+  if (!waiting.size) stop()
+}
+/** On the screen, in this frame: a scroll and a resize are handled before the frame is drawn. */
+const check = () => show([...waiting].filter((w) => onScreen(w.el)), true)
+let near: IntersectionObserver | null = null
+let pumping = false
+function start(w: Waiting) {
+  if (!near) {
+    near = new IntersectionObserver(
+      (entries) => {
+        if (turning()) return
+        const seen = new Set(entries.filter((e) => e.isIntersecting).map((e) => e.target))
+        show([...waiting].filter((x) => seen.has(x.el)))
+      },
+      { rootMargin: '100% 0px' },
+    )
+    addEventListener('scroll', check, { passive: true })
+    addEventListener('resize', check)
+    requestAnimationFrame(check)
+  }
+  near.observe(w.el)
+  if (pumping) return
+  pumping = true
+  idle(function next() {
+    if (!waiting.size) return void (pumping = false)
+    if (!turning()) show([[...waiting].sort((a, b) => a.index - b.index)[0]])
+    idle(next)
+  })
+}
+function stop() {
+  near?.disconnect()
+  near = null
+  removeEventListener('scroll', check)
+  removeEventListener('resize', check)
+}
+
+function useDemoShown(index: number) {
+  const [shown, setShown] = useState(() => index === 0 || typeof document === 'undefined' || !turning())
+  const stage = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (shown) return
+    const el = stage.current!
+    const w: Waiting = { el, index, show: () => setShown(true) }
+    waiting.add(w)
+    // (On the screen as it is, or as it will be once the router has taken the new page to its top;
+    // shown before the page is drawn, as a layout effect's update is.)
+    if (onScreen(el) || el.getBoundingClientRect().top + scrollY < innerHeight) return show([w])
+    start(w)
+    return () => {
+      waiting.delete(w)
+      near?.unobserve(el)
+      if (!waiting.size) stop()
+    }
+  }, [shown, index])
+  return [shown, stage] as const
+}
+
+function Tile({ page, locale, index, wide = false, inspector = false }: { page: DocPage; locale: Locale; index: number; wide?: boolean; inspector?: boolean }) {
   const Demo = DEMOS[page.hero!].Component
   const t = UI[locale]
+  const [shown, stage] = useDemoShown(index)
   return (
     <article className={`group/tile @container relative flex min-w-0 flex-col overflow-hidden rounded-[28px] bg-stage ${wide ? 'sm:col-span-2' : ''}`}>
       <div
+        ref={stage}
         // (A demo marked data-bleed runs edge to edge in any tile.)
         className={`flex w-full flex-1 items-center justify-center pt-16 pb-2 sm:py-24 has-[>[data-bleed]]:px-0! ${
           // A wide tile without notes runs its demo edge to edge (the glass cards' rows of colour).
           wide && !inspector ? 'min-h-[320px] sm:min-h-[460px]' : wide ? 'min-h-[360px] px-5 sm:min-h-[520px] sm:px-6' : 'min-h-[280px] px-5 sm:min-h-[420px] sm:px-6'
         }`}
       >
-        <Demo />
+        {shown && <Demo />}
       </div>
       {inspector && <Inspector locale={locale} />}
       <DocLink
@@ -87,9 +175,9 @@ export function ComponentGrid({ locale }: { locale: Locale }) {
   const [first, ...rest] = CATALOG
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <Tile page={first} locale={locale} wide inspector />
+      <Tile page={first} locale={locale} index={0} wide inspector />
       {rest.map((p, i) => (
-        <Tile key={p.slug} page={p} locale={locale} wide={rest.length % 2 === 1 && i === rest.length - 1} />
+        <Tile key={p.slug} page={p} locale={locale} index={i + 1} wide={rest.length % 2 === 1 && i === rest.length - 1} />
       ))}
     </div>
   )

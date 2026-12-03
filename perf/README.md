@@ -1,0 +1,76 @@
+# perf
+
+Measuring tools for the site and the kit. Nothing here is imported by the site, the kit or the
+build; it needs Chrome (`CHROME=` to point elsewhere) and Node 20 or later, and no packages.
+
+## sweep
+
+The landing page's slide pulled to the end with a finger, the page turned to the docs by
+`sweepPage` (glass-sweep.ts), then back and the same again: the first trigger and a repeat,
+counted apart. On a phone profile (393 × 780 at 2.75, touch, Android user agent, the processor
+slowed six times, real clocks: `PHONE` in `lib/cdp.mjs`).
+
+One command, old against new (two servers: the old code in a copy of the checkout, see below):
+
+```bash
+pnpm perf:sweep --old http://127.0.0.1:5194 --new http://127.0.0.1:5193
+```
+
+(`node perf/sweep/check.mjs` with the same arguments; `--prod` for two production builds.)
+
+It runs the parts below in turn and writes everything to a folder (`--dir`, default a temporary one).
+
+- `measure.mjs`: counters injected before the page (`probe.js`), per frame: pictures of the page
+  (`drawDom`, timed on a dev server, and who asked), uploads (`texImage2D`/`texSubImage2D`, count and
+  bytes), draws, canvas sizes, layout reads, long animation frames with their scripts, and the gap to
+  the next frame. Windows: `pull` (the finger), `wait` (the lean while the docs load, and the blow),
+  `burst` (the turn: the page's picture, the view transition, the new page, a quarter of a second of
+  the wave), `run` (the rest of the wave), `end` (the frames around the end of the view transition,
+  which comes while the wave still runs). A late frame is one more than 1.5 refresh intervals after
+  the last (the interval is measured before the finger comes down). `--vs` alternates two servers,
+  `--rounds`, `--trace` adds what Chrome did per window (style, layout, layerize, paint, GPU),
+  `--profile` the main thread's time by function, `--invalidations` what made each long style pass
+  (Chrome's invalidation tracking: it slows the page, so its timings mean nothing), `--scenario
+  moving` something moving behind the lean, `--off <switch>` a suspect switched off for a bound
+  (`switches.mjs`: rewrites of the served code, measuring only), `--prod` for a production build
+  (served from `.output/public`).
+- `frames.mjs`: the turn on a virtual clock (time stands still while a frame is worked out, so this
+  is the look, not the speed): every frame at 60 fps as a lossless PNG, the glass canvases read
+  back with `readPixels` as they were drawn, and the order of what happened in each frame. The
+  slide is ended from the keyboard (End): a finger scripted frame by frame on a clock that stands
+  still is not taken whole by the slide, and two versions compared must get the same input.
+- `pixels.mjs`: two recordings compared frame by frame (pixels that differ, the largest channel
+  difference, where), against the noise of a second recording of the same code; and the order.
+- `summary.mjs`: measure.mjs outputs side by side, with the noise.
+
+The old code: copy the checkout, put the old files in, and serve it on a second port (never
+`git stash` in the checkout: other work is in it):
+
+```bash
+rsync -a --exclude node_modules --exclude video --exclude .output --exclude .git ./ /tmp/old/
+ln -s "$PWD/node_modules" /tmp/old/node_modules
+git show HEAD:src/components/liquid-glass/glass-sweep.ts > /tmp/old/src/components/liquid-glass/glass-sweep.ts
+```
+
+and in `/tmp/old/vite.config.ts`, `server.fs: { strict: false, allow: ['<checkout>', '.'] }`, then
+`pnpm --dir /tmp/old dev --port 5194`.
+
+A production build: build it (in a copy of the checkout, so that the running dev servers live on),
+then serve its `.output/public` with `node perf/lib/serve.mjs <folder> <port>` and add `--prod`
+(Python's `http.server` drops connections when a page asks for many modules at once).
+
+A real phone, USB debugging on and Chrome open on it:
+
+```bash
+adb forward tcp:9222 localabstract:chrome_devtools_remote
+```
+
+```bash
+adb reverse tcp:5193 tcp:5193
+```
+
+(the second once for each server port, so that the phone reaches this machine's servers at
+`127.0.0.1`), then `--device 9222` instead of the headless Chrome: no emulation, no throttling, the
+phone is the phone, and no frames (`frames.mjs` needs the headless one).
+
+The measuring browser does not send the site's analytics (`openTab` blocks them).
