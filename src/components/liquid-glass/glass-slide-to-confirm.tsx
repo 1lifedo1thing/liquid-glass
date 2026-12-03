@@ -793,6 +793,9 @@ export function GlassSlideToConfirm({
             blurCenter: lerp(0.35, 4, frost),
             blurEdge: lerp(2.2, 4, frost),
             frost,
+            // The track is painted whole on every frame the thumb moves, and the thumb reads only
+            // what lies around it: only that part is uploaded.
+            part: true,
           },
           cursorLight: true,
           pointerLight: true,
