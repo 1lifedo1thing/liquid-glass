@@ -1,7 +1,7 @@
 // The numbers of measure.mjs runs (--out files) side by side, per trigger (first, repeat) and window:
 // median and worst over the rounds, and the noise (the spread of the same code against itself).
 //
-//   node perf/sweep/summary.mjs --noise noise.json [--window burst] a.json b.json …
+//   node perf/sweep/summary.mjs --noise noise.json [--window wait,burst] a.json b.json …
 //
 // Each file's side A is read; `file.json:b` reads its side B (the --vs server). The noise file's
 // two sides are the same code, and both count.
@@ -24,9 +24,13 @@ const runsOf = (arg) => {
   const [, file, side = 'a'] = arg.match(/^(.*?)(?::([ab]))?$/)
   return JSON.parse(readFileSync(file, 'utf8'))[side]
 }
-const pick = (runs, t, w, k) => runs.map((r) => r[t]?.windows[w]?.[k]).filter((v) => v !== undefined)
+// `span` is the window's own length in ms (for `wait`: from the slide's end to the turn, so a turn
+// that comes later or sooner shows there).
+const valueOf = (win, k) => (k === 'span' ? (win?.at ? Math.round(win.at[1] - win.at[0]) : undefined) : win?.[k])
+const pick = (runs, t, w, k) => runs.map((r) => valueOf(r[t]?.windows[w], k)).filter((v) => v !== undefined)
 
 const KEYS = [
+  ['span', 'window ms'],
   ['late', 'late frames'],
   ['longest', 'longest ms'],
   // The longest animation frame, in ms: the same frame as `longest` when one frame stands out, but
