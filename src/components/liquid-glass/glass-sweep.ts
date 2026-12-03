@@ -132,7 +132,8 @@ import { WaveRenderer, type DotBuffer } from './glass-wave-renderer'
  * While the slide is pulled (`pullPage`): `drag` is how far in the page has leaned by the end of
  * the track (0 to 1; 0: it waits for the slide to end), `dragCurve` how the lean follows the thumb
  * (1: with it, higher: late, lower: early) and `dragHaze` how soft the ring around the point is
- * by then (0 to 1).
+ * by then (0 to 1). `press` is how much harder than the page around it what was pressed is drawn
+ * in as the page leans (1: as hard as the page around its middle; higher: it gives way more).
  * `look` is what crosses the screen once the page has been struck: `wave`, or `band`, which all of
  * the numbers above about a band belong to. `wave` is the wave's own numbers, over the defaults of
  * its type (a ring for `center`, a front for a side; see glass-wave-model.ts), and `letGo` how long
@@ -162,6 +163,7 @@ export const SWEEP = {
   drag: 0.2,
   dragCurve: 3,
   dragHaze: 1,
+  press: 1,
   gather: 1500,
   hold: 1.35,
   strike: 1.8,
@@ -597,6 +599,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
   // (A lean that a scroll ended on the way has left the page: the sweep starts one of its own, flat.)
   const held = taken?.lean.canvas.isConnected ? taken : null
   let lean: PageLean | null = held ? held.lean : leanAround(point, span, keep, above)
+  lean?.press(S.press)
   const leanFrom = held?.gather ?? 0
   const hazeFrom = held?.haze ?? 0
 
@@ -967,7 +970,7 @@ const canSweep = () => typeof document !== 'undefined' && !document.hidden && ty
  * unseen) would have the picture taken again every 120 ms.
  */
 const leanAround = (at: { x: number; y: number }, span: number | undefined, keep: Element | undefined, above?: number) =>
-  leanPage(at, { span: span ?? Math.min(innerWidth, innerHeight), keep, above, skip: keep && ((element) => element === keep) })
+  leanPage(at, { span: span ?? Math.min(innerWidth, innerHeight), keep, press: SWEEP.press, above, skip: keep && ((element) => element === keep) })
 
 /** The lean a slide has the page in before its sweep: how far in, and how soft. `sweepPage` takes it from there. */
 type Pulled = { lean: PageLean; gather: number; haze: number }
@@ -1049,6 +1052,7 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
   // (A lean that a scroll ended on the way has left the page: the sweep starts one of its own, flat.)
   const held = taken?.lean.canvas.isConnected ? taken : null
   let lean: PageLean | null = held ? held.lean : leanAround(point, span, keep, above)
+  lean?.press(S.press)
   const leanFrom = held?.gather ?? 0
   const hazeFrom = held?.haze ?? 0
 
