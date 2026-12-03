@@ -255,6 +255,8 @@ export type GatherOptions = {
   keep?: Element
   /** How much harder than the page around its middle `keep` is drawn in towards the point (1: as hard; 0: not at all). */
   press?: number
+  /** How much of a press's light (GLOW) `keep` takes by the time the page has leaned all the way in (a gather's own lean), in presses: it comes up with the lean. 0 or left out: none. */
+  light?: number
   /** A line of the viewport the field does not reach above (CSS px from its top): what runs by itself up there (a marquee) is left out of the picture, and is not covered by it. */
   above?: number
 }
@@ -379,6 +381,7 @@ function play(
   const kept = options.keep instanceof HTMLElement || options.keep instanceof SVGElement ? options.keep : null
   const keptStyle = kept ? { translate: kept.style.translate, scale: kept.style.scale } : null
   let keptShift = { x: 0, y: 0, s: 1 }
+  let keptLight = 0
   const leanKept = (page: Frame) => {
     if (!kept?.isConnected) return
     const box = kept.getBoundingClientRect()
@@ -397,6 +400,12 @@ function play(
     const s = 1 / (1 + m)
     const x = dx * s - dx + ux * push
     const y = dy * s - dy + uy * push
+    // The light of the press comes up with the lean, to its most at a gather's own.
+    const lit = Math.max(0, options.light ?? 0) * clamp(page.gather)
+    if (Math.abs(lit - keptLight) > 0.005) {
+      keptLight = lit
+      engine.light(kept, lit)
+    }
     if (Math.abs(x - keptShift.x) < 0.01 && Math.abs(y - keptShift.y) < 0.01 && Math.abs(s - keptShift.s) < 0.0001) return
     keptShift = { x, y, s }
     kept.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`
@@ -416,6 +425,7 @@ function play(
     removeEventListener('resize', end)
     canvas.remove()
     // What was pressed is let go with the page, not dropped back in one frame.
+    if (kept && keptLight > 0) engine.light(kept, 0)
     if (kept && keptStyle) {
       kept.style.translate = keptStyle.translate
       kept.style.scale = keptStyle.scale
@@ -521,6 +531,8 @@ export type PageLean = {
   ripple: (along: number, strength: number) => void
   /** How much harder than the page around it what is kept is drawn in, from here on (`press` of the options). */
   press: (harder: number) => void
+  /** How much of a press's light what is kept takes at a full lean, from here on (`light` of the options). */
+  light: (presses: number) => void
   /** The picture is not taken again from here on: the page under it is about to change. */
   still: () => void
   /** The field is taken away at once. */
@@ -560,6 +572,7 @@ export function leanPage(point: { x: number; y: number }, options: GatherOptions
         ring = clamp(strength, 0, DEEPEST)
       },
       press: (harder) => void (own.press = harder),
+      light: (presses) => void (own.light = presses),
       still: () => void (fixed = true),
       end: run.end,
       canvas: run.canvas,

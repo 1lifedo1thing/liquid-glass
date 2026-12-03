@@ -266,6 +266,13 @@ export type GlassEngine = {
    * that rests is let go of; the function returned lets go of it sooner.
    */
   drive: (step: (dt: number) => boolean) => () => void
+  /**
+   * A press's light (GLOW) held on the glass in `within` (its own and all the glass inside it),
+   * at its centre, `level` presses' worth (up to GLOW's `stack`), for as long as its caller says:
+   * for what a press began and goes on with (the page leaning in around what was pressed). The
+   * light follows the level as a press's does; 0 lets it go and it fades as a press's does.
+   */
+  light: (within: Element, level: number) => void
   /** Any CSS colour (oklch, var(), color-mix…) → 0..1 RGBA. */
   resolveColor: (css: string) => Rgba
 }
@@ -318,6 +325,8 @@ export function stepSpring(s: Spring, target: number, { omega, zeta }: { omega: 
  *   `choices: false`.
  * - A button takes LIGHT too, beneath its GLOW. No light follows the pointer, and a pointer that
  *   only rests on the glass lights nothing.
+ * - What a press began may hold that press's light on the glass it was pressed on, as long as it
+ *   goes on (`engine.light`): a page leaning in around what was pressed may light it up as it goes in.
  *
  * A new component follows the rule by saying what it is: it never draws a light of its own.
  *
@@ -1858,7 +1867,8 @@ function createEngine(): GlassEngine | null {
   // small the glass is (which set of values it takes), its height, and what holds it.
   // A surface keeps one too, for a choice pressed in it (`choice`): the same light with GLOW's
   // `select` values, measured in the choice's own height.
-  type Flash = { glow: Spring; spread: Spring; x: number; y: number; hold: number; level: number; small: number; height: number; by: number; key: boolean; choice: boolean }
+  // `held` is a light held on by what the press began (`engine.light`), in presses.
+  type Flash = { glow: Spring; spread: Spring; x: number; y: number; hold: number; level: number; small: number; height: number; by: number; key: boolean; choice: boolean; held: number }
   /** What counts as a choice inside a surface. */
   const CHOICES = ':is([role=option],[role=menuitem],[data-glass-item],[data-glass-pick])'
   const flashes = new Map<GlassView, Flash>()
@@ -1877,7 +1887,7 @@ function createEngine(): GlassEngine | null {
     const host = hostOf(v)
     if (!host) return null
     let f = flashes.get(v)
-    if (!f) flashes.set(v, (f = { glow: { x: 0, v: 0 }, spread: { x: 0, v: 0 }, x: 0, y: 0, hold: 0, level: 0, small: 0, height: 0, by: -1, key: false, choice: false }))
+    if (!f) flashes.set(v, (f = { glow: { x: 0, v: 0 }, spread: { x: 0, v: 0 }, x: 0, y: 0, hold: 0, level: 0, small: 0, height: 0, by: -1, key: false, choice: false, held: 0 }))
     const r = host.getBoundingClientRect()
     // A light that is still bright keeps spreading from where it is: only a fresh one starts small.
     if (f.glow.x < 0.08) f.spread.x = f.spread.v = 0
@@ -1902,11 +1912,12 @@ function createEngine(): GlassEngine | null {
       f.glow.x = f.glow.v = f.spread.x = f.spread.v = f.hold = 0
       return changed
     }
-    const lit = f.by !== -1 || f.key || f.hold > 0
+    const pressed = f.by !== -1 || f.key || f.hold > 0
+    const lit = pressed || f.held > 0
     const holding = f.hold > 0
     f.hold = Math.max(0, f.hold - dt)
     const tune = flashTune(f.small)
-    const a = stepSpring(f.glow, lit ? f.level : 0, { omega: lit ? tune.riseSpeed : tune.fadeSpeed, zeta: 1 }, dt)
+    const a = stepSpring(f.glow, lit ? Math.max(pressed ? f.level : 0, f.held) : 0, { omega: lit ? tune.riseSpeed : tune.fadeSpeed, zeta: 1 }, dt)
     const b = stepSpring(f.spread, lit || f.glow.x > 0.004 ? 1 : 0, { omega: tune.spreadSpeed, zeta: 1 }, dt)
     // A press held still changes nothing: the loop rests until the hold runs out or the press ends.
     return holding || a || (b && f.glow.x > 0.004)
@@ -2952,6 +2963,22 @@ function createEngine(): GlassEngine | null {
       gl.deleteTexture(p.front.tex)
     },
     wake,
+    light: (within, level) => {
+      for (const v of views) {
+        const host = hostOf(v)
+        if (!host || !within.contains(host)) continue
+        let f = flashes.get(v)
+        if (!f) {
+          if (level <= 0) continue
+          // A light of its own, at the centre: not a press (none is held, and none is counted).
+          f = flash(v) ?? undefined
+          if (!f) continue
+          f.level = f.hold = 0
+        }
+        f.held = clamp(level, 0, flashTune(f.small).stack)
+      }
+      wake()
+    },
     drive: (step) => {
       drivers.add(step)
       if (dead) startCoast()

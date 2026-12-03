@@ -3028,6 +3028,21 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '3.0.7',
+    date: '2026-12-03',
+    title: t('Sweep: what was pressed can light up as the page leans in.', 'Sweep: basılan şey, sayfa içe bükülürken ışıyabiliyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'sweep',
+        text: t(
+          '`SWEEP.glow` lights what was pressed with the light of a press (the engine\'s `GLOW`) while the page leans in around it: the light comes up with the lean and is at its most once the page is in as far as a gather takes it, then fades with the lean. It is in presses (3, `GLOW.stack`, is the most there is) and is 0 by default, so nothing changes unless a call brings it in `tune`. The engine has a new `light(element, level)` for it. This site\'s landing page takes `glow: 3`: once the slide ends, its thumb lights up as it sinks in.',
+          '`SWEEP.glow`, sayfa çevresinde içe bükülürken basılan şeyi bir basışın ışığıyla (motorun `GLOW`\'u) aydınlatır: ışık bükülmeyle birlikte artar, sayfa bir toplanmanın götürdüğü kadar içeri girdiğinde en yüksek noktasına varır, sonra bükülmeyle birlikte söner. Basış cinsindendir (3, `GLOW.stack`, olabilecek en yüksek değerdir) ve varsayılanı 0\'dır; bir çağrı onu `tune` içinde getirmedikçe hiçbir şey değişmez. Bunun için motorda yeni bir `light(element, level)` var. Bu sitenin ana sayfası `glow: 3` alıyor: kaydırma bittiğinde topuzu içe gömülürken ışıyor.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.0.6',
     date: '2026-12-03',
     title: t('Sweep: what was pressed leans in with the page.', 'Sweep: basılan şey sayfayla birlikte içe bükülüyor.'),
