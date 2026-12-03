@@ -93,3 +93,30 @@ adb reverse tcp:5193 tcp:5193
 phone is the phone, and no frames (`frames.mjs` needs the headless one).
 
 The measuring browser does not send the site's analytics (`openTab` blocks them).
+
+## tiles
+
+The docs index after the landing page's slide has turned the page to it: the tiles below the screen
+put their demos up after the turn (`src/site/component-grid.tsx`), and these measure the 5 s from
+the wave going out (the `wave-out` mark of `sweep/probe.js`). Phone profile, production builds.
+
+```bash
+pnpm perf:tiles --url http://127.0.0.1:5206 --vs http://127.0.0.1:5205 --rounds 5
+```
+
+- `after.mjs` (`pnpm perf:tiles`): late frames, long animation frames and their scripts, pictures
+  of the page, uploads, the style sheets and properties added in the window, when each tile's demo
+  came (and when it was held, for a grid that puts demos up held first), and the heights at the end. Scenarios: taps on the title at 0.3, 1, 2, 3
+  and 4 s (input delay, and the time to the frame after it), `--scenario fling --at <ms>` (a fling
+  up the page: the finger's delay, when the page is seen moving, the late frames while it runs),
+  `--repeat` (the second turn of a page: what a demo puts up the first time is there by then).
+  `--vs` alternates two servers, `--off <switch>` a suspect switched off for a bound (`switches.mjs`:
+  the mounts after the wave, UI SDK's styles), `--trace`, `--profile`, `--invalidations`,
+  `--save-trace <prefix>` as in `sweep/measure.mjs`.
+- `rules.mjs`: every frame of the docs index checked against the tiles' rules (no tile on the
+  screen without its demo, none before the tiles above it, the heights at the end the server
+  page's); `--jump`, `--jump --mid` (a jump down as soon as the sweep is over), `--desktop`. Exits
+  with 1 when a rule is broken.
+- `look.mjs`: each tile captured once its demo is shown (opened by the slide, or `--server`), and
+  `--compare <old>,<old again>,… <new>,<new again>,…` tile by tile against the noise between
+  captures of the same code (take three a side; the wall clock is stilled for the demos that show it).
