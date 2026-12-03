@@ -36,6 +36,8 @@ export type DocPage = {
   signature?: L
   /** Shown first on the page and used as the card preview. */
   hero?: string
+  /** Components with a `tempo` prop: the hero preview offers Default / Quick. */
+  tempo?: boolean
   blocks: Block[]
 }
 
@@ -563,6 +565,7 @@ and do not modify the files in components/liquid-glass/.`,
   // ── Components ──
   {
     slug: 'button',
+    tempo: true,
     group: 'components',
     title: t('Button', 'Button'),
     name: 'GlassButton',
@@ -669,10 +672,12 @@ and do not modify the files in components/liquid-glass/.`,
           'Birbirine yaklaşan iki buton, iki damla sıvı gibi tek gövdede kaynaşır: yukarıdaki yuvarlak butonu geniş olana doğru çek. Erime girince birbirine bakan kenarlar dışa doğru uzanır, daha da yaklaşınca aralarında bir köprü oluşur, ayrılırken köprü incelip kopar. Aradaki boşluk 6 px\'in altına inince kaynaşmaya başlarlar, bunun yarısının altında birleşirler (`engine.ts` içinde `COHESION`). Birleşince birini basılı tut, ışığının bir kısmı ötekine de akar. Kitin her butonu bunu yapar, Action Button ve Button Group da; kart, menü ya da mercek asla kaynaşmaz.',
         ),
       },
+            { type: 'note', text: t('Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: yukarıdaki önizlemede Varsayılan / Hızlı seçimi var. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
       h('API reference', 'API referansı'),
       {
         type: 'props',
         rows: [
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassButton`: `quick`: the label changes in 250 ms instead of about 400 (Emil Kowalski\'s timings). Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassButton` üzerinde: `quick`: etiket yaklaşık 400 ms yerine 250 ms\'de değişir (Emil Kowalski\'nin süreleri). Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('Clear bends the page; tinted uses the background colour.', 'Clear sayfayı büker; tinted arka plan rengini kullanır.') },
           { name: 'size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", description: t('Height 32, 40, 48 or 64 px.', 'Yükseklik 32, 40, 48 ya da 64 px.') },
           { name: 'icon', type: 'ReactNode', description: t('An icon element (e.g. a Hugeicons icon).', 'Bir ikon öğesi (ör. Hugeicons ikonu).') },
@@ -761,8 +766,8 @@ and do not modify the files in components/liquid-glass/.`,
       {
         type: 'p',
         text: t(
-          'Some actions change everything on the screen: Publish, Pay, Sign in. Give that one button `sweep`. The page leans in towards where the band will come from (the top of the screen, unless `from` says otherwise) for as long as the action runs, the button showing its `pendingLabel` and its spinner meanwhile; when the action succeeds the page is struck further in, a band of colour crosses the screen, and behind it the success has landed and the page is the next one. The button at the top of this page has it: press Deploy.',
-          'Bazı eylemler ekrandaki her şeyi değiştirir: Yayınla, Öde, Giriş yap. O tek butona `sweep` ver. Eylem sürdükçe sayfa bandın geleceği yere doğru (`from` başka bir şey demedikçe ekranın üstüne doğru) içe bükülür, buton da bu sırada `pendingLabel`\'ını ve döner simgesini gösterir; eylem başarıyla bitince sayfa bir vuruşla daha da içe oturur, ekrandan bir renk bandı geçer ve onun ardında başarı yerine oturmuş, sayfa da sıradaki sayfa olmuştur. Bu sayfanın başındaki butonda var: Deploy\'a bas.',
+          'Some actions change everything on the screen: Publish, Pay, Sign in. Give that one button `sweep`. The page leans in towards where the band will come from (the top of the screen, unless `from` says otherwise) for as long as the action runs, the button showing its `pendingLabel` and its spinner meanwhile; when the action succeeds the page is struck further in, a band of colour crosses the screen, and behind it the success has landed and the page is the next one. The button at the top of this page has it, as the band opening from under the button (`look: \'band\'`, `from: \'center\'`) with the kit\'s settings and an orange palette (`tune`): press Deploy.',
+          'Bazı eylemler ekrandaki her şeyi değiştirir: Yayınla, Öde, Giriş yap. O tek butona `sweep` ver. Eylem sürdükçe sayfa bandın geleceği yere doğru (`from` başka bir şey demedikçe ekranın üstüne doğru) içe bükülür, buton da bu sırada `pendingLabel`\'ını ve döner simgesini gösterir; eylem başarıyla bitince sayfa bir vuruşla daha da içe oturur, ekrandan bir renk bandı geçer ve onun ardında başarı yerine oturmuş, sayfa da sıradaki sayfa olmuştur. Bu sayfanın başındaki butonda var; kitin ayarlarıyla, butonun altından açılan bir bant olarak (`look: \'band\'`, `from: \'center\'`) ve turuncu bir paletle (`tune`): Deploy\'a bas.',
         ),
       },
       {
@@ -802,11 +807,11 @@ and do not modify the files in components/liquid-glass/.`,
           { name: 'icon', type: 'ReactNode', default: 'arrow', description: t('The droplet\'s idle icon.', 'Damlanın boştaki ikonu.') },
           {
             name: 'sweep',
-            type: 'boolean | { change?: () => unknown; from?: SweepFrom; colors?: string[] | null }',
+            type: 'boolean | { change?: () => unknown; from?: SweepFrom; colors?: string[] | null; look?: SweepLook; tune?: Partial<typeof SWEEP> }',
             default: 'false',
             description: t(
-              'Turns the page on a success: the page leans in towards where the band will come from while the action runs, then a band of colour crosses the screen with the success, and what `change` did, behind it. `from` and `colors` as on Sweep.',
-              'Başarıyla birlikte sayfayı çevirir: eylem sürerken sayfa bandın geleceği yere doğru içe bükülür, sonra ekrandan bir renk bandı geçer; başarı ve `change`\'in yaptığı onun ardındadır. `from` ve `colors` Sweep\'teki gibidir.',
+              'Turns the page on a success: the page leans in towards where the band will come from while the action runs, then a band of colour crosses the screen with the success, and what `change` did, behind it. `from`, `colors`, `look` and `tune` (numbers of `SWEEP` for this turn alone) as on Sweep.',
+              'Başarıyla birlikte sayfayı çevirir: eylem sürerken sayfa bandın geleceği yere doğru içe bükülür, sonra ekrandan bir renk bandı geçer; başarı ve `change`\'in yaptığı onun ardındadır. `from`, `colors`, `look` ve `tune` (yalnız bu çeviriş için `SWEEP` sayıları) Sweep\'teki gibidir.',
             ),
           },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('As on GlassButton.', 'GlassButton\'daki gibi.') },
@@ -1477,6 +1482,7 @@ const [remember, setRemember] = useState(true)
   },
   {
     slug: 'select',
+    tempo: true,
     group: 'components',
     title: t('Select', 'Select'),
     name: 'GlassSelect',
@@ -1571,10 +1577,12 @@ const popup = useGlassPopup()
           t('The surface takes its corners from the content\'s own `rounded-*` class; leave about 12 px between it and the control for the neck.', 'Yüzey köşelerini içeriğin kendi `rounded-*` sınıfından alır; boyun için kontrolle arasında yaklaşık 12 px bırak.'),
         ],
       },
+            { type: 'note', text: t('Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: yukarıdaki önizlemede Varsayılan / Hızlı seçimi var. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
       h('API reference', 'API referansı'),
       {
         type: 'props',
         rows: [
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassSelect`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski\'s timings), the same motion played faster. Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassSelect` üzerinde: `quick`: 250 ms\'de açılır, 200 ms\'de kapanır (Emil Kowalski\'nin süreleri); aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'label', type: 'ReactNode', description: t('The field\'s label, tied to the button.', 'Alanın butona bağlı etiketi.') },
           { name: 'options', type: '{ value: string; label: ReactNode; disabled?: boolean }[]', description: t('The choices, in order.', 'Seçenekler, sırasıyla.') },
           { name: 'value', type: 'string | null', description: t('The selected value (controlled). `null` = nothing selected.', 'Seçili değer (kontrollü). `null` = seçim yok.') },
@@ -1601,6 +1609,7 @@ const popup = useGlassPopup()
   },
   {
     slug: 'button-group',
+    tempo: true,
     group: 'components',
     title: t('Button Group', 'Button Group'),
     name: 'GlassButtonGroup',
@@ -1703,10 +1712,12 @@ const popup = useGlassPopup()
           '`orientation="vertical"` öğeleri üst üste dizer; ayraçlar onlarla birlikte döner, gövde de öğeleriyle eş merkezli köşeler alır. Yalnız ikonlu öğelerde kare kalmaları için `px-0` ekle ve her birine `aria-label` ver.',
         ),
       },
+            { type: 'note', text: t('Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: yukarıdaki önizlemede Varsayılan / Hızlı seçimi var. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
       h('API reference', 'API referansı'),
       {
         type: 'props',
         rows: [
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassButtonGroup`: `quick`: the label changes in 250 ms instead of about 400 (Emil Kowalski\'s timings). Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassButtonGroup` üzerinde: `quick`: etiket yaklaşık 400 ms yerine 250 ms\'de değişir (Emil Kowalski\'nin süreleri). Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'orientation', type: "'horizontal' | 'vertical'", default: "'horizontal'", description: t('Side by side or stacked.', 'Yan yana ya da üst üste.') },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Height of a horizontal group: 32, 40 or 48 px. The items follow.', 'Yatay grubun yüksekliği: 32, 40 ya da 48 px. Öğeler buna uyar.') },
           { name: 'material', type: "'tinted' | 'clear'", default: "'tinted'", description: t('Tinted is white, or the colour of your own `bg-*` class; clear bends the page.', 'Tinted beyazdır ya da kendi `bg-*` sınıfının rengini alır; clear sayfayı büker.') },
@@ -1734,6 +1745,7 @@ const popup = useGlassPopup()
   },
   {
     slug: 'dropdown-menu',
+    tempo: true,
     group: 'components',
     title: t('Dropdown Menu', 'Dropdown Menu'),
     name: 'GlassDropdownMenu',
@@ -1827,10 +1839,12 @@ const popup = useGlassPopup()
 </GlassDropdownMenu>`,
       },
       { type: 'demo', id: 'glass-dropdown-menu-group', title: t('The three dots of a toolbar', 'Bir araç çubuğunun üç noktası') },
+            { type: 'note', text: t('Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: yukarıdaki önizlemede Varsayılan / Hızlı seçimi var. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
       h('API reference', 'API referansı'),
       {
         type: 'props',
         rows: [
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassDropdownMenu`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski\'s timings), the same motion played faster. Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassDropdownMenu` üzerinde: `quick`: 250 ms\'de açılır, 200 ms\'de kapanır (Emil Kowalski\'nin süreleri); aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', description: t('On `GlassDropdownMenu`: control the menu yourself, or let it keep its own state.', '`GlassDropdownMenu` üzerinde: menüyü kendin yönet ya da kendi durumunu tutsun.') },
           { name: 'over', type: "'center' | 'edge'", description: t('On `GlassDropdownMenu`: the button unfolds into the menu. `center`: the menu settles around it. `edge`: it grows from the button\'s own edge, away from it. Left out, the list swells out of the control on a neck.', '`GlassDropdownMenu` üzerinde: buton menüye dönüşür. `center`: menü çevresine oturur. `edge`: butonun kendi kenarından, ondan uzağa doğru büyür. Verilmezse liste kontrolden bir boyunla şişerek çıkar.') },
           { name: 'from', type: "'top' | 'bottom'", default: "'top'", description: t('On `GlassDropdownMenu`, with `over`: which way the menu comes into place. `top`: the button is thrown down and the menu comes down from above. `bottom`: the other way up.', '`GlassDropdownMenu` üzerinde, `over` ile: menünün yerine hangi yönden geldiği. `top`: buton aşağı savrulur, menü yukarıdan iner. `bottom`: tam tersi.') },
@@ -1857,6 +1871,7 @@ const popup = useGlassPopup()
   },
   {
     slug: 'popover',
+    tempo: true,
     group: 'components',
     title: t('Popover', 'Popover'),
     name: 'GlassPopover',
@@ -1950,10 +1965,12 @@ const popup = useGlassPopup({ opening: 'morph' })
           t('The surface takes its corners from the content\'s own `rounded-*` class.', 'Yüzey köşelerini içeriğin kendi `rounded-*` sınıfından alır.'),
         ],
       },
+            { type: 'note', text: t('Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: yukarıdaki önizlemede Varsayılan / Hızlı seçimi var. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
       h('API reference', 'API referansı'),
       {
         type: 'props',
         rows: [
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassPopover`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski\'s timings), the same motion played faster. Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassPopover` üzerinde: `quick`: 250 ms\'de açılır, 200 ms\'de kapanır (Emil Kowalski\'nin süreleri); aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', description: t('On `GlassPopover`: control the popover yourself, or let it keep its own state.', '`GlassPopover` üzerinde: popover\'ı kendin yönet ya da kendi durumunu tutsun.') },
           { name: 'modal', type: "boolean | 'trap-focus'", default: 'false', description: t('`false` leaves the page usable, and focus leaving the popover closes it; `true` makes the page inert.', '`false` sayfayı kullanılabilir bırakır, odak popover\'dan çıkınca kapanır; `true` sayfayı etkisiz kılar.') },
           { name: 'GlassPopoverTrigger className', type: 'string', description: t('Classes for the button: 3rem tall with Button\'s glass by default. Any height works: the popover follows it.', 'Buton için sınıflar: varsayılan olarak 3rem yüksekliğinde ve Button\'ın camını taşır. Her yükseklik olur: popover onu izler.') },
@@ -1980,6 +1997,7 @@ const popup = useGlassPopup({ opening: 'morph' })
   },
   {
     slug: 'menu',
+    tempo: true,
     group: 'components',
     title: t('Menu', 'Menu'),
     name: 'GlassMenu',
@@ -2113,10 +2131,12 @@ const popup = useGlassPopup({ opening: 'morph' })
           'Menu, `GlassPopup` üzerine kuruludur: `useGlassPopup({ opening: \'grow\' })`, bir yüzey açan her kontrole aynı hareketi verir; `GlassPopupAnchor` kontrolün, `GlassPopupSurface` içeriğin ilk çocuğu olur. İçeriğin çocuklarını `data-glass-list` taşıyan bir öğeyle sar. Sayılar (yay, hangi kenarın önden gittiği, etiketin ne zaman gidip içeriğin ne zaman göründüğü) `engine.ts` içindeki `MENU` sabitindedir.',
         ),
       },
+            { type: 'note', text: t('Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: yukarıdaki önizlemede Varsayılan / Hızlı seçimi var. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
       h('API reference', 'API referansı'),
       {
         type: 'props',
         rows: [
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassMenu`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski\'s timings), the same motion played faster. Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassMenu` üzerinde: `quick`: 250 ms\'de açılır, 200 ms\'de kapanır (Emil Kowalski\'nin süreleri); aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', description: t('On `GlassMenu`: control the menu yourself, or let it keep its own state.', '`GlassMenu` üzerinde: menüyü kendin yönet ya da kendi durumunu tutsun.') },
           { name: 'GlassMenuTrigger className', type: 'string', description: t('The button is a pill 48px tall. `w-12 px-0` makes it round for a single icon (give it an `aria-label`).', 'Buton 48px yüksekliğinde bir haptır. `w-12 px-0` onu tek bir ikon için yuvarlak yapar (`aria-label` ver).') },
           { name: 'GlassMenuTrigger asChild', type: 'boolean', default: 'false', description: t('Put the trigger on its single child (a `GlassButtonGroupItem`) instead of a glass button of its own: the group\'s glass grows into the menu.', 'Tetikleyiciyi kendi cam butonu yerine tek çocuğuna (bir `GlassButtonGroupItem`) koyar: menüye doğru büyüyen, grubun camı olur.') },
@@ -2149,6 +2169,7 @@ const popup = useGlassPopup({ opening: 'morph' })
   },
   {
     slug: 'search',
+    tempo: true,
     group: 'components',
     title: t('Search', 'Search'),
     name: 'GlassSearch',
@@ -2244,10 +2265,12 @@ const popup = useGlassPopup({ opening: 'morph' })
   },
 ]`,
       },
+            { type: 'note', text: t('Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: yukarıdaki önizlemede Varsayılan / Hızlı seçimi var. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
       h('API reference', 'API referansı'),
       {
         type: 'props',
         rows: [
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassSearch`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski\'s timings), the same motion played faster. Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassSearch` üzerinde: `quick`: 250 ms\'de açılır, 200 ms\'de kapanır (Emil Kowalski\'nin süreleri); aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'layers', type: 'GlassSearchLayer[]', description: t('What the field looks in, in order: `{ value, label, icon, items?, search? }`.', 'Alanın içinde aradığı katmanlar, sırasıyla: `{ value, label, icon, items?, search? }`.') },
           { name: 'layers[].items', type: '{ value: string; label: string; description?: string; icon?: ReactNode; keywords?: string[]; disabled?: boolean }[]', description: t('Results known up front. Typing ranks them.', 'Baştan bilinen sonuçlar. Yazdıkça sıralanır.') },
           { name: 'layers[].search', type: '(query: string, signal: AbortSignal) => Promise<GlassSearchItem[]>', description: t('Results that take a while. Aborted when the text changes; what it resolves with is ranked, not filtered again.', 'Zaman alan sonuçlar. Yazı değişince iptal edilir; döndürdükleri yeniden süzülmez, yalnızca sıralanır.') },
@@ -2486,6 +2509,7 @@ async function remove() {
   },
   {
     slug: 'accordion',
+    tempo: true,
     group: 'components',
     title: t('Accordion', 'Accordion'),
     name: 'GlassAccordion',
@@ -2553,8 +2577,8 @@ async function remove() {
       {
         type: 'p',
         text: t(
-          'Closed, every item is a pill as wide as its label. Press one and it grows into a card over 0.45 s, width and height together, while the pills above and below make room. Its label leaves at once; the content arrives once the card has room for it, rising a little. Press another pill and the two change places. The motion is that of Chánh Đại\'s Apple Accordion (MIT), written on the engine\'s frame so each pill\'s glass is drawn at the size the pill has on that frame.',
-          'Kapalıyken her öğe etiketi kadar geniş bir haptır. Birine bas; 0,45 saniyede eni ve boyuyla birlikte bir karta büyür, üstündeki ve altındaki haplar yer açar. Etiketi hemen çekilir; içerik, kartta ona yer açılınca biraz yükselerek gelir. Başka bir hapa bas; ikisi yer değiştirir. Hareket Chánh Đại\'nin Apple Accordion\'ından (MIT) alındı ve motorun karesinde yazılıyor; böylece her hapın camı, hapın o karedeki boyutuyla çizilir.',
+          'Closed, every item is a pill as wide as its label. Press one and it grows into a card over 0.45 s (0.3 s with `tempo="quick"`, shrinking back in 0.25 s), width and height together, while the pills above and below make room. Its label leaves at once; the content arrives once the card has room for it, rising a little. Press another pill and the two change places. The motion is that of Chánh Đại\'s Apple Accordion (MIT), written on the engine\'s frame so each pill\'s glass is drawn at the size the pill has on that frame.',
+          'Kapalıyken her öğe etiketi kadar geniş bir haptır. Birine bas; 0,45 saniyede (`tempo="quick"` ile 0,3 saniyede, geri küçülürken 0,25 saniyede) eni ve boyuyla birlikte bir karta büyür, üstündeki ve altındaki haplar yer açar. Etiketi hemen çekilir; içerik, kartta ona yer açılınca biraz yükselerek gelir. Başka bir hapa bas; ikisi yer değiştirir. Hareket Chánh Đại\'nin Apple Accordion\'ından (MIT) alındı ve motorun karesinde yazılıyor; böylece her hapın camı, hapın o karedeki boyutuyla çizilir.',
         ),
       },
       {
@@ -2621,10 +2645,12 @@ async function remove() {
           'Kapalı içerik sayfadan çıkar. `keepMounted` onu gizli olarak HTML\'de tutar; betik çalıştırmayan bir tarayıcı botu da onu okur. `hiddenUntilFound` ayrıca tarayıcının sayfada bul özelliğinin metnini bulmasına izin verir; bulduğunda öğe açılır. İkisini de bütün öğeler için `GlassAccordion` üzerinde ya da tek bir `GlassAccordionContent` üzerinde ver.',
         ),
       },
+            { type: 'note', text: t('Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: yukarıdaki önizlemede Varsayılan / Hızlı seçimi var. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
       h('API reference', 'API referansı'),
       {
         type: 'props',
         rows: [
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassAccordion`: `quick`: a card opens in 0.3 s and closes in 0.25 instead of 0.45, and the tiles move on a stiffer spring (Emil Kowalski\'s timings). Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassAccordion` üzerinde: `quick`: bir kart 0,45 saniye yerine 0,3 saniyede açılır, 0,25 saniyede kapanır; karolar daha sert bir yayla hareket eder (Emil Kowalski\'nin süreleri). Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'variant', type: "'pills' | 'tiles'", default: "'pills'", description: t('Pills that each open into a card, or a block of tiles that part to let one open.', 'Her biri bir karta açılan haplar ya da biri açılsın diye ayrılan karolardan bir blok.') },
           { name: 'value / defaultValue / onValueChange', type: 'string[] / string[] / (value: string[], details) => void', description: t('On `GlassAccordion`: the values of the open items. Control them yourself, or let the accordion keep its own state.', '`GlassAccordion` üzerinde: açık öğelerin değerleri. Onları kendin yönet ya da accordion kendi durumunu tutsun.') },
           { name: 'multiple', type: 'boolean', default: 'false', description: t('Whether several items can be open at once.', 'Aynı anda birkaç öğenin açık olup olamayacağı.') },
@@ -3027,6 +3053,132 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 export const RELEASES: Release[] = [
+  {
+    version: '3.0.9',
+    date: '2026-12-04',
+    title: t('A Quick speed on Emil Kowalski\'s timings, to pick on every page that has it; keys skip the motion and a second finger changes nothing.', 'Emil Kowalski\'nin sürelerinde bir Hızlı seçeneği, olan her sayfada seçilebiliyor; tuşlar hareketi atlıyor, ikinci parmak hiçbir şeyi değiştirmiyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'popover',
+        also: ['button', 'button-group', 'select', 'dropdown-menu', 'menu', 'search', 'accordion', 'action-button'],
+        text: t(
+          'A `tempo` prop: `quick` plays the same motion on Emil Kowalski\'s timings, `default` (left out) the speed each glass was made with. Select, Dropdown Menu, Popover, Menu and Search open in 250 ms and close in 200; Accordion\'s card opens in 300 ms and closes in 250; a changing label in Button and Button Group comes in over 250 ms on a strong ease-out. `setGlassTempo(\'quick\')` sets it for the whole page, and a prop on one component wins over it. Each of these pages has a Default / Quick switch over its preview. Dialog and Action Button have no switch: they keep Emil Kowalski\'s way by default (the dialog\'s ease-out exit; the action button\'s label and check coming in over 250 ms on a strong ease-out, its swell after a success held that much shorter).',
+          'Bir `tempo` prop\'u: `quick` aynı hareketi Emil Kowalski\'nin süreleriyle oynuyor, `default` (verilmezse) her camın yapıldığı hızla. Select, Dropdown Menu, Popover, Menu ve Search 250 ms\'de açılıp 200 ms\'de kapanıyor; Accordion\'ın kartı 300 ms\'de açılıp 250 ms\'de kapanıyor; Button ve Button Group\'ta değişen bir etiket güçlü bir ease-out ile 250 ms\'de geliyor. `setGlassTempo(\'quick\')` bunu bütün sayfa için ayarlıyor, tek bir bileşendeki prop onu geçiyor. Bu sayfaların her birinde önizlemenin üstünde Varsayılan / Hızlı seçimi var. Dialog ve Action Button\'da seçim yok: varsayılan olarak Emil Kowalski\'nin yolunda kalıyorlar (dialog\'un ease-out çıkışı; action button\'ın etiketi ve onay işareti güçlü bir ease-out ile 250 ms\'de geliyor, başarıdan sonraki şişkinliği de o kadar kısa sürüyor).',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'action-button',
+        text: t(
+          '`sweep` takes `tune`, numbers of `SWEEP` for that button\'s turn alone, as `sweepPage` does. The example plays the band from under the button (`look: \'band\'`, `from: \'center\'`) with the kit\'s settings, its palette turned orange.',
+          '`sweep` artık `sweepPage` gibi `tune` da alıyor: yalnız o butonun çevirişi için `SWEEP` sayıları. Örnek, bandı butonun altından (`look: \'band\'`, `from: \'center\'`) kitin ayarlarıyla, paleti turuncuya çevrilmiş olarak oynatıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'menu',
+        text: t(
+          'By default the glass opens and closes at Popover\'s time: in place about 590 ms after the press and back in 420 ms after the close (`MENU.open` 0.94, `close` 0.56; Glass HQ\'s 0.42 and 0.32 took about 260 and 240, quicker than any other surface).',
+          'Cam varsayılan olarak Popover\'ın süresinde açılıp kapanıyor: basıştan yaklaşık 590 ms sonra yerinde, kapatmadan 420 ms sonra içeride (`MENU.open` 0.94, `close` 0.56; Glass HQ\'nin 0.42 ve 0.32\'si yaklaşık 260 ve 240 ms sürüyordu, öbür yüzeylerin hepsinden hızlı).',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'Select, Dropdown Menu, Popover and Menu open and shut at once from the keyboard (Enter, Space, an arrow, Escape, a choice made with Enter): a key is pressed many times a day, and motion would only make it feel slow. A pointer keeps the whole motion. Moving through a list with the arrows, the highlight is where focus is on the same frame, with no fade behind it.',
+          'Select, Dropdown Menu, Popover ve Menu klavyeyle (Enter, Space, bir ok, Escape, Enter ile yapılan bir seçim) anında açılıp kapanıyor: bir tuşa günde defalarca basılır ve hareket onu yalnızca yavaş hissettirir. İmleç bütün hareketi koruyor. Oklarla listede gezerken vurgu, arkasında bir geçiş olmadan, odakla aynı karede.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'tabs',
+        text: t(
+          'Chosen with an arrow key, the lens is on the new option at once instead of travelling to it. A press or a drag keeps the travel. A second finger on the options no longer moves the lens or chooses for the first.',
+          'Ok tuşuyla seçilince mercek, oraya yolculuk etmek yerine anında yeni seçenekte. Basma ve sürükleme yolculuğu koruyor. Seçeneklerin üstündeki ikinci bir parmak artık merceği oynatmıyor, ilkinin yerine seçim yapmıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'search',
+        text: t(
+          'Once open, the field takes a new count of results at once: typing no longer makes it glide under every key. The height is written on the engine\'s frame, so the glass is never a frame behind it. The results no longer scroll the page once they reach their end.',
+          'Alan açıkken yeni bir sonuç sayısını anında alıyor: yazarken artık her tuşta kaymıyor. Boy motorun karesinde yazılıyor; cam ondan hiç bir kare geride kalmıyor. Sonuçlar sona varınca artık sayfayı kaydırmıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'slide-to-confirm',
+        text: t(
+          'A flick confirms: let go past halfway while the thumb still moves forward at 0.6 px per ms or more, and it confirms as if dragged to the end. A second finger no longer grabs the thumb, and lifting it no longer ends the drag.',
+          'Fırlatma da onaylıyor: başparmak hâlâ ms başına 0,6 px ya da daha hızlı ileri giderken yolun yarısını geçip bırakınca, sona kadar sürüklenmiş gibi onaylıyor. İkinci bir parmak artık başparmağı yakalamıyor, kalkınca da sürüklemeyi bitirmiyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'switch',
+        text: t(
+          'A flick toggles it whichever side the knob is on, and a touch the browser takes for a scroll toggles nothing. A second finger no longer restarts the drag.',
+          'Fırlatma, topuz hangi taraftaysa onu çeviriyor; tarayıcının kaydırma sandığı bir dokunuş hiçbir şeyi çevirmiyor. İkinci bir parmak artık sürüklemeyi baştan başlatmıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'switch',
+        text: t(
+          'On the docs, the Speed choice above the previews is this switch, orange while Quick is on.',
+          'Dokümanlarda ön izlemelerin üstündeki Hız seçimi de bu switch: Hızlı açıkken turuncu.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'slider',
+        text: t(
+          'A vertical swipe that starts on the slider scrolls the page again, and leaves the value as it found it. A second finger no longer makes the value jump.',
+          'Slider\'ın üstünde başlayan dikey bir kaydırma yeniden sayfayı kaydırıyor ve değeri bulduğu gibi bırakıyor. İkinci bir parmak artık değeri zıplatmıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'button',
+        text: t(
+          'Under reduced motion a change fades over 150 ms instead of jumping, and a loading spinner breathes instead of standing still.',
+          'Azaltılmış harekette değişim zıplamak yerine 150 ms\'de saydamlaşarak geliyor, yükleme simgesi durmak yerine yavaşça yanıp sönüyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'dialog',
+        text: t(
+          'The pane leaves on a strong ease-out instead of an ease-in, so it answers the close at once; still 150 ms.',
+          'Panel artık ease-in yerine güçlü bir ease-out ile çıkıyor; kapatmaya anında karşılık veriyor. Süre yine 150 ms.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'menu',
+        text: t(
+          'A submenu grows out of the item that opened it instead of its own middle, and leaves in 100 ms (150 in).',
+          'Alt menü kendi ortasından değil, onu açan öğeden büyüyor ve 100 ms\'de çıkıyor (girişte 150).',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'A toast swiped away carries on at the speed of the finger instead of stopping for a moment and speeding up again (the drawer curve, not an ease-in).',
+          'Kaydırılarak atılan bir bildirim, bir an durup yeniden hızlanmak yerine parmağın hızıyla devam ediyor (ease-in değil, çekmece eğrisi).',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'A surface that opens writes its list\'s place, size, cut and focus on the list itself, as properties that are not inherited: a frame of its motion restyles the list alone, not every item and label inside it. The kit\'s glass no longer flashes grey on a tap, and the close buttons of Popover, Dialog and Toast keep still under reduced motion.',
+          'Açılan bir yüzey, listesinin yerini, boyunu, kesimini ve netliğini kalıtılmayan özellikler olarak listenin kendisine yazıyor: hareketinin bir karesi yalnızca listeyi yeniden stilliyor, içindeki her öğeyi ve etiketi değil. Kitin camı dokununca artık gri yanıp sönmüyor; Popover, Dialog ve Toast\'ın düğmeleri azaltılmış harekette küçülmüyor.',
+        ),
+      },
+    ],
+  },
   {
     version: '3.0.7',
     date: '2026-12-03',

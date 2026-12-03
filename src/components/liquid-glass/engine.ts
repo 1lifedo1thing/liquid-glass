@@ -595,6 +595,51 @@ export const BUD = {
  */
 export const HANDED_ON = new WeakSet<Event>()
 
+/**
+ * The kit's two tempos. `default`: every motion at the time it was made with. `quick`: the same
+ * motions in less time, after Emil Kowalski's rules for interface motion: a list or a menu that opens
+ * is in place within 2% by 250 ms and gone by 200 (closing a little faster than opening), a
+ * disclosure by 300, a label that changes by 250. Only the time changes, never the shape. The page's tempo is `setGlassTempo`'s
+ * (it also marks <html data-glass-tempo>); a component's `tempo` prop overrides it for that one.
+ */
+export type GlassTempo = 'default' | 'quick'
+/** What `quick` plays the motions at. Popups: × their pace. Menu: its spring times (seconds). */
+export const QUICK = {
+  /** The stretch (Select, Dropdown Menu): 2.12 × as fast opening (in place by 250 ms), 1.12 × closing (gone by 200 ms). */
+  stretch: { open: 2.12, close: 1.12 },
+  /** The morph (Popover, Dropdown Menu `over`): the way down included, in place by 250 ms; back in by 200 ms. */
+  morph: { open: 3.4, close: 2.08 },
+  /** The growing menu (Menu): MENU.open and MENU.close in place of Glass HQ's 0.42 and 0.32. */
+  menu: { open: 0.4, close: 0.27 },
+}
+let tempoNow: GlassTempo = 'default'
+const tempoListeners = new Set<() => void>()
+/** The page's tempo. */
+export const glassTempo = () => tempoNow
+/** Sets the page's tempo, for every component that has no `tempo` of its own. */
+export function setGlassTempo(tempo: GlassTempo) {
+  tempoNow = tempo
+  if (typeof document !== 'undefined') {
+    if (tempo === 'quick') document.documentElement.dataset.glassTempo = 'quick'
+    else delete document.documentElement.dataset.glassTempo
+  }
+  tempoListeners.forEach((l) => l())
+}
+/** Told whenever the page's tempo changes (for React: useGlassTempo in glass-layer.tsx). */
+export function onGlassTempo(listener: () => void) {
+  tempoListeners.add(listener)
+  return () => void tempoListeners.delete(listener)
+}
+/** A component's tempo: its own `tempo` prop, else the page's. */
+export const tempoOf = (own?: GlassTempo) => own ?? tempoNow
+/**
+ * The CSS times `quick` changes, as custom properties: a label or an icon that changes (GlassSwap,
+ * Action Button's letters, a popup control's label). The nearest `data-glass-tempo` decides, so a
+ * component's own `tempo` wins over the page's.
+ */
+export const TEMPO_CSS = `[data-glass-tempo=quick]{--glass-swap-time:.25s;--glass-swap-ease:cubic-bezier(0.23,1,0.32,1);--glass-letter-time:.25s;--glass-letter-ease:cubic-bezier(0.23,1,0.32,1)}
+[data-glass-tempo=default]{--glass-swap-time:.38s;--glass-swap-ease:cubic-bezier(.2,.8,.2,1);--glass-letter-time:.4s;--glass-letter-ease:ease-out}`
+
 /** A rubber band: a short pull follows almost one to one, a long one nears `limit` and never reaches it. */
 export function rubberBand(offset: number, limit: number, resistance = 0.55) {
   if (!(limit > 0)) return 0
@@ -746,11 +791,14 @@ export const MORPH = {
  * are the look: do not tune them casually.
  */
 export const MENU = {
-  /** Opening takes about `open` seconds and lands a little past the menu (`openBounce`: 0 = not at all, towards 1 = more). */
-  open: 0.42,
+  /**
+   * The opening spring's period in seconds (`open`); it lands a little past the menu (`openBounce`:
+   * 0 = not at all, towards 1 = more). 0.94 settles in about 0.59 s, as Popover's shape does.
+   */
+  open: 0.94,
   openBounce: 0.18,
-  /** Closing: the same, on its own spring. */
-  close: 0.32,
+  /** Closing: the same, on its own spring. 0.56 settles in about 0.42 s, as Popover's closing does. */
+  close: 0.56,
   closeBounce: 0.1,
   /**
    * The side the menu lies on leads and the other follows, both as exponents: the leading side

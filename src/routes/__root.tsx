@@ -11,6 +11,9 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      // The browser's bars take the page's background (--background); a theme chosen on the site rewrites both (theme.ts, head-script.ts).
+      { name: 'theme-color', content: '#fbfbfc', media: '(prefers-color-scheme: light)' },
+      { name: 'theme-color', content: '#08090a', media: '(prefers-color-scheme: dark)' },
       { title: 'Liquid Glass UI' },
       { property: 'og:site_name', content: 'Liquid Glass UI' },
       { property: 'og:type', content: 'website' },

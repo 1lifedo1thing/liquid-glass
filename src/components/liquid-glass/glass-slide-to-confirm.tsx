@@ -75,6 +75,12 @@ export type GlassSlideToConfirmProps = {
 
 /** The thumb is designed 80 units tall; the optics are scaled to the slider's 120-unit lens. */
 const OPTION_UNITS = 80
+/**
+ * A flick confirms too: let go while the thumb still moves forward at least `speed` px per ms
+ * (over the last `window` ms of the drag) and is past `from` of the way, and it confirms as if
+ * dragged to the end. Slower, or short of `from`, it goes back home.
+ */
+const FLICK = { speed: 0.6, from: 0.5, window: 80 }
 const OPTICS = (OPTION_UNITS * 1.35) / 120
 /** The lens swells evenly while it is held or travels, so the thumb stays round. */
 const SWELL = 0.12
@@ -304,6 +310,9 @@ export function GlassSlideToConfirm({
     let reopening = false
     let dragGoal = 0
     let grab = 0
+    /** The one pointer a drag follows (a second finger changes nothing), and where it has been lately: for a flick. */
+    let finger = -1
+    let trail: { x: number; t: number }[] = []
     let hold = 0
     let keyValue = 0
     let nudged = false
@@ -801,30 +810,40 @@ export function GlassSlideToConfirm({
     const usable = () => !locked && !live.current.disabled && live.current.state === 'idle'
     const localX = (e: PointerEvent) => e.clientX - root.getBoundingClientRect().left
     const onMove = (e: PointerEvent) => {
-      if (input !== 'drag') return
+      if (input !== 'drag' || e.pointerId !== finger) return
       dragGoal = localX(e) - grab
+      const t = e.timeStamp
+      trail.push({ x: dragGoal, t })
+      while (trail.length > 2 && t - trail[0].t > FLICK.window) trail.shift()
       // The end confirms by itself, without waiting for the finger to lift: a touch that ends
       // in a system gesture or outside the window may never send its `pointerup`.
       if (dragGoal >= travel) commit()
       wake()
     }
     const onUp = (e: PointerEvent) => {
-      if (input !== 'drag') return
+      if (input !== 'drag' || e.pointerId !== finger) return
+      finger = -1
       root.style.cursor = ''
-      if (e.type === 'pointerup' && clamp(dragGoal, 0, travel) / travel >= live.current.threshold) commit()
+      const way = clamp(dragGoal, 0, travel) / travel
+      const first = trail[0]
+      const speed = first && e.timeStamp - first.t > 0 && e.timeStamp - first.t <= FLICK.window * 2 ? (dragGoal - first.x) / (e.timeStamp - first.t) : 0
+      trail = []
+      if (e.type === 'pointerup' && (way >= live.current.threshold || (way >= FLICK.from && speed >= FLICK.speed))) commit()
       else input = 'none'
       wake()
     }
     const onDown = (e: PointerEvent) => {
-      if (e.button !== 0 || !usable()) return
+      if (e.button !== 0 || input === 'drag' || !usable()) return
       const at = localX(e)
       const left = pad + x.x
       // Only the thumb starts a slide: a press elsewhere on the track does nothing.
       if (at < left - 10 || at > left + d + 10) return
       nudged = true
       input = 'drag'
+      finger = e.pointerId
       grab = at - x.x
       dragGoal = x.x
+      trail = [{ x: x.x, t: e.timeStamp }]
       // Keeps the slide alive when the finger leaves the track (a scripted pointer cannot be captured).
       try {
         root.setPointerCapture(e.pointerId)
@@ -959,7 +978,7 @@ export function GlassSlideToConfirm({
       data-glass-host=""
       data-state={state}
       data-disabled={disabled ? '' : undefined}
-      className={`relative isolate block w-full cursor-grab touch-pan-y rounded-full font-medium whitespace-nowrap text-neutral-600 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 aria-disabled:cursor-default data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 dark:text-neutral-300 ${s.host} ${className}`}
+      className={`relative isolate block w-full cursor-grab touch-pan-y [-webkit-tap-highlight-color:transparent] rounded-full font-medium whitespace-nowrap text-neutral-600 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 aria-disabled:cursor-default data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 dark:text-neutral-300 ${s.host} ${className}`}
     >
       <GlassStyles />
       <canvas ref={canvasRef} aria-hidden style={{ position: 'absolute', zIndex: 30, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }} />

@@ -328,7 +328,7 @@ function ResetOne({ show, title, onClick }: { show: boolean; title: string; onCl
       onClick={onClick}
       title={title}
       aria-label={title}
-      className={`flex size-5 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-opacity duration-150 hover:bg-muted hover:text-foreground ${show ? '' : 'pointer-events-none opacity-0'}`}
+      className={`press flex size-5 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground ${show ? '' : 'pointer-events-none opacity-0'}`}
       tabIndex={show ? 0 : -1}
     >
       <HugeiconsIcon icon={RotateCcwIcon} className="size-3" />
@@ -819,7 +819,7 @@ export function GlassTuner({ locale }: { locale: Locale }) {
                   type="button"
                   aria-pressed={view === v}
                   onClick={() => setView(v)}
-                  className={`h-7 cursor-pointer rounded-full px-3 transition-colors duration-150 ${view === v ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                  className={`press h-7 cursor-pointer rounded-full px-3 ${view === v ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                 >
                   {t[v]}
                 </button>
@@ -835,7 +835,7 @@ export function GlassTuner({ locale }: { locale: Locale }) {
                   type="button"
                   aria-pressed={theme === m}
                   onClick={() => setTheme(m)}
-                  className={`h-7 cursor-pointer rounded-full px-3 capitalize transition-colors duration-150 ${theme === m ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                  className={`press h-7 cursor-pointer rounded-full px-3 capitalize ${theme === m ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                 >
                   {m}
                 </button>
@@ -850,7 +850,7 @@ export function GlassTuner({ locale }: { locale: Locale }) {
                 setTuning(base)
                 if (view === 'dialog') setDim(DIM)
               }}
-              className="press flex h-9 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-[13px] text-foreground transition-colors duration-150 hover:bg-muted"
+              className="press flex h-9 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-[13px] text-foreground hover:bg-muted"
             >
               <HugeiconsIcon icon={RotateCcwIcon} className="size-3.5" />
               {t.reset}
@@ -858,7 +858,7 @@ export function GlassTuner({ locale }: { locale: Locale }) {
             <button
               type="button"
               onClick={copy}
-              className="press flex h-9 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-foreground px-4 text-[13px] font-medium text-background transition-opacity duration-150 hover:opacity-90"
+              className="press flex h-9 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-foreground px-4 text-[13px] font-medium text-background hover:opacity-90"
             >
               {copied ? <HugeiconsIcon icon={CheckIcon} className="size-3.5" /> : <HugeiconsIcon icon={CopyIcon} className="size-3.5" />}
               {copied ? t.copied : t.copy}
@@ -902,7 +902,7 @@ export function GlassTuner({ locale }: { locale: Locale }) {
                     type="button"
                     aria-pressed={on}
                     onClick={() => setTuning(preset.tuning)}
-                    className={`press h-8 cursor-pointer rounded-full border px-3.5 text-[12.5px] transition-colors duration-150 ${on ? 'border-foreground bg-foreground text-background' : 'border-border text-foreground hover:bg-muted'}`}
+                    className={`press h-8 cursor-pointer rounded-full border px-3.5 text-[12.5px] ${on ? 'border-foreground bg-foreground text-background' : 'border-border text-foreground hover:bg-muted'}`}
                   >
                     {preset.label[locale]}
                   </button>
@@ -948,7 +948,7 @@ export function GlassTuner({ locale }: { locale: Locale }) {
                         type="button"
                         aria-pressed={tuning.bendMode === m}
                         onClick={() => set({ bendMode: m })}
-                        className={`h-7 cursor-pointer rounded-full px-3 capitalize transition-colors duration-150 ${tuning.bendMode === m ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                        className={`press h-7 cursor-pointer rounded-full px-3 capitalize ${tuning.bendMode === m ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                       >
                         {m}
                       </button>

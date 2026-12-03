@@ -355,10 +355,13 @@ A pointer that holds the button and drags away pulls it after itself. The button
 
 Two buttons that come near each other melt into one body, as two drops of liquid do: pull the round button towards the wide one above. Within reach the sides that face each other lean out, nearer still a bridge forms, and it thins and lets go as they part. They begin to melt once the gap between them is under 6 px, and join under half of that (`COHESION` in `engine.ts`). Joined, hold one and part of its light runs on into the other. Every button of the kit does it, Action Button and Button Group included; a card, a menu or a lens never melts.
 
+> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+
 ## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassButton`: `quick`: the label changes in 250 ms instead of about 400 (Emil Kowalski's timings). Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | Clear bends the page; tinted uses the background colour. |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Height 32, 40, 48 or 64 px. |
 | `icon` | `ReactNode` | — | An icon element (e.g. a Hugeicons icon). |
@@ -389,13 +392,22 @@ import { GlassActionButton } from '@/components/liquid-glass'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
+// The kit's band in orange: from a deep red-orange to amber.
+const ORANGE = {
+  a: [0.52, 0.24, 0.05],
+  b: [0.05, 0.12, 0.04],
+  c: [0.5, 0.5, 0.5],
+  d: [0, 0, 0.25],
+}
+
 // Press it: the arrow droplet melts into the button and stays merged.
 // "Start over" changes `resetKey`: the droplet splits off again and the label morphs back.
 // Each new label comes in letter by letter.
-// `sweep` is for the one action that changes the whole screen: the page leans in towards the top
-// of the screen, where the band will come from, while the deploy runs, and on the success the
-// band of colour crosses the screen. Give it
-// `sweep={{ change }}` to turn the page behind the band; leave it out for an ordinary action.
+// `sweep` is for the one action that changes the whole screen: the page leans in towards the
+// button while the deploy runs, and on the success the band opens as a ring from under it
+// (`look: 'band'`, `from: 'center'`) with the kit's own settings, only its palette turned orange (`tune.palette`: a + b × cos(2π(c × t + d))
+// for red, green and blue). Give it `change` too to turn the page behind the band; leave `sweep`
+// out for an ordinary action.
 export default function Demo() {
   const [run, setRun] = useState(0)
   return (
@@ -408,7 +420,7 @@ export default function Demo() {
         pendingLabel="Deploying"
         successLabel="Deployed"
         onAction={() => wait(1400)}
-        sweep
+        sweep={{ look: 'band', from: 'center', tune: { palette: ORANGE } }}
       >
         Deploy to production
       </GlassActionButton>
@@ -513,7 +525,7 @@ With `resetAfter={2400}` the droplet splits off again 2.4 seconds after a succes
 
 ## An action that turns the page
 
-Some actions change everything on the screen: Publish, Pay, Sign in. Give that one button `sweep`. The page leans in towards where the band will come from (the top of the screen, unless `from` says otherwise) for as long as the action runs, the button showing its `pendingLabel` and its spinner meanwhile; when the action succeeds the page is struck further in, a band of colour crosses the screen, and behind it the success has landed and the page is the next one. The button at the top of this page has it: press Deploy.
+Some actions change everything on the screen: Publish, Pay, Sign in. Give that one button `sweep`. The page leans in towards where the band will come from (the top of the screen, unless `from` says otherwise) for as long as the action runs, the button showing its `pendingLabel` and its spinner meanwhile; when the action succeeds the page is struck further in, a band of colour crosses the screen, and behind it the success has landed and the page is the next one. The button at the top of this page has it, as the band opening from under the button (`look: 'band'`, `from: 'center'`) with the kit's settings and an orange palette (`tune`): press Deploy.
 
 ```tsx
 <GlassActionButton
@@ -544,7 +556,7 @@ This is Sweep (`sweepPage` of `glass-sweep.ts`), called from the button: `onActi
 | `resetAfter` | `number` | `0` | Milliseconds before splitting off again after a success. `0` stays merged. |
 | `resetKey` | `unknown` | — | Change it to return to idle: the droplet splits off again. A running action's result is dropped. |
 | `icon` | `ReactNode` | `arrow` | The droplet's idle icon. |
-| `sweep` | `boolean \| { change?: () => unknown; from?: SweepFrom; colors?: string[] \| null }` | `false` | Turns the page on a success: the page leans in towards where the band will come from while the action runs, then a band of colour crosses the screen with the success, and what `change` did, behind it. `from` and `colors` as on Sweep. |
+| `sweep` | `boolean \| { change?: () => unknown; from?: SweepFrom; colors?: string[] \| null; look?: SweepLook; tune?: Partial<typeof SWEEP> }` | `false` | Turns the page on a success: the page leans in towards where the band will come from while the action runs, then a band of colour crosses the screen with the success, and what `change` did, behind it. `from`, `colors`, `look` and `tune` (numbers of `SWEEP` for this turn alone) as on Sweep. |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | As on GlassButton. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Height 32, 40 or 48 px. |
 | `…rest` | `button attributes` | — | Passed to the `<button>` (not `onClick`: use `onAction`). |
@@ -1872,10 +1884,13 @@ const popup = useGlassPopup()
 - Items are `role="option"`, `role="menuitem"` or `data-glass-item`; `--glass-i` is each one's place in the queue.
 - The surface takes its corners from the content's own `rounded-*` class; leave about 12 px between it and the control for the neck.
 
+> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+
 ## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassSelect`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski's timings), the same motion played faster. Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `label` | `ReactNode` | — | The field's label, tied to the button. |
 | `options` | `{ value: string; label: ReactNode; disabled?: boolean }[]` | — | The choices, in order. |
 | `value` | `string \| null` | — | The selected value (controlled). `null` = nothing selected. |
@@ -2144,10 +2159,13 @@ export default function Demo() {
 
 `orientation="vertical"` stacks the items; the separators turn with them and the body takes corners that sit concentric with its items. For icon-only items, add `px-0` to keep them square and give each an `aria-label`.
 
+> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+
 ## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassButtonGroup`: `quick`: the label changes in 250 ms instead of about 400 (Emil Kowalski's timings). Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Side by side or stacked. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Height of a horizontal group: 32, 40 or 48 px. The items follow. |
 | `material` | `'tinted' \| 'clear'` | `'tinted'` | Tinted is white, or the colour of your own `bg-*` class; clear bends the page. |
@@ -2468,10 +2486,13 @@ export default function Demo() {
 }
 ```
 
+> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+
 ## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassDropdownMenu`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski's timings), the same motion played faster. Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean) => void` | — | On `GlassDropdownMenu`: control the menu yourself, or let it keep its own state. |
 | `over` | `'center' \| 'edge'` | — | On `GlassDropdownMenu`: the button unfolds into the menu. `center`: the menu settles around it. `edge`: it grows from the button's own edge, away from it. Left out, the list swells out of the control on a neck. |
 | `from` | `'top' \| 'bottom'` | `'top'` | On `GlassDropdownMenu`, with `over`: which way the menu comes into place. `top`: the button is thrown down and the menu comes down from above. `bottom`: the other way up. |
@@ -2622,10 +2643,13 @@ const popup = useGlassPopup({ opening: 'morph' })
 - The control keeps its place while the surface is out, with its label hidden: it is the surface now.
 - The surface takes its corners from the content's own `rounded-*` class.
 
+> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+
 ## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassPopover`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski's timings), the same motion played faster. Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean) => void` | — | On `GlassPopover`: control the popover yourself, or let it keep its own state. |
 | `modal` | `boolean \| 'trap-focus'` | `false` | `false` leaves the page usable, and focus leaving the popover closes it; `true` makes the page inert. |
 | `GlassPopoverTrigger className` | `string` | — | Classes for the button: 3rem tall with Button's glass by default. Any height works: the popover follows it. |
@@ -3053,10 +3077,13 @@ export default function Demo() {
 
 Menu is built on `GlassPopup`: `useGlassPopup({ opening: 'grow' })` gives any control that opens a surface the same motion, with `GlassPopupAnchor` as the control's first child and `GlassPopupSurface` as the content's. Wrap the content's children in an element with `data-glass-list`. The numbers (the spring, which side leads, when the label goes and the content shows) are `MENU` in `engine.ts`.
 
+> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+
 ## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassMenu`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski's timings), the same motion played faster. Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean) => void` | — | On `GlassMenu`: control the menu yourself, or let it keep its own state. |
 | `GlassMenuTrigger className` | `string` | — | The button is a pill 48px tall. `w-12 px-0` makes it round for a single icon (give it an `aria-label`). |
 | `GlassMenuTrigger asChild` | `boolean` | `false` | Put the trigger on its single child (a `GlassButtonGroupItem`) instead of a glass button of its own: the group's glass grows into the menu. |
@@ -3250,10 +3277,13 @@ const layers: GlassSearchLayer[] = [
 ]
 ```
 
+> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+
 ## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassSearch`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski's timings), the same motion played faster. Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `layers` | `GlassSearchLayer[]` | — | What the field looks in, in order: `{ value, label, icon, items?, search? }`. |
 | `layers[].items` | `{ value: string; label: string; description?: string; icon?: ReactNode; keywords?: string[]; disabled?: boolean }[]` | — | Results known up front. Typing ranks them. |
 | `layers[].search` | `(query: string, signal: AbortSignal) => Promise<GlassSearchItem[]>` | — | Results that take a while. Aborted when the text changes; what it resolves with is ranked, not filtered again. |
@@ -3737,7 +3767,7 @@ import {
 </GlassAccordion>
 ```
 
-Closed, every item is a pill as wide as its label. Press one and it grows into a card over 0.45 s, width and height together, while the pills above and below make room. Its label leaves at once; the content arrives once the card has room for it, rising a little. Press another pill and the two change places. The motion is that of Chánh Đại's Apple Accordion (MIT), written on the engine's frame so each pill's glass is drawn at the size the pill has on that frame.
+Closed, every item is a pill as wide as its label. Press one and it grows into a card over 0.45 s (0.3 s with `tempo="quick"`, shrinking back in 0.25 s), width and height together, while the pills above and below make room. Its label leaves at once; the content arrives once the card has room for it, rising a little. Press another pill and the two change places. The motion is that of Chánh Đại's Apple Accordion (MIT), written on the engine's frame so each pill's glass is drawn at the size the pill has on that frame.
 
 A card is closed by Escape, by `GlassAccordionClose`, or by opening another: its own label is gone while it is open. `GlassAccordionPrevious` and `GlassAccordionNext` open the item above or below without closing the card, and skip disabled items. The three buttons show only while a card is open and are yours to place, with classes; leave them out if you do not need them. The items go inside `GlassAccordionList`, and a card is at most 400 px wide and never wider than the accordion less 80 px. `value` and `onValueChange` say which card is open (a list, as UI SDK keeps it), to show something beside the list that goes with it.
 
@@ -3843,10 +3873,13 @@ const [open, setOpen] = useState(['profile'])
 
 Closed content leaves the page. `keepMounted` keeps it in the HTML, hidden, so a crawler that runs no script still reads it; `hiddenUntilFound` also lets the browser's find in page match its text, and the item opens when it does. Set either on `GlassAccordion` for every item, or on one `GlassAccordionContent`.
 
+> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+
 ## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassAccordion`: `quick`: a card opens in 0.3 s and closes in 0.25 instead of 0.45, and the tiles move on a stiffer spring (Emil Kowalski's timings). Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `variant` | `'pills' \| 'tiles'` | `'pills'` | Pills that each open into a card, or a block of tiles that part to let one open. |
 | `value / defaultValue / onValueChange` | `string[] / string[] / (value: string[], details) => void` | — | On `GlassAccordion`: the values of the open items. Control them yourself, or let the accordion keep its own state. |
 | `multiple` | `boolean` | `false` | Whether several items can be open at once. |

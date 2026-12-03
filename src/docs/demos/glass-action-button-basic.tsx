@@ -6,13 +6,22 @@ import { GlassActionButton } from '@/components/liquid-glass'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
+// The kit's band in orange: from a deep red-orange to amber.
+const ORANGE = {
+  a: [0.52, 0.24, 0.05],
+  b: [0.05, 0.12, 0.04],
+  c: [0.5, 0.5, 0.5],
+  d: [0, 0, 0.25],
+}
+
 // Press it: the arrow droplet melts into the button and stays merged.
 // "Start over" changes `resetKey`: the droplet splits off again and the label morphs back.
 // Each new label comes in letter by letter.
-// `sweep` is for the one action that changes the whole screen: the page leans in towards the top
-// of the screen, where the band will come from, while the deploy runs, and on the success the
-// band of colour crosses the screen. Give it
-// `sweep={{ change }}` to turn the page behind the band; leave it out for an ordinary action.
+// `sweep` is for the one action that changes the whole screen: the page leans in towards the
+// button while the deploy runs, and on the success the band opens as a ring from under it
+// (`look: 'band'`, `from: 'center'`) with the kit's own settings, only its palette turned orange (`tune.palette`: a + b × cos(2π(c × t + d))
+// for red, green and blue). Give it `change` too to turn the page behind the band; leave `sweep`
+// out for an ordinary action.
 export default function Demo() {
   const [run, setRun] = useState(0)
   return (
@@ -25,7 +34,7 @@ export default function Demo() {
         pendingLabel="Deploying"
         successLabel="Deployed"
         onAction={() => wait(1400)}
-        sweep
+        sweep={{ look: 'band', from: 'center', tune: { palette: ORANGE } }}
       >
         Deploy to production
       </GlassActionButton>

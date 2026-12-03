@@ -159,7 +159,7 @@ function LangSwitch({ locale }: { locale: Locale }) {
               localStorage.setItem(LOCALE_KEY, l)
             } catch {}
           }}
-          className={`flex h-6 items-center rounded-full px-2.5 transition-colors duration-150 ${
+          className={`press flex h-6 items-center rounded-full px-2.5 ${
             l === locale ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'
           }`}
         >
