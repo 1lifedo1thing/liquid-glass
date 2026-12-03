@@ -8,6 +8,7 @@
 //   node perf/sweep/measure.mjs --url <a> --scenario moving                  # something moves behind the lean
 //   node perf/sweep/measure.mjs --url <a> --off take --rounds 3              # a suspect switched off (see switches.mjs)
 //   node perf/sweep/measure.mjs --url <a> --trace                            # and what Chrome did, per window
+//   node perf/sweep/measure.mjs --url <a> --profile --profile-window pull    # the main thread by function, while the slide is pulled
 //
 // Prints a table per window; --out writes every number (and the frame strips) as JSON.
 import { CATEGORIES, needWebSocket, connect, launch, openTab, sleep, trace } from '../lib/cdp.mjs'
@@ -35,6 +36,8 @@ const off = opt('off', null)
 const offVs = opt('off-vs', null)
 const out = opt('out', null)
 const withProfile = flag('profile')
+/** The window the profile is cut to (`--profile-window pull`: the finger on the slide); the turn's burst by default. */
+const profileWindow = opt('profile-window', 'burst')
 /** And, per long style pass, the invalidations that made it (Chrome's invalidation tracking: slows the page, numbers only for the cause). */
 const withInvalidations = flag('invalidations')
 const withTrace = flag('trace') || withProfile || withInvalidations
@@ -152,7 +155,7 @@ async function runOnce(base, offName) {
         const t = await trace(tab, () => slideOnce(tab), withInvalidations ? [...CATEGORIES, 'disabled-by-default-devtools.timeline.invalidationTracking'] : withProfile ? undefined : null)
         dump = t.result
         traced = traceOf(t.events, dump, windowsOf(dump))
-        if (withProfile && traced) traced.profile = profileOf(t.events, dump, windowsOf(dump).burst)
+        if (withProfile && traced) traced.profile = profileOf(t.events, dump, windowsOf(dump)[profileWindow])
         if (withInvalidations && traced) traced.invalidations = invalidationsOf(t.events, dump, windowsOf(dump))
       } else dump = await slideOnce(tab)
       const a = analyze(dump)
@@ -212,7 +215,7 @@ if (withTrace)
       console.log(`  style passes (count, ms, elements median / most): wait ${JSON.stringify(trig.trace?.wait?.stylePasses)} burst ${JSON.stringify(trig.trace?.burst?.stylePasses)} run ${JSON.stringify(trig.trace?.run?.stylePasses)}`)
       console.log(`  longest passes in the burst: ${JSON.stringify(trig.trace?.burst?.passes)}`)
       console.log(`  longest passes in the run: ${JSON.stringify(trig.trace?.run?.passes)}`)
-      if (trig.trace?.profile) console.log(`  burst profile: ${JSON.stringify(trig.trace.profile, null, 1)}`)
+      if (trig.trace?.profile) console.log(`  ${profileWindow} profile: ${JSON.stringify(trig.trace.profile, null, 1)}`)
       if (trig.trace?.invalidations) console.log(`  long style passes and what made them: ${JSON.stringify(trig.trace.invalidations, null, 1)}`)
     }
 if (out) writeFileSync(out, JSON.stringify(results, null, 1))

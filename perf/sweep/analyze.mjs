@@ -125,6 +125,14 @@ export function analyze(dump) {
     .slice(0, 6)
     .map((l) => ({ at: Math.round(l.t - win.burst[0]), ms: Math.round(l.ms), render: Math.round(l.render), style: Math.round(l.style), scripts: l.scripts.filter((s) => s.ms >= 5).slice(0, 6) }))
   out.dd = dump.dd.filter((d) => d.t >= win.all[0] && d.t < win.all[1]).map((d) => ({ at: Math.round(d.t - win.burst[0]), ms: +d.ms.toFixed(1), who: d.who, px: d.px, from: d.from }))
+  // The late frames of the pull (the finger on the slide), each with what it held, and the long animation frames there.
+  const [p0, p1] = win.pull
+  out.pullLate = dump.frames
+    .filter((f) => f.ts < p1 && f.ts + f.gap > p0 && f.gap > 1.5 * vsync)
+    .map((f) => ({ at: Math.round(f.ts - p0), gap: Math.round(f.gap), script: Math.round(f.script), dd: f.dd, ddMs: +f.ddMs.toFixed(1), who: f.ddWho, tex: f.tex, texMB: +(f.texBytes / 1e6).toFixed(1), compile: f.compile, linkMs: Math.round(f.linkMs), order: f.order }))
+  out.pullLoaf = dump.loaf
+    .filter((l) => l.t < p1 && l.t + l.ms > p0)
+    .map((l) => ({ at: Math.round(l.t - p0), ms: Math.round(l.ms), render: Math.round(l.render), style: Math.round(l.style), scripts: l.scripts.filter((s) => s.ms >= 3).slice(0, 6) }))
   return out
 }
 

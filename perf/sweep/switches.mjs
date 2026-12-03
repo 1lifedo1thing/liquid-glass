@@ -23,6 +23,23 @@ export const SWITCHES = {
   },
   // The docs index's tiles show no demo but the first (Press): what the page the slide opens costs
   // without the demos of the tiles below. A production build only (the dev server's JSX is not this).
+  // The slide's picture of what lies under its thumb (glass-slide-to-confirm.tsx) is painted once
+  // and kept: no picture of the slide and no upload on any frame after the first. The thumb bends a
+  // track that stands still. What the slide's pictures cost while it is pulled, at most.
+  slide: {
+    dev: [{ file: 'glass-slide-to-confirm.tsx', replace: [['paint: (back) => {\n\t\t\t\t\t\t\tback.translate(padX, padTop);', 'paint: (back) => {\n\t\t\t\t\t\t\tif (view.__kept) return false;\n\t\t\t\t\t\t\tview.__kept = true;\n\t\t\t\t\t\t\tback.translate(padX, padTop);']] }],
+    prod: null,
+  },
+  // The band of light is left out of the slide's picture (its own picture of the lit label is not taken).
+  band: {
+    dev: [{ file: 'glass-slide-to-confirm.tsx', replace: [['\t\t\tdrawDom(pen, lit, { origin: at });', '\t\t\treturn;']] }],
+    prod: null,
+  },
+  // The page does not lean while the slide is pulled (pullPage takes no picture): it leans only once the slide has ended.
+  pull: {
+    dev: [{ file: 'glass-sweep.ts', replace: [['if (!mine && along > 0 && SWEEP.drag > 0)', 'if (false)']] }],
+    prod: null,
+  },
   tiles: {
     dev: null,
     prod: [{ file: 'doc-page', replace: [['children:(0,G.jsx)(i,{})}),r&&', 'children:e===ae[0]?(0,G.jsx)(i,{}):null}),r&&']] }],

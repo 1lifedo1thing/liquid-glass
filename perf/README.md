@@ -29,11 +29,14 @@ It runs the parts below in turn and writes everything to a folder (`--dir`, defa
   which comes while the wave still runs). A late frame is one more than 1.5 refresh intervals after
   the last (the interval is measured before the finger comes down). `--vs` alternates two servers,
   `--rounds`, `--trace` adds what Chrome did per window (style, layout, layerize, paint, GPU),
-  `--profile` the main thread's time by function, `--invalidations` what made each long style pass
+  `--profile` the main thread's time by function (in the burst, or in another window with
+  `--profile-window pull`), `--invalidations` what made each long style pass
   (Chrome's invalidation tracking: it slows the page, so its timings mean nothing), `--scenario
   moving` something moving behind the lean, `--off <switch>` a suspect switched off for a bound
   (`switches.mjs`: rewrites of the served code, measuring only), `--prod` for a production build
-  (served from `.output/public`).
+  (served from `.output/public`). Every trigger in `--out` also lists the late frames of the pull
+  (`pullLate`: when, how late, and the pictures, uploads, shader compiles and order in each) and its
+  long animation frames (`pullLoaf`), and every picture with the file and line that asked for it (`dd`).
 - `frames.mjs`: the turn on a virtual clock (time stands still while a frame is worked out, so this
   is the look, not the speed): every frame at 60 fps as a lossless PNG, the glass canvases read
   back with `readPixels` as they were drawn, and the order of what happened in each frame. The

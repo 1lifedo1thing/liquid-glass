@@ -370,8 +370,17 @@ export function GlassSlideToConfirm({
      * The band in the glass's picture of the track. The picture cannot see a mask, so the band is
      * left out of it and painted here: the lit label, cut to where the band is now, and only ahead
      * of the fill, which covers the label behind the thumb.
+     *
+     * The lit label itself is the same on every frame: only the band moves over it. So its picture
+     * is taken once, kept (`litPicture`), and copied out for each frame before the band's shape is
+     * cut from the copy. It is taken again when anything it is drawn from changes: its size, its
+     * text, its colour or font, the page's language, a font that has loaded, or the colours read
+     * again (a theme). On a thumb that is dragged this is one picture of the track a frame, not two.
      */
     let scratch: HTMLCanvasElement | null = null
+    let litPicture: HTMLCanvasElement | null = null
+    let litKey = ''
+    const forgetLit = () => void (litKey = '')
     const paintBand = (back: CanvasRenderingContext2D, origin: DOMRect) => {
       const band = shimmering ? part('band') : null
       const lit = band?.firstElementChild
@@ -381,12 +390,23 @@ export function GlassSlideToConfirm({
       const wide = Math.ceil(at.width)
       const tall = Math.ceil(at.height)
       const pen = (scratch ??= document.createElement('canvas')).getContext('2d')
-      if (!pen || !wide || !tall) return
+      const ink = (litPicture ??= document.createElement('canvas')).getContext('2d')
+      if (!pen || !ink || !wide || !tall) return
       const dpr = Math.min(2, window.devicePixelRatio || 1)
       scratch.width = Math.ceil(wide * dpr)
       scratch.height = Math.ceil(tall * dpr)
+      const look = getComputedStyle(lit)
+      // (Its size in whole px: the box it is read from moves with the band, and its width wavers in the fourth decimal as it does.)
+      const key = `${wide}|${tall}|${dpr}|${lit.textContent}|${look.color}|${look.font}|${look.letterSpacing}|${look.textTransform}|${look.direction}|${document.documentElement.lang}`
+      if (key !== litKey) {
+        litKey = key
+        litPicture.width = scratch.width
+        litPicture.height = scratch.height
+        ink.setTransform(dpr, 0, 0, dpr, 0, 0)
+        drawDom(ink, lit, { origin: at })
+      }
+      pen.drawImage(litPicture, 0, 0)
       pen.setTransform(dpr, 0, 0, dpr, 0, 0)
-      drawDom(pen, lit, { origin: at })
       const mid = lane.left + lane.width / 2 - at.left
       const half = SHIMMER.spread * (lit.textContent ?? '').length
       const light = pen.createLinearGradient(mid - half, 0, mid + half, 0)
@@ -718,7 +738,10 @@ export function GlassSlideToConfirm({
         if (!lensOn || !engine) return null
         // A theme switch (or anything else that asks for the colours again): the thumb is glass at
         // rest too, so it re-reads its own colour, the fill's and the page's here.
-        if (refresh) measure()
+        if (refresh) {
+          measure()
+          forgetLit()
+        }
         const p = clamp(press.x, -0.12, 1.15)
         const pc = clamp(press.x)
         const frost = 1 - pc
@@ -923,6 +946,8 @@ export function GlassSlideToConfirm({
       wake()
     })
     ro.observe(root)
+    // A font that has loaded draws the lit label anew: its kept picture is taken again on the next frame drawn.
+    document.fonts?.addEventListener('loadingdone', forgetLit)
     // The idle nudge: a small push the spring returns, until the thumb has been touched.
     const nudge = setInterval(() => {
       if (nudged || !live.current.hint || !usable() || input !== 'none' || !view.visible || reduced.matches || document.hidden) return
@@ -941,6 +966,7 @@ export function GlassSlideToConfirm({
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       io.disconnect()
       ro.disconnect()
+      document.fonts?.removeEventListener('loadingdone', forgetLit)
       root.removeEventListener('pointerdown', onDown)
       root.removeEventListener('pointermove', onMove)
       root.removeEventListener('pointerup', onUp)
