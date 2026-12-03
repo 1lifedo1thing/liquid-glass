@@ -3026,6 +3026,20 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '3.0.1',
+    date: '2026-12-03',
+    title: t('The landing page: its turn in the kit\'s own colours.', 'Ana sayfa: dönüşü kitin kendi renklerinde.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'The ring that the landing page\'s slide ends in is drawn in the kit\'s own palette now, not in four colours of the page\'s own. Its colour reaches further in from the edges of the screen and stays there longer, its band is tighter and brighter, and the ripple out of the slide runs longer.',
+          'Ana sayfadaki kaydırmanın bittiği halka artık sayfanın kendi dört rengiyle değil, kitin kendi paletiyle çiziliyor. Rengi ekranın kenarlarından daha içeri giriyor ve orada daha uzun kalıyor, bandı daha dar ve daha parlak, kaydırmadan yayılan dalga da daha uzun sürüyor.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.0.0',
     date: '2026-12-03',
     title: t('Sweep: a page turns behind a band of colour.', 'Sweep: sayfa bir renk bandının ardında dönüyor.'),
