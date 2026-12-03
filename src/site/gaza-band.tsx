@@ -28,7 +28,7 @@ function EdgeBlur({ side }: { side: 'left' | 'right' }) {
   )
 }
 
-/** The band above the header: one message running leftwards without end, the whole band a
+/** The band above the header, on the landing page only (`route.tsx` decides): one message running leftwards without end, the whole band a
  * link to the donation page (new tab). At both ends the text blurs progressively and fades
  * into the page. It pauses under the pointer or keyboard focus so it can be read; with
  * reduced motion there is no run and no blur, just the message, centred. It scrolls away
@@ -50,6 +50,8 @@ export function GazaBand({ locale }: { locale: Locale }) {
           href={DONATE_URL}
           target="_blank"
           rel="noreferrer"
+          // It runs by itself: a page that leans in for a sweep stops short of it (glass-sweep).
+          data-sweep-above=""
           className="band relative flex h-(--band) items-center overflow-hidden text-caption font-medium whitespace-nowrap text-foreground -outline-offset-2 [--edge:3rem] sm:[--edge:5rem]"
         >
           <span className="sr-only">{t.label}</span>

@@ -3,11 +3,12 @@ import { useEffect, useRef, useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass'
 import { GATHER } from '@/components/liquid-glass/glass-gather'
-import { ARRIVE, createToaster, GlassToaster } from '@/components/liquid-glass/glass-toast'
+import { ARRIVE, createToaster, GlassToaster, LEAVE } from '@/components/liquid-glass/glass-toast'
 
 // Development only (a 404 in production): a toast's arrival, tuned by hand. The sliders write
 // the kit's own objects, GATHER in glass-gather.ts (the page leaning in and the ripple) and
-// ARRIVE in glass-toast.tsx (when the toast comes up, and on what spring); the glass goes in
+// ARRIVE in glass-toast.tsx (when the toast comes up, and on what spring), and LEAVE beside it
+// (how a toast goes: how long it takes, how far it blurs and grows); the glass goes in
 // through GlassToaster's `tint` and `blur`. "Copy values" gives them under those names, to paste
 // back as the kit's defaults. Speed and "hold the lean" are the lab's own: they slow the motion
 // down or stop it at its deepest, to look at, and are not copied.
@@ -21,13 +22,14 @@ export const Route = createFileRoute('/{-$locale}/toast-lab')({
 
 type Locale = 'en' | 'tr'
 type Gather = Pick<typeof GATHER, 'pull' | 'falloff' | 'span' | 'in' | 'release' | 'haze' | 'crest' | 'trough' | 'run' | 'tight' | 'wake' | 'split'>
-type Values = { gather: Gather; arrive: typeof ARRIVE; tint: number; blur: number }
+type Values = { gather: Gather; arrive: typeof ARRIVE; leave: typeof LEAVE; tint: number; blur: number }
 
 // The kit's own values, as they stood when the page loaded.
 const KIT_GATHER = { ...GATHER }
 const KIT_ARRIVE = { ...ARRIVE }
+const KIT_LEAVE = { ...LEAVE }
 const pick = ({ pull, falloff, span, in: lean, release, haze, crest, trough, run, tight, wake, split }: typeof GATHER): Gather => ({ pull, falloff, span, in: lean, release, haze, crest, trough, run, tight, wake, split })
-const DEFAULTS: Values = { gather: pick(KIT_GATHER), arrive: { ...KIT_ARRIVE }, tint: 0.6, blur: 10.25 }
+const DEFAULTS: Values = { gather: pick(KIT_GATHER), arrive: { ...KIT_ARRIVE }, leave: { ...KIT_LEAVE }, tint: 0.6, blur: 10.25 }
 
 type Knob<K extends string> = { key: K; min: number; max: number; step: number }
 const LEAN: Knob<keyof Gather>[] = [
@@ -53,6 +55,11 @@ const COMING: Knob<keyof typeof ARRIVE>[] = [
   { key: 'stiffness', min: 20, max: 800, step: 2 },
   { key: 'damping', min: 2, max: 80, step: 0.2 },
 ]
+const GOING: Knob<keyof typeof LEAVE>[] = [
+  { key: 'time', min: 0.05, max: 0.8, step: 0.01 },
+  { key: 'blur', min: 0, max: 24, step: 0.5 },
+  { key: 'scale', min: 0.9, max: 1.12, step: 0.005 },
+]
 const SPEEDS = [1, 0.5, 0.25, 0.1]
 const SIDES = ['top', 'bottom'] as const
 const ALIGNS = ['start', 'center', 'end'] as const
@@ -74,7 +81,7 @@ const COPY = {
     place: 'Place',
     backdrop: 'Page',
     backdrops: { colour: 'Colour', plain: 'Text' },
-    sections: { lean: 'The page leaning in', ripple: 'The ripple', coming: 'The toast coming up', glass: 'Glass' },
+    sections: { lean: 'The page leaning in', ripple: 'The ripple', coming: 'The toast coming up', going: 'The toast going', glass: 'Glass' },
     on: 'On',
     off: 'Off',
     sides: { top: 'Top', bottom: 'Bottom' },
@@ -100,6 +107,7 @@ const COPY = {
       tint: 'Tint',
       blur: 'Frost (px)',
     },
+    going: { time: 'Time (s)', blur: 'Blur of what it says (px)', scale: 'Size it grows to' },
     heading: 'Notifications',
     less: 'Show less',
     words: ['Harbour', 'Atlas', 'Field notes', 'Orchard'],
@@ -132,7 +140,7 @@ const COPY = {
     place: 'Yer',
     backdrop: 'Sayfa',
     backdrops: { colour: 'Renkli', plain: 'Yazı' },
-    sections: { lean: 'Sayfanın içe bükülmesi', ripple: 'Dalga', coming: 'Bildirimin çıkışı', glass: 'Cam' },
+    sections: { lean: 'Sayfanın içe bükülmesi', ripple: 'Dalga', coming: 'Bildirimin çıkışı', going: 'Bildirimin gidişi', glass: 'Cam' },
     on: 'Açık',
     off: 'Kapalı',
     sides: { top: 'Üst', bottom: 'Alt' },
@@ -158,6 +166,7 @@ const COPY = {
       tint: 'Tint',
       blur: 'Buz (px)',
     },
+    going: { time: 'Süre (sn)', blur: 'Yazının bulanıklığı (px)', scale: 'Büyüdüğü boy' },
     heading: 'Bildirimler',
     less: 'Daha az göster',
     words: ['Liman', 'Atlas', 'Saha notları', 'Bahçe'],
@@ -215,8 +224,8 @@ function ToastLab() {
   const [lean, setLean] = useState(true)
   const [repeat, setRepeat] = useState(false)
   const [colourful, setColourful] = useState(true)
-  const [side, setSide] = useState<(typeof SIDES)[number]>('bottom')
-  const [align, setAlign] = useState<(typeof ALIGNS)[number]>('center')
+  const [side, setSide] = useState<(typeof SIDES)[number]>('top')
+  const [align, setAlign] = useState<(typeof ALIGNS)[number]>('end')
   const [copied, setCopied] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const sent = useRef(0)
@@ -225,7 +234,7 @@ function ToastLab() {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORE) ?? 'null')
-      if (saved) setValues((v) => ({ ...v, ...saved, gather: { ...v.gather, ...saved.gather }, arrive: { ...v.arrive, ...saved.arrive } }))
+      if (saved) setValues((v) => ({ ...v, ...saved, gather: { ...v.gather, ...saved.gather }, arrive: { ...v.arrive, ...saved.arrive }, leave: { ...v.leave, ...saved.leave } }))
     } catch {
       // Nothing saved, or storage is unavailable: the defaults stand.
     }
@@ -248,11 +257,13 @@ function ToastLab() {
     const never = 1e9
     Object.assign(GATHER, g, { in: g.in / speed, release: hold ? never : g.release / speed, run: hold ? never : g.run / speed, ramp: hold ? never : KIT_GATHER.ramp / speed, ringIn: KIT_GATHER.ringIn / speed })
     Object.assign(ARRIVE, values.arrive, { stiffness: values.arrive.stiffness * speed * speed, damping: values.arrive.damping * speed })
+    Object.assign(LEAVE, values.leave, { time: values.leave.time / speed })
   }, [values, speed, hold])
   useEffect(
     () => () => {
       Object.assign(GATHER, KIT_GATHER)
       Object.assign(ARRIVE, KIT_ARRIVE)
+      Object.assign(LEAVE, KIT_LEAVE)
       toast.dismiss()
     },
     [toast],
@@ -272,7 +283,7 @@ function ToastLab() {
   }, [repeat, speed])
 
   // Under the names the values have in the kit.
-  const text = JSON.stringify({ GATHER: values.gather, ARRIVE: values.arrive, TINT: values.tint, BLUR: values.blur }, null, 2)
+  const text = JSON.stringify({ GATHER: values.gather, ARRIVE: values.arrive, LEAVE: values.leave, TINT: values.tint, BLUR: values.blur }, null, 2)
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text)
@@ -286,6 +297,7 @@ function ToastLab() {
   const choice = (on: boolean) => `press rounded-md px-2 py-1 text-caption ${on ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-accent'}`
   const setGather = (key: keyof Gather, n: number) => setValues((v) => ({ ...v, gather: { ...v.gather, [key]: n } }))
   const setArrive = (key: keyof typeof ARRIVE, n: number) => setValues((v) => ({ ...v, arrive: { ...v.arrive, [key]: n } }))
+  const setLeave = (key: keyof typeof LEAVE, n: number) => setValues((v) => ({ ...v, leave: { ...v.leave, [key]: n } }))
   const row = 'flex items-center justify-between gap-2'
 
   return (
@@ -407,6 +419,11 @@ function ToastLab() {
         <h3 className="font-semibold">{t.sections.coming}</h3>
         {COMING.map((k) => (
           <Slider key={k.key} label={t.knobs[k.key]} value={values.arrive[k.key]} min={k.min} max={k.max} step={k.step} onChange={(n) => setArrive(k.key, n)} />
+        ))}
+        <hr className="border-border" />
+        <h3 className="font-semibold">{t.sections.going}</h3>
+        {GOING.map((k) => (
+          <Slider key={k.key} label={t.going[k.key]} value={values.leave[k.key]} min={k.min} max={k.max} step={k.step} onChange={(n) => setLeave(k.key, n)} />
         ))}
         <hr className="border-border" />
         <h3 className="font-semibold">{t.sections.glass}</h3>

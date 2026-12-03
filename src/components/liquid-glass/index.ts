@@ -10,7 +10,7 @@
 //   GlassCard          hold    — a card of glass: holds your content, its rim bends what slides behind
 //   GlassButtonGroup   share   — related actions share one body of glass
 export { GlassButton, type GlassButtonProps, type GlassButtonSize } from './glass-button'
-export { GlassActionButton, type GlassActionButtonProps, type GlassActionState } from './glass-action-button'
+export { GlassActionButton, type GlassActionButtonProps, type GlassActionState, type GlassActionSweep } from './glass-action-button'
 export { GlassTabs, type GlassTabsProps, type GlassTabOption } from './glass-tabs'
 export { GlassBadge, type GlassBadgeProps } from './glass-badge'
 export { GlassSlideToConfirm, type GlassSlideToConfirmProps, type GlassSlideState, type GlassSlideSize } from './glass-slide-to-confirm'

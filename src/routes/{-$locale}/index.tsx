@@ -4,12 +4,12 @@ import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
 import { useEffect, useRef, type CSSProperties } from 'react'
 
 import { GlassSlideToConfirm } from '@/components/liquid-glass'
-import { GATHER } from '@/components/liquid-glass/glass-gather'
 import { CATALOG } from '@/docs/content'
 import { FrameSection, column } from '#/site/chrome'
 import { CodeBlock, InstallCommand } from '#/site/code'
 import { DocLink } from '#/site/links'
-import { SWEEP, sweepPage } from '#/site/sweep'
+import { SWEEP, pullPage, sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
+import { LANDING_TURN } from '#/site/landing-turn'
 import { ENTERED_KEY, REPO_URL, SITE_ORIGIN, alternateLinks, localeFromParam, localeParam, shareMeta } from '#/site/i18n'
 import { UI } from '#/site/ui'
 
@@ -80,23 +80,23 @@ function Home() {
   const p = { locale: localeParam(locale) }
   const router = useRouter()
 
-  // The slide is the page's one call to action. The docs load while the track draws in and the
-  // page leans in towards the slide; then the check shows, a band crosses the screen, and the
-  // docs are there behind it (src/site/sweep.ts).
+  // The slide is the page's one call to action. The page leans in towards it as it is pulled; the
+  // docs load while the track draws in and the page leans in further; then the check shows, a ring
+  // of colour opens from where the slide ended, and the docs are there behind it (the kit's
+  // glass-sweep.ts, with this page's own values: src/site/landing-turn.ts).
   const slide = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const pill = slide.current?.querySelector('[role="slider"]')
+    if (pill) return pullPage(pill, LANDING_TURN.from)
+  }, [])
   const openDocs = async () => {
     const docs = { to: '/{-$locale}/docs', params: p } as const
     const loaded = router.preloadRoute(docs).catch(() => {})
     const pill = slide.current?.querySelector('[role="slider"]')
     if (pill) {
-      const box = pill.getBoundingClientRect()
-      const point = { x: box.left + box.width / 2, y: box.top + box.height / 2 }
-      // The lean stops short of the band above the header: that one runs by itself, and a picture of it would not.
-      const above = Math.max(0, document.querySelector('a.band')?.getBoundingClientRect().bottom ?? 0)
-      const span = Math.min(innerWidth, innerHeight, (point.y - above) / GATHER.reach)
       // The page is given the time it takes to lean in, however soon the docs are there.
       const work = Promise.all([loaded, new Promise((leaned) => window.setTimeout(leaned, SWEEP.gather))])
-      if (sweepPage({ at: point, keep: pill, span, work, change: () => router.navigate(docs) })) return work
+      if (sweepPage({ ...sweepFrom(pill, LANDING_TURN.from), colors: LANDING_TURN.colors, tune: LANDING_TURN.tune, work, change: () => router.navigate(docs) })) return work
     }
     // No sweep (reduced motion, no WebGL, no view transitions): the check shows for a beat, and the page turns.
     await loaded
@@ -134,15 +134,12 @@ function Home() {
             </p>
             {/* The one glass on the page, straight on the page: slide it and the docs open. */}
             <div ref={slide} className="enter mt-12 flex w-full justify-center" style={at(0.75, '12px')}>
-              <GlassSlideToConfirm
-                className="w-full max-w-sm"
-                size="xl"
-                pendingLabel={t.hero.opening}
-                successLabel={t.hero.opening}
-                onConfirm={openDocs}
-              >
-                {t.hero.slide}
-              </GlassSlideToConfirm>
+              {/* Room for the thumb's shadow: the page leans in around this box, not around the track alone. */}
+              <div data-sweep-keep="" className="-mx-8 -mt-3 -mb-16 box-content w-full max-w-sm rounded-[80px] px-8 pt-3 pb-16">
+                <GlassSlideToConfirm size="xl" pendingLabel={t.hero.opening} successLabel={t.hero.opening} onConfirm={openDocs}>
+                  {t.hero.slide}
+                </GlassSlideToConfirm>
+              </div>
             </div>
           </div>
         </div>

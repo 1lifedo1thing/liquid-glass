@@ -9,6 +9,10 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 // Press it: the arrow droplet melts into the button and stays merged.
 // "Start over" changes `resetKey`: the droplet splits off again and the label morphs back.
 // Each new label comes in letter by letter.
+// `sweep` is for the one action that changes the whole screen: the page leans in towards the top
+// of the screen, where the band will come from, while the deploy runs, and on the success the
+// band of colour crosses the screen. Give it
+// `sweep={{ change }}` to turn the page behind the band; leave it out for an ordinary action.
 export default function Demo() {
   const [run, setRun] = useState(0)
   return (
@@ -21,6 +25,7 @@ export default function Demo() {
         pendingLabel="Deploying"
         successLabel="Deployed"
         onAction={() => wait(1400)}
+        sweep
       >
         Deploy to production
       </GlassActionButton>

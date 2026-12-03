@@ -164,9 +164,10 @@ export type GlassLayerProps = {
    * for as long as it stays inside, instead of picturing the page again on every frame it
    * moves. Default 0: a picture the size of the glass. Glass that only travels one way takes its
    * room that way alone (`{ y: 256 }`: up and down, as a stack of tiles does): the picture is that
-   * much smaller.
+   * much smaller. Glass that travels sideways but keeps its width (a toast under a swipe) says
+   * `fixedWidth`: its canvas then ends 8 px past the glass, with no columns to spare beside it.
    */
-  slack?: number | { x?: number; y?: number }
+  slack?: number | { x?: number; y?: number; fixedWidth?: boolean }
   /** Clear glass: CSS selector of elements left out of what it bends (glass that moves alongside it). */
   except?: string
   /** Listen for hover/press on this ancestor instead of the host (e.g. a whole card link). */
@@ -262,7 +263,10 @@ const GROW = 24
  * Glass that grows sideways too (room beside it in its picture: an accordion's pill opening into
  * its card) keeps its canvas's width to steps of this many px, the same way: the columns it has
  * to spare lie past the glass's right edge, clear, and the glass keeps its place from the
- * canvas's left.
+ * canvas's left. Glass that never changes width has no use for them (`slack.fixedWidth`), and
+ * they are in the way where it stands at the edge of a screen: iOS counts what reaches past the
+ * right edge of the viewport into the page's width, even from glass that is pinned to it (a
+ * toast), and the whole page can then be dragged sideways.
  */
 const GROW_WIDE = 128
 
@@ -321,6 +325,7 @@ export function GlassLayer({
   // The room in the picture of the page, each way (`slack`), as two numbers: an object written in place is a new one on every render.
   const roomX = Math.max(0, typeof slack === 'number' ? slack : (slack.x ?? 0))
   const roomY = Math.max(0, typeof slack === 'number' ? slack : (slack.y ?? 0))
+  const fixedWidth = typeof slack === 'object' && !!slack.fixedWidth
   // Tint, frost and optics are read on every frame: changing them redraws, never rebuilds.
   const tuneRef = useRef({ tint, blur, optics, restHeight })
   tuneRef.current = { tint, blur, optics, restHeight }
@@ -677,7 +682,7 @@ export function GlassLayer({
         // Glass that grows keeps its canvas to steps of GROW: the rest of a step is spare room above it.
         const padTop = above + (roomX > 0 || roomY > 0 ? (GROW - ((Math.ceil(h) + above + padBottom) % GROW)) % GROW : 0)
         // Glass that grows sideways keeps its canvas's width to steps of GROW_WIDE: the rest of a step is spare room past its right edge.
-        const spare = roomX > 0 ? (GROW_WIDE - ((Math.ceil(w) + 2 * padX) % GROW_WIDE)) % GROW_WIDE : 0
+        const spare = roomX > 0 && !fixedWidth ? (GROW_WIDE - ((Math.ceil(w) + 2 * padX) % GROW_WIDE)) % GROW_WIDE : 0
         const origin = `${padX + w / 2}px ${padTop + h / 2}px`
         const undo = px === 1 && py === 1 ? '' : `${(1 / px).toFixed(6)} ${(1 / py).toFixed(6)}`
         if (undo !== unstretched || (undo && origin !== unstretchedAt)) {
@@ -1080,7 +1085,7 @@ export function GlassLayer({
       pulseRef.current = null
       nodRef.current = null
     }
-  }, [material, backdrop, live, roomX, roomY, except, trigger, disabled, swell, pull])
+  }, [material, backdrop, live, roomX, roomY, fixedWidth, except, trigger, disabled, swell, pull])
 
   return (
     <>
