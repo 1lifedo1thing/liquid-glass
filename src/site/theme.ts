@@ -31,6 +31,8 @@ export function useTheme(): [Theme, (t: Theme) => void] {
  * fitted to the four colours run through OKLCH).
  */
 const TURN = {
+  // The band of that demo, not the wave the kit's other turns cross the screen with.
+  look: 'band' as const,
   gather: 620,
   hold: 1,
   strike: 1,

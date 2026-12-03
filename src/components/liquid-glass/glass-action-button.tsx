@@ -53,7 +53,7 @@ import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSPropert
 import { flushSync } from 'react-dom'
 
 import { GlassLayer, type GlassMaterial } from './glass-layer'
-import { sweepFrom, sweepPage, type SweepFrom } from './glass-sweep'
+import { sweepFrom, sweepPage, type SweepFrom, type SweepLook } from './glass-sweep'
 
 export type GlassActionState = 'idle' | 'pending' | 'success'
 
@@ -69,6 +69,8 @@ export type GlassActionSweep = {
   from?: SweepFrom
   /** Four colours of your own (hex), from the back of the band's wake to its front; `null` is the kit's palette. Default: `SWEEP.colors`. */
   colors?: readonly string[] | null
+  /** What crosses the screen: `wave`, or `band`, the band of colour that came before it. Default: `SWEEP.look`. */
+  look?: SweepLook
 }
 
 export type GlassActionButtonProps = {
@@ -266,7 +268,7 @@ export function GlassActionButton({
       return turned
     }
     // A failed action lets the page go by itself (`sweepPage` does that); the button is told here.
-    if (sweepPage({ ...sweepFrom(host, turn.from), colors: turn.colors, work, change })) work.catch(fail)
+    if (sweepPage({ ...sweepFrom(host, turn.from), colors: turn.colors, look: turn.look, work, change })) work.catch(fail)
     else work.then(change, fail)
   }
 

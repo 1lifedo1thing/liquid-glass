@@ -12,6 +12,9 @@
 // own CSS background, so you colour it with a normal class. With `asChild` the glass goes
 // on your own element (a router link, an <a>) instead of a <button>.
 //
+// A label or an icon that changes (Save → Saved) comes in out of a blur, letter by letter for
+// plain text: that is GlassSwap of glass-layer.tsx, the same change Action Button makes.
+//
 // The button itself is UI SDK's: return a Promise from `onClick` and it stays pending
 // (no second press, announced to screen readers) until it settles. Needs @ui-sdk/core
 // and @ui-sdk/react. COPY VERBATIM. MIT.
@@ -19,7 +22,7 @@
 import { Button } from '@ui-sdk/react/button'
 import { Children, cloneElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
-import { GlassLayer, type GlassMaterial } from './glass-layer'
+import { GlassLayer, GlassSwap, type GlassMaterial } from './glass-layer'
 
 export type GlassButtonSize = 'sm' | 'md' | 'lg' | 'xl'
 
@@ -77,9 +80,10 @@ export function GlassButton({
   const content = (label: ReactNode) => (
     <>
       <GlassLayer material={material} tint={tint} pull={pull} />
-      {icon && iconPosition === 'start' && icon}
-      {label}
-      {icon && iconPosition === 'end' && icon}
+      {/* A label or an icon that changes comes in out of a blur, as in every glass button (GlassSwap). */}
+      {icon && iconPosition === 'start' && <GlassSwap>{icon}</GlassSwap>}
+      <GlassSwap>{label}</GlassSwap>
+      {icon && iconPosition === 'end' && <GlassSwap>{icon}</GlassSwap>}
     </>
   )
   if (asChild) {

@@ -29,6 +29,7 @@ import { Route as Char123LocaleChar125SponsorsRouteImport } from './routes/{-$lo
 import { Route as Char123LocaleChar125SweepLabRouteImport } from './routes/{-$locale}/sweep-lab'
 import { Route as Char123LocaleChar125ToastLabRouteImport } from './routes/{-$locale}/toast-lab'
 import { Route as Char123LocaleChar125TuneRouteImport } from './routes/{-$locale}/tune'
+import { Route as Char123LocaleChar125WaveLabRouteImport } from './routes/{-$locale}/wave-lab'
 import { Route as Char123LocaleChar125DocsIndexRouteImport } from './routes/{-$locale}/docs/index'
 import { Route as Char123LocaleChar125DocsSlugRouteImport } from './routes/{-$locale}/docs/$slug'
 
@@ -151,6 +152,12 @@ const Char123LocaleChar125TuneRoute =
     path: '/tune',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
+const Char123LocaleChar125WaveLabRoute =
+  Char123LocaleChar125WaveLabRouteImport.update({
+    id: '/wave-lab',
+    path: '/wave-lab',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
 const Char123LocaleChar125DocsIndexRoute =
   Char123LocaleChar125DocsIndexRouteImport.update({
     id: '/',
@@ -184,6 +191,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/sweep-lab': typeof Char123LocaleChar125SweepLabRoute
   '/{-$locale}/toast-lab': typeof Char123LocaleChar125ToastLabRoute
   '/{-$locale}/tune': typeof Char123LocaleChar125TuneRoute
+  '/{-$locale}/wave-lab': typeof Char123LocaleChar125WaveLabRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/{-$locale}/docs/$slug': typeof Char123LocaleChar125DocsSlugRoute
   '/{-$locale}/docs/': typeof Char123LocaleChar125DocsIndexRoute
@@ -206,6 +214,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/sweep-lab': typeof Char123LocaleChar125SweepLabRoute
   '/{-$locale}/toast-lab': typeof Char123LocaleChar125ToastLabRoute
   '/{-$locale}/tune': typeof Char123LocaleChar125TuneRoute
+  '/{-$locale}/wave-lab': typeof Char123LocaleChar125WaveLabRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
   '/{-$locale}/docs/$slug': typeof Char123LocaleChar125DocsSlugRoute
   '/{-$locale}/docs': typeof Char123LocaleChar125DocsIndexRoute
@@ -231,6 +240,7 @@ export interface FileRoutesById {
   '/{-$locale}/sweep-lab': typeof Char123LocaleChar125SweepLabRoute
   '/{-$locale}/toast-lab': typeof Char123LocaleChar125ToastLabRoute
   '/{-$locale}/tune': typeof Char123LocaleChar125TuneRoute
+  '/{-$locale}/wave-lab': typeof Char123LocaleChar125WaveLabRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/{-$locale}/docs/$slug': typeof Char123LocaleChar125DocsSlugRoute
   '/{-$locale}/docs/': typeof Char123LocaleChar125DocsIndexRoute
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/sweep-lab'
     | '/{-$locale}/toast-lab'
     | '/{-$locale}/tune'
+    | '/{-$locale}/wave-lab'
     | '/{-$locale}/'
     | '/{-$locale}/docs/$slug'
     | '/{-$locale}/docs/'
@@ -279,6 +290,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/sweep-lab'
     | '/{-$locale}/toast-lab'
     | '/{-$locale}/tune'
+    | '/{-$locale}/wave-lab'
     | '/{-$locale}'
     | '/{-$locale}/docs/$slug'
     | '/{-$locale}/docs'
@@ -303,6 +315,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/sweep-lab'
     | '/{-$locale}/toast-lab'
     | '/{-$locale}/tune'
+    | '/{-$locale}/wave-lab'
     | '/{-$locale}/'
     | '/{-$locale}/docs/$slug'
     | '/{-$locale}/docs/'
@@ -454,6 +467,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125TuneRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
+    '/{-$locale}/wave-lab': {
+      id: '/{-$locale}/wave-lab'
+      path: '/wave-lab'
+      fullPath: '/{-$locale}/wave-lab'
+      preLoaderRoute: typeof Char123LocaleChar125WaveLabRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
     '/{-$locale}/docs/': {
       id: '/{-$locale}/docs/'
       path: '/'
@@ -506,6 +526,7 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125SweepLabRoute: typeof Char123LocaleChar125SweepLabRoute
   Char123LocaleChar125ToastLabRoute: typeof Char123LocaleChar125ToastLabRoute
   Char123LocaleChar125TuneRoute: typeof Char123LocaleChar125TuneRoute
+  Char123LocaleChar125WaveLabRoute: typeof Char123LocaleChar125WaveLabRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
 }
 
@@ -530,6 +551,7 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
     Char123LocaleChar125SweepLabRoute: Char123LocaleChar125SweepLabRoute,
     Char123LocaleChar125ToastLabRoute: Char123LocaleChar125ToastLabRoute,
     Char123LocaleChar125TuneRoute: Char123LocaleChar125TuneRoute,
+    Char123LocaleChar125WaveLabRoute: Char123LocaleChar125WaveLabRoute,
     Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
   }
 

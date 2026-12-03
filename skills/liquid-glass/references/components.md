@@ -1147,8 +1147,9 @@ import { GlassSlideToConfirm } from '@/components/liquid-glass'
 ## The flow
 
 - **Idle.** The thumb rests at the start as frosted white glass; the instruction is written in the track, dim, and a band of light keeps crossing it (`shimmer`).
-- **Drag.** The thumb turns to clear glass and bends the fill and the label it passes; its chevron stays in place, in the fill's text colour. It stays round while held, and speed stretches it along its travel. The fill trails a moment behind, joined to the thumb by a bridge that thins as they pull apart, and the track and the fill swell around the thumb like a membrane. Pushed past the end the track stretches like a rubber band; pushed against the start the wall gives a little. The thumb stays round at both.
+- **Drag.** The thumb turns to clear glass and bends the fill and the label it passes; its chevron stays in place, in the fill's text colour. It stays round while held, and speed stretches it along its travel. The fill trails a moment behind, joined to the thumb by a bridge that thins as they pull apart, and the track and the fill swell around the thumb like a membrane. Pushed against the start the wall gives a little, and the thumb stays round there.
 - **Let go early.** Below `threshold` the thumb springs back; the fill's tail follows and is absorbed after it.
+- **The end.** A thumb carried to the end confirms there, without waiting for the finger to lift.
 - **Pending.** Past the threshold the thumb lands at the end, the track draws in to a ring around it and `pendingLabel` appears beside it while a spinner takes the chevron's place, until the promise from `onConfirm` settles.
 - **Success.** The white glass takes the fill's colour and the chevron's stroke bends into a check, beside `successLabel`; the thumb swells and settles as the check appears. It stays confirmed, unless you set `resetAfter`: then the track opens first, `successLabel` leaving with its edge, and the thumb flies home after it, squashing a little as it lands against the start.
 - **Error.** If `onConfirm` throws, the track opens again, the thumb returns and `errorLabel` replaces the instruction until the next slide.
@@ -1186,7 +1187,7 @@ Colour the fill with `fillClassName`: its `bg-*` is the fill, its `text-*` is th
 | `pendingLabel` | `string` | — | Written beside the spinner while `onConfirm` runs. |
 | `successLabel` | `string` | — | Written beside the check after it succeeds. |
 | `errorLabel` | `string` | — | Replaces the instruction after a failure, until the next slide. |
-| `threshold` | `number` | `0.9` | Share of the track the thumb must pass before letting go confirms. |
+| `threshold` | `number` | `0.9` | Share of the track the thumb must pass before letting go confirms. The end itself confirms without letting go. |
 | `resetAfter` | `number` | `0` | Milliseconds after a success before the track opens again. `0` stays confirmed. |
 | `hint` | `boolean` | `true` | Nudges the thumb every few seconds until it has been touched. Off with reduced motion. |
 | `shimmer` | `boolean` | `true` | The label is dim and a band of light crosses it, at rest and while the thumb is dragged. `false` leaves the label plain. Off with reduced motion. |
@@ -4184,14 +4185,17 @@ Source: https://liquidglass.onemorethink.dev/docs/toast
 
 # sweepPage
 
-> A page that turns behind a band of colour: the page leans in towards where the band will come from while the work runs and is struck further in when it is done, a band crosses the screen, and the next page is there behind it. You choose where the band comes from and what it is coloured with.
+> A page that turns behind a wave of colour: the page leans in towards where the wave will come from while the work runs and is struck further in when it is done, a wave crosses the screen, bending and blurring the page as it passes and leaving its colour on the edges, and the next page is there behind it. You choose where it comes from and what it is coloured with.
 
 ```tsx
-import { useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowUp02Icon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
-import { sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
+import { GlassActionButton } from '@/components/liquid-glass'
+
+// The wave's four colours, from the back of it to its front: deep, vivid, light, pale.
+const GREEN = ['#009646', '#35ba00', '#8ceb5a', '#c4ff78']
 
 const COLS = 13
 const ROWS = 7
@@ -4202,30 +4206,24 @@ const fade = (col: number, row: number) => {
   return Math.min(1, Math.max(0, (1 - distance) / 0.45))
 }
 
-// Press it: the page leans in towards the top of the screen, where the band will come from,
-// while the payment runs, is struck further in when it is done, and a band of colour comes down
-// the whole screen with the next page behind it.
-// `work` is what the page waits on (a timer stands in for the request here) and `change` what
-// turns the page. It runs inside a view transition, so the new page has to be there when it
-// returns: a state update is flushed at once.
-// The button takes no second press until the turn is over: the sweep sees to that.
-// `sweepPage` returns false where nothing can play (reduced motion, no WebGL, no view
-// transitions): the page then just turns.
+// Press it: the page leans in towards the button while the payment runs and is struck further in
+// when it is done; the button lands its success (the glass swells and turns green, a check draws
+// itself in) and a wave of colour opens from under it over the whole screen, with the next page
+// behind it.
+// The button is a GlassActionButton with `sweep`: its own action is the work the page waits on (a
+// timer stands in for the request here) and `change` is what turns the page. It runs inside a
+// view transition, so the new page has to be there when it returns: the button flushes the update.
+// `from: 'center'` is a ring out of the button; leave it out for a wave from the top of the screen.
+// `colors` makes the wave green, as the button turns: that green is the button's own class, read
+// from its `data-state`. `icon` is the droplet's arrow, pointing up here.
+// The button takes no second press until the turn is over: the sweep sees to that. Where nothing
+// can play (reduced motion, no WebGL, no view transitions) the page just turns.
 // Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
 // plain DOM, every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
   const [paid, setPaid] = useState(false)
-  const turning = useRef(false)
-  const turn = (button: Element) => {
-    if (turning.current) return
-    turning.current = true
-    const work = new Promise((done) => setTimeout(done, 600))
-    const change = () => {
-      turning.current = false
-      flushSync(() => setPaid((was) => !was))
-    }
-    if (!sweepPage({ ...sweepFrom(button), work, change })) work.then(change)
-  }
+  // Changed to hand the button back: its droplet splits off again and the label morphs back.
+  const [order, setOrder] = useState(0)
   return (
     <div className="relative isolate flex h-[22rem] w-full max-w-xl flex-col items-center justify-center gap-6 text-center">
       <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
@@ -4238,10 +4236,35 @@ export default function Demo() {
       </div>
       {/* As tall above the button as below it, so the button stays in the middle of the grid. */}
       <p className="flex h-10 items-end text-4xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-white">{paid ? 'Paid' : '$48.00'}</p>
-      <GlassButton size="lg" onClick={(event) => turn(event.currentTarget)}>
-        {paid ? 'Back to the order' : 'Pay now'}
-      </GlassButton>
-      <p className="h-10 text-sm text-neutral-500 dark:text-neutral-400">{paid ? 'A receipt is on its way.' : 'Two tickets, Friday at 20:00'}</p>
+      <GlassActionButton
+        resetKey={order}
+        size="lg"
+        material="tinted"
+        className="bg-neutral-900 text-white transition-colors duration-300 data-[state=success]:bg-[#30d158] dark:bg-white dark:text-neutral-900 dark:data-[state=success]:bg-[#30d158] dark:data-[state=success]:text-white"
+        pendingLabel="Paying"
+        successLabel="Paid"
+        onAction={() => new Promise((done) => setTimeout(done, 600))}
+        icon={<HugeiconsIcon icon={ArrowUp02Icon} strokeWidth={2} />}
+        sweep={{ from: 'center', colors: GREEN, change: () => setPaid(true) }}
+      >
+        Pay now
+      </GlassActionButton>
+      <p className="h-10 text-sm text-neutral-500 dark:text-neutral-400">
+        {paid ? (
+          <button
+            type="button"
+            onClick={() => {
+              setPaid(false)
+              setOrder((n) => n + 1)
+            }}
+            className="cursor-pointer underline underline-offset-4 hover:text-neutral-900 dark:hover:text-white"
+          >
+            Back to the order
+          </button>
+        ) : (
+          'Two tickets, Friday at 20:00'
+        )}
+      </p>
     </div>
   )
 }
@@ -4294,7 +4317,7 @@ import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 import { GlassButton, GlassTabs } from '@/components/liquid-glass'
-import { sweepFrom, sweepPage, type SweepFrom } from '@/components/liquid-glass/glass-sweep'
+import { sweepFrom, sweepPage, type SweepFrom, type SweepLook } from '@/components/liquid-glass/glass-sweep'
 
 // Sets of four to start from, each read from the back of the band's wake to its front.
 // `null` is the kit's own palette.
@@ -4319,8 +4342,9 @@ const fade = (col: number, row: number) => {
   return Math.min(1, Math.max(0, (1 - distance) / 0.45))
 }
 
-// Choose where the band comes from and what it is coloured with, then play it: what you see is
-// what `from` and `colors` give you. A side of the screen sends a band across it; Button
+// Choose what crosses the screen, where it comes from and what it is coloured with, then play it:
+// what you see is what `look`, `from` and `colors` give you. Wave bends and blurs the page as it
+// passes and leaves its colour on the edges; Band is the band of colour that came before it. A side of the screen sends a band across it; Button
 // (`center`) opens a ring from under the button, and the page leans in towards the same place the
 // band comes from. A set fills the four colours, and each of the
 // four can be changed: a band given colours is a front with a wake, and reads them from the back
@@ -4330,6 +4354,7 @@ const fade = (col: number, row: number) => {
 // Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
 // plain DOM, every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
+  const [look, setLook] = useState<SweepLook>('wave')
   const [from, setFrom] = useState<SweepFrom>('top')
   const [colors, setColors] = useState(SETS[2].colors)
   const [turned, setTurned] = useState(false)
@@ -4343,7 +4368,7 @@ export default function Demo() {
       turning.current = false
       flushSync(() => setTurned((was) => !was))
     }
-    if (!sweepPage({ ...sweepFrom(button, from), colors, work, change })) work.then(change)
+    if (!sweepPage({ ...sweepFrom(button, from), look, colors, work, change })) work.then(change)
   }
 
   return (
@@ -4358,6 +4383,16 @@ export default function Demo() {
         ))}
       </div>
       <div className="flex flex-col items-center justify-end gap-3 pb-6">
+        <GlassTabs
+          aria-label="What crosses the screen"
+          size="sm"
+          value={look}
+          onValueChange={setLook}
+          options={[
+            { value: 'wave', label: 'Wave' },
+            { value: 'band', label: 'Band' },
+          ]}
+        />
         <GlassTabs
           aria-label="Where the band comes from"
           size="sm"
@@ -4407,7 +4442,7 @@ export default function Demo() {
       <div className="flex flex-col items-center gap-3 px-4 pt-6 text-center">
         <p className="text-sm font-medium">{turned ? 'Page two' : 'Page one'}</p>
         <code className="max-w-full font-mono text-xs break-words text-neutral-500 dark:text-neutral-400">
-          sweepPage({'{'} ...sweepFrom(button, '{from}'), colors: {colors ? `['${colors.join("', '")}']` : 'null'}, work, change {'}'})
+          sweepPage({'{'} ...sweepFrom(button, '{from}'), look: '{look}', colors: {colors ? `['${colors.join("', '")}']` : 'null'}, work, change {'}'})
         </code>
       </div>
     </div>
@@ -4464,7 +4499,7 @@ const open = () => {
 
 ## The numbers
 
-Everything else about the turn is a number on `SWEEP`, read as each sweep begins: how long the page leans in (`gather`), how far in it waits and how far the blow takes it (`hold`, `strike`), the ripple that leaves the control (`ripple`, `rippleRun`), how long the page takes to let go and the band to cross (`release`, `run`), how narrow and how curved the band is (`tight`, `curve`), its brightness on a light page and on a dark one (`brightness`, `dim`), the wake a band with colours of its own leaves, the line at its front and the specks of light in it (`wake`, `line`, `dots`; with `wake` at 0 that band is a crest like the palette's, its four colours run into one another), and how far a slide draws the page in (`drag`). Each is described in `glass-sweep.ts`. They are tuned together: change one at a time, and leave them alone if the turn already looks right. The motion is ported from glimm (glimm.dev, MIT); what was taken and what is different is written at the top of the file.
+What crosses the screen is a wave (`SWEEP.look`, `'wave'`): it bends and blurs the page along its front, throws particles ahead and leaves its colour on the edges of the screen, and the new page is the page itself right behind it. It is Jakub Antalik's Distortion Waves (libraries.dev/waves, MIT), its two files taken whole into the kit (`glass-wave-model.ts`, `glass-wave-renderer.ts`); its own numbers go in `SWEEP.wave`, over the defaults of its type, and `SWEEP.letGo` is how long the page takes to let go as it leaves. `look: 'band'` is the band that came before it, and where there is no WebGL2 the band plays in its place. Everything else about the turn is a number on `SWEEP`, read as each sweep begins: how long the page leans in (`gather`), how far in it waits and how far the blow takes it (`hold`, `strike`), the ripple that leaves the control (`ripple`, `rippleRun`), how long the page takes to let go and the band to cross (`release`, `run`), how narrow and how curved the band is (`tight`, `curve`), its brightness on a light page and on a dark one (`brightness`, `dim`), the wake a band with colours of its own leaves, the line at its front and the specks of light in it (`wake`, `line`, `dots`; with `wake` at 0 that band is a crest like the palette's, its four colours run into one another), and how far a slide draws the page in (`drag`). Each is described in `glass-sweep.ts`. They are tuned together: change one at a time, and leave them alone if the turn already looks right. The motion is ported from glimm (glimm.dev, MIT); what was taken and what is different is written at the top of the file.
 
 ## A turn of its own
 
@@ -4496,6 +4531,7 @@ function turnTheme(next: 'light' | 'dark', button: Element) {
 | `under` | `Element` | `keep` | What a ring (`center`) comes out from under: the band is drawn around it, and it stays in front until the ring has left it behind. `sweepFrom` gives the control itself. |
 | `span` | `number` | — | How far the lean reaches, in CSS px. Default: the shorter side of the screen. `sweepFrom` stops it short of anything above the control marked `data-sweep-above`. |
 | `above` | `number` | — | A line of the viewport the lean does not reach above, in CSS px from its top: what runs by itself up there (a marquee) is left alone. `sweepFrom` gives the bottom of anything above the control marked `data-sweep-above`. |
+| `look` | `'wave' \| 'band'` | `SWEEP.look (wave)` | What crosses the screen: `wave`, which bends and blurs the page as it passes, or `band`, the band of colour that came before it: a crest in the kit's palette, a front with a wake in your colours (Mono among the sets of the example above). |
 | `tune` | `Partial<typeof SWEEP>` | — | Numbers of `SWEEP` for this turn alone (see "A turn of its own"). `from` and `colors` win over it. |
 | `sweepFrom(control, from?)` | `(Element, from?) => { at, keep, under, span, above, from }` | — | What a sweep from a control is given, ready to spread into `sweepPage`. The point is where the band comes from: on a side, the place of that side in line with the control; with `center`, the control's middle, or for a slide the far end of its track, where the slide ended. |
 | `pullPage(slider, from?)` | `(Element, from?) => () => void` | — | The page leans in as a slide is pulled, before its sweep; `slider` is the element with `role="slider"`. Returns what stops it. |
