@@ -95,7 +95,7 @@
 
 import { drawDom } from './dom-snapshot'
 import { clamp, getGlassEngine, surfaceColorOf } from './engine'
-import { GATHER, leanPage, type PageLean } from './glass-gather'
+import { GATHER, leanPage, warmLean, type PageLean } from './glass-gather'
 import { COVER_ZONE, defaultStyle, duration, makeParticles, newFront, particleAt, rimLumps, waveFront, type Palette, type Rect, type RGB, type WaveStyle, type WaveType } from './glass-wave-model'
 import { WaveRenderer, type DotBuffer } from './glass-wave-renderer'
 
@@ -132,7 +132,8 @@ import { WaveRenderer, type DotBuffer } from './glass-wave-renderer'
  * While the slide is pulled (`pullPage`): `drag` is how far in the page has leaned by the end of
  * the track (0 to 1; 0: it waits for the slide to end), `dragCurve` how the lean follows the thumb
  * (1: with it, higher: late, lower: early) and `dragHaze` how soft the ring around the point is
- * by then (0 to 1).
+ * by then (0 to 1). `warm` is how long after `pullPage` is called what the lean and the sweep make
+ * the first time is made ahead (ms; 0: as they are first needed, in the middle of the first pull).
  * `look` is what crosses the screen once the page has been struck: `wave`, or `band`, which all of
  * the numbers above about a band belong to. `wave` is the wave's own numbers, over the defaults of
  * its type (a ring for `center`, a front for a side; see glass-wave-model.ts), and `letGo` how long
@@ -162,6 +163,7 @@ export const SWEEP = {
   drag: 0.2,
   dragCurve: 3,
   dragHaze: 1,
+  warm: 3000,
   gather: 1500,
   hold: 1.35,
   strike: 1.8,
@@ -1462,12 +1464,58 @@ export function sweepFrom(control: Element, from: SweepFrom = SWEEP.from): Pick<
 }
 
 /**
+ * What a sweep makes the first time it plays, made ahead of it while the page is idle: the lean's
+ * context, program and first picture of the page, and the wave's four programs (the band's one,
+ * where the band is the look). Made as they are first needed they are made in the middle of the
+ * gesture, a shader at a time, on frames in which the thumb is moving: the first pull of a slide
+ * then stops twice, once as the thumb leaves and once as it arrives. `control` is what will be
+ * pressed (the lean is warmed around it as `sweepFrom` gives it), `from` as `pullPage` takes it.
+ * One step per idle period, so a press is never kept waiting for more than one. Returns what
+ * stops it. `pullPage` calls it, `SWEEP.warm` ms after it is called itself (0: never).
+ */
+export function warmSweep(control?: Element, from: SweepFrom = SWEEP.from): () => void {
+  if (typeof window === 'undefined') return () => {}
+  let timer = 0
+  let idle = 0
+  let stopped = false
+  const steps: (() => void)[] = [
+    () => {
+      if (!control?.isConnected) return
+      const { at, keep, span, above } = sweepFrom(control, from)
+      warmLean(at, { span: span ?? Math.min(innerWidth, innerHeight), keep, above, skip: keep && ((element) => element === keep) })
+    },
+    () => void (SWEEP.look === 'wave' && waveOf() ? null : bandOf()),
+  ]
+  const next = () => {
+    if (stopped) return
+    // (Not under a sweep, a lean or a hidden page: those have, or need, what this would make.)
+    const step = !playing && !pulled && canSweep() && getGlassEngine() ? steps.shift() : undefined
+    if (!step) return
+    try {
+      step()
+    } catch {}
+    if (steps.length) later()
+  }
+  const later = () => {
+    if (typeof requestIdleCallback === 'function') idle = requestIdleCallback(next, { timeout: 2000 })
+    else timer = window.setTimeout(next, 120)
+  }
+  later()
+  return () => {
+    stopped = true
+    window.clearTimeout(timer)
+    if (idle && typeof cancelIdleCallback === 'function') cancelIdleCallback(idle)
+  }
+}
+
+/**
  * The page leans in as a slide is pulled, before its sweep: `SWEEP.drag` of the way by the end of
  * the track, back with the thumb when it is let go early. The `sweepPage` that the slide's
  * `onConfirm` calls takes the lean from where the slide left it. `slider` is the slide itself
  * (`role="slider"`): how far along it is, is read from its `aria-valuenow`. `from` is where the
  * band will come from, when it is not `SWEEP.from`. Returns what stops it. Nothing leans where no
- * sweep would play.
+ * sweep would play. What the lean and the sweep make the first time is made ahead, once the page
+ * has been there for `SWEEP.warm` ms (see `warmSweep`): a press before that makes it as it goes.
  */
 export function pullPage(slider: Element, from: SweepFrom = SWEEP.from): () => void {
   /** A finger or a key is down on the slide. */
@@ -1475,6 +1523,12 @@ export function pullPage(slider: Element, from: SweepFrom = SWEEP.from): () => v
   let watching = false
   let mine: Pulled | null = null
   let rest = () => {}
+  let unwarm = () => {}
+  const warming = typeof window !== 'undefined' && SWEEP.warm > 0 ? window.setTimeout(() => void (unwarm = warmSweep(slider, from)), SWEEP.warm) : 0
+  const cool = () => {
+    window.clearTimeout(warming)
+    unwarm()
+  }
   const drop = () => {
     if (mine && pulled === mine) {
       pulled = null
@@ -1512,6 +1566,7 @@ export function pullPage(slider: Element, from: SweepFrom = SWEEP.from): () => v
   }
   const press = () => {
     down = true
+    cool()
     if (watching || !canSweep() || playing) return
     const engine = getGlassEngine()
     if (!engine) return
@@ -1526,6 +1581,7 @@ export function pullPage(slider: Element, from: SweepFrom = SWEEP.from): () => v
   return () => {
     for (const type of on) slider.removeEventListener(type, press)
     for (const type of off) slider.removeEventListener(type, lift)
+    cool()
     rest()
     drop()
   }

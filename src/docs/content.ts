@@ -3014,6 +3014,7 @@ function turnTheme(next: 'light' | 'dark', button: Element) {
           { name: 'tune', type: 'Partial<typeof SWEEP>', description: t('Numbers of `SWEEP` for this turn alone (see "A turn of its own"). `from` and `colors` win over it.', '`SWEEP` sayılarından yalnızca bu dönüş için geçerli olanlar ("Kendi sayılarıyla bir dönüş" bölümüne bak). `from` ve `colors` ondan önce gelir.') },
           { name: 'sweepFrom(control, from?)', type: '(Element, from?) => { at, keep, under, span, above, from }', description: t('What a sweep from a control is given, ready to spread into `sweepPage`. The point is where the band comes from: on a side, the place of that side in line with the control; with `center`, the control\'s middle, or for a slide the far end of its track, where the slide ended.', 'Bir kontrolden başlayan dönüşe verilecekler, `sweepPage`\'e yayılmaya hazır. Nokta bandın geldiği yerdir: bir kenarda, o kenarın kontrolle aynı hizadaki yeri; `center` ile kontrolün ortası, bir kaydırmada ise rayın uzak ucu, yani kaydırmanın bittiği yer.') },
           { name: 'pullPage(slider, from?)', type: '(Element, from?) => () => void', description: t('The page leans in as a slide is pulled, before its sweep; `slider` is the element with `role="slider"`. Returns what stops it.', 'Sayfa, dönüşten önce, kaydırma çekilirken bükülür; `slider`, `role="slider"` taşıyan elemandır. Bunu durduran fonksiyonu döndürür.') },
+          { name: 'warmSweep(control?, from?)', type: '(Element?, from?) => () => void', description: t('Makes what the first sweep needs ahead of it, while the page is idle: the lean\'s picture of the page and the shaders of the lean and of the wave. Made as they are first needed, they are made in the middle of the gesture, and the first turn drops frames a repeat does not. `pullPage` calls it by itself, `SWEEP.warm` ms after it is called (0: never); call it yourself for a sweep that starts from a button. Returns what stops it.', 'İlk dönüşün ihtiyaç duyduklarını, sayfa boştayken önceden hazırlar: bükülmenin sayfa resmini, bükülmenin ve dalganın shader\'larını. İlk gerektikleri anda hazırlanırlarsa hareketin ortasında hazırlanırlar ve ilk dönüş, tekrarın kaçırmadığı kareleri kaçırır. `pullPage` onu kendisi çağırır, çağrılmasından `SWEEP.warm` ms sonra (0: hiç); bir düğmeden başlayan dönüş için kendin çağır. Bunu durduran fonksiyonu döndürür.') },
           { name: 'SWEEP', type: 'object', description: t('The defaults every sweep reads as it begins: `from`, `colors`, and the numbers of the turn (see above).', 'Her dönüşün başlarken okuduğu varsayılanlar: `from`, `colors` ve dönüşün sayıları (yukarıya bak).') },
         ],
       },
@@ -3053,6 +3054,28 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 export const RELEASES: Release[] = [
+  {
+    version: '3.0.15',
+    date: '2026-12-04',
+    title: t('Glass asks the GPU only for the pixels it shows, and the first sweep is made ready ahead.', 'Cam GPU\'dan yalnızca gösterdiği pikselleri istiyor, ilk dönüş de önceden hazırlanıyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'Every glass asks the GPU only for the pixels it shows. A glass was drawn over the whole of its canvas, which is larger than the glass itself (room for its shadow, or the whole track of a thumb). The draw is now cut to the glass and its shadow, and only that part is copied to the screen. On the landing page\'s slide that is about a third of the canvas; on the docs pages, from a fifth of it to most of it by component. Glass that melts into another, droplets and a button\'s halo are drawn whole, as before, and so are Card and Search. Nothing on the screen changes: on every docs page, walked and pressed, each draw cut this way was drawn once more in full, and every pixel outside the cut was empty. This is the GPU\'s work, which slowing the processor does not slow: what it gives on a phone has to be seen on a phone.',
+          'Her cam GPU\'dan yalnızca gösterdiği pikselleri istiyor. Cam, kendisinden büyük olan tuvalinin tamamına çiziliyordu (gölgesi için bırakılan pay, ya da bir topuzun bütün rayı). Çizim artık camın kendisiyle gölgesine kadar kesiliyor ve ekrana yalnızca o kısım kopyalanıyor. Ana sayfadaki kaydırmada bu, tuvalin yaklaşık üçte biri; doküman sayfalarında, bileşene göre, beşte birinden çoğuna kadar. Bir başkasına karışan cam, damlalar ve bir düğmenin halesi eskisi gibi bütün çiziliyor; Card ve Search de öyle. Ekranda hiçbir şey değişmiyor: gezilip basılan her doküman sayfasında, bu şekilde kesilen her çizim bir kez de bütün olarak çizildi ve kesimin dışındaki her piksel boş çıktı. Bu GPU\'nun işi; işlemciyi yavaşlatmak onu yavaşlatmıyor: telefonda ne kazandırdığı telefonda görülür.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'sweep',
+        text: t(
+          'The page\'s lean (`pullPage`, `sweepPage`, a toast\'s arrival) is drawn only where it shows. While a slide has only just been taken, the lean moves nothing by as much as a fifth of a pixel, and the whole screen was filled with an empty picture on every frame: those frames are no longer drawn, and the others are cut to as far out as the lean reaches. Where it does not show, the shader no longer reads the page\'s picture. What the first sweep needs (the lean\'s shader and its picture of the page, the wave\'s shaders) is made ahead, while the page is idle: `warmSweep()`, which `pullPage` calls by itself `SWEEP.warm` ms after it is called. On a phone slowed six times, the first pull of the landing page\'s slide stopped twice, for 67 to 83 ms, with ten shaders compiled in the middle of it; it now compiles none, and each of the two stops is a single dropped frame. Frame by frame nothing changes: the old shader and the new gave the same pixels on every frame compared, a slide\'s pull, a toast\'s arrival and the theme switch among them.',
+          'Sayfanın bükülmesi (`pullPage`, `sweepPage`, bir toast\'ın gelişi) yalnızca göründüğü yere çiziliyor. Kaydırma daha yeni tutulmuşken bükülme hiçbir şeyi pikselin beşte biri kadar bile oynatmaz; buna rağmen her karede bütün ekran boş bir resimle dolduruluyordu: o kareler artık çizilmiyor, öbürleri de bükülmenin vardığı yere kadar kesiliyor. Görünmediği yerde shader artık sayfanın resmini okumuyor. İlk dönüşün ihtiyaç duydukları (bükülmenin shader\'ı ve sayfa resmi, dalganın shader\'ları) sayfa boştayken önceden hazırlanıyor: `warmSweep()`; `pullPage` onu, çağrılmasından `SWEEP.warm` ms sonra kendisi çağırır. Altı kat yavaşlatılmış bir telefonda ana sayfadaki kaydırmanın ilk çekişi iki kez, 67 ile 83 ms arasında duruyordu; ortasında on shader derleniyordu. Artık hiç derlemiyor ve iki duruşun her biri tek bir kaçan kare. Kare kare hiçbir şey değişmiyor: eski shader ile yenisi, karşılaştırılan her karede aynı pikselleri verdi; bir kaydırmanın çekişi, bir toast\'ın gelişi ve tema düğmesi de bunların arasında.',
+        ),
+      },
+    ],
+  },
   {
     version: '3.0.14',
     date: '2026-12-04',
