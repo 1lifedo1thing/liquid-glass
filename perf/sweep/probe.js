@@ -16,7 +16,7 @@
   if (window.__probe) return
   const nNow = performance.now.bind(performance)
   const nRaf = window.requestAnimationFrame.bind(window)
-  const P = { on: false, frames: [], marks: [], dd: [], loaf: [], log: '' }
+  const P = { on: false, frames: [], marks: [], dd: [], loaf: [], links: [], log: '' }
   window.__probe = P
   let cur = null
   const fresh = (ts) => ({ ts, gap: 0, script: 0, dd: 0, ddMs: 0, ddPx: 0, ddWho: '', tex: 0, texBytes: 0, mip: 0, draws: 0, size: 0, gbcr: 0, gcs: 0, drawImage: 0, compile: 0, linkMs: 0, order: '' })
@@ -154,7 +154,10 @@
       try {
         return orig.apply(this, a)
       } finally {
-        if (cur) cur.linkMs += nNow() - s
+        const ms = nNow() - s
+        if (cur) cur.linkMs += ms
+        // Which canvas waited on its program (a link the GPU has not finished holds the page until it has).
+        if (ms >= 1) P.links.push({ t: s, ms, who: tagOf(this) })
       }
     })
   }
@@ -263,6 +266,7 @@
     P.marks = []
     P.dd = []
     P.loaf = []
+    P.links = []
     P.log = ''
     P.on = true
     console.timeStamp('__probe_sync')
@@ -275,7 +279,7 @@
       .getEntriesByType('resource')
       .filter((e) => /\.woff2?($|\?)|fonts\.gstatic/.test(e.name) && e.startTime >= (P.frames[0]?.ts ?? 0))
       .map((e) => ({ name: e.name.split('/').pop().slice(0, 48), t: e.startTime, end: e.responseEnd }))
-    return { frames: P.frames, marks: P.marks, dd: P.dd, loaf: P.loaf, sync: P.sync, log: P.log, fonts }
+    return { frames: P.frames, marks: P.marks, dd: P.dd, loaf: P.loaf, links: P.links, sync: P.sync, log: P.log, fonts }
   }
   /** The tokens since the last cut (frames mode: one video frame's). */
   let cutAt = 0

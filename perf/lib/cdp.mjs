@@ -32,6 +32,18 @@ export const PHONE = {
 }
 
 /**
+ * A laptop: 1440 × 900 CSS px at 2, a mouse, the browser's own user agent, the processor as it is
+ * (`cpu: 1`: nothing is slowed).
+ */
+export const DESKTOP = {
+  width: 1440,
+  height: 900,
+  dpr: 2,
+  cpu: 1,
+  mobile: false,
+}
+
+/**
  * A browser that is already running, on `port` (a phone: `adb forward tcp:9222
  * localabstract:chrome_devtools_remote`). Closing leaves it running.
  */
@@ -143,9 +155,13 @@ export async function openTab(browser, { phone = PHONE, theme = 'light', inject 
   await send('Network.enable')
   await send('Network.setBlockedURLs', { urls: ['*v.akalan.dev*'] })
   if (phone) {
-    await send('Emulation.setDeviceMetricsOverride', { width: phone.width, height: phone.height, deviceScaleFactor: phone.dpr, mobile: true })
-    await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
-    await send('Emulation.setUserAgentOverride', { userAgent: phone.userAgent, acceptLanguage: 'en-US', platform: 'Android' })
+    const mobile = phone.mobile !== false
+    await send('Emulation.setDeviceMetricsOverride', { width: phone.width, height: phone.height, deviceScaleFactor: phone.dpr, mobile })
+    // (A desktop profile keeps the mouse and the browser's own user agent.)
+    if (mobile) {
+      await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
+      await send('Emulation.setUserAgentOverride', { userAgent: phone.userAgent, acceptLanguage: 'en-US', platform: 'Android' })
+    }
   }
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] })
   for (const source of inject) await send('Page.addScriptToEvaluateOnNewDocument', { source })
@@ -198,6 +214,10 @@ export async function openTab(browser, { phone = PHONE, theme = 'light', inject 
     throttle: (rate = phone?.cpu ?? 1) => send('Emulation.setCPUThrottlingRate', { rate }),
     async touch(type, x, y) {
       await send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1, radiusX: 4, radiusY: 4, force: 1 }] })
+    },
+    /** The mouse: `mouseMoved`, `mousePressed` or `mouseReleased` at a point of the viewport (the left button). */
+    async mouse(type, x, y) {
+      await send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: type === 'mouseMoved' ? 0 : 1 })
     },
     async close() {
       stop()

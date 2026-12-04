@@ -10,15 +10,18 @@
 //   node perf/sweep/measure.mjs --url <a> --trace                            # and what Chrome did, per window
 //   node perf/sweep/measure.mjs --url <a> --profile --profile-window pull    # the main thread by function, while the slide is pulled
 //   node perf/sweep/measure.mjs --url <a> --profile --save-trace /tmp/t/a    # traces kept for freeze.mjs
+//   node perf/sweep/measure.mjs --url <a> --scenario theme --page /docs      # the header's theme switch (theme.mjs)
+//   node perf/sweep/measure.mjs --url <a> --scenario theme --desktop         # on a laptop (DESKTOP in perf/lib/cdp.mjs)
 //
 // Prints a table per window; --out writes every number (and the frame strips) as JSON.
-import { CATEGORIES, needWebSocket, connect, launch, openTab, sleep, trace } from '../lib/cdp.mjs'
+import { CATEGORIES, DESKTOP, PHONE, needWebSocket, connect, launch, openTab, sleep, trace } from '../lib/cdp.mjs'
 needWebSocket()
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { analyze, invalidationsOf, median, profileOf, traceOf, windowsOf } from './analyze.mjs'
 import { SWITCHES } from './switches.mjs'
+import { READY, themeOnce } from './theme.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const PROBE = readFileSync(path.join(here, 'probe.js'), 'utf8')
@@ -33,6 +36,11 @@ const url = opt('url', 'http://127.0.0.1:5180').replace(/\/$/, '')
 const vs = opt('vs', null)?.replace(/\/$/, '')
 const rounds = Number(opt('rounds', vs ? 5 : 1))
 const scenario = opt('scenario', 'landing')
+/** The theme switch: which page it is pressed on (the slide's scenarios are always on the landing page). */
+const page = opt('page', '/')
+/** A laptop's profile in place of the phone's (no throttling, a mouse). */
+const desktop = flag('desktop')
+const theme = scenario === 'theme'
 const off = opt('off', null)
 const offVs = opt('off-vs', null)
 const out = opt('out', null)
@@ -152,16 +160,19 @@ async function runOnce(base, offName) {
       if (!(prod ? sw.prod : sw.dev)) throw new Error(`the switch ${offName} is for ${prod ? 'a dev server' : 'a production build (--prod)'} only`)
       patch.push(...(prod ? sw.prod : sw.dev))
     }
-    const tab = await openTab(browser, { inject: [PROBE], patch, ...(device ? { phone: null } : {}) })
-    await tab.goto(`${base}/`)
-    await tab.waitFor(`!!document.querySelector('[role="slider"]')`)
+    const tab = await openTab(browser, { inject: [PROBE], patch, phone: device ? null : desktop ? DESKTOP : PHONE })
+    await tab.goto(`${base}${theme ? page : '/'}`)
+    await tab.waitFor(theme ? READY : `!!document.querySelector('[role="slider"]')`)
     // The entrance plays once a session (2.8 s); then the page is still.
     await sleep(3500)
     if (!device) await tab.throttle()
     await sleep(1500)
     const triggers = []
+    const once = theme ? () => themeOnce(tab, { desktop }) : () => slideOnce(tab)
     for (let i = 0; i <= repeats; i++) {
-      if (i > 0) {
+      // (The theme is pressed again where it is: it turns back, and on, with the kit fetched.)
+      if (i > 0 && theme) await sleep(1500)
+      else if (i > 0) {
         // (A switch that keeps the page from turning leaves it where it was: it is loaded again.)
         await tab.evaluate(`location.pathname === '/' ? location.reload() : history.back()`)
         await tab.waitFor(`location.pathname === '/' && !!document.querySelector('[role="slider"] [data-glass-slide="thumb"]')`)
@@ -170,13 +181,13 @@ async function runOnce(base, offName) {
       let dump
       let traced = null
       if (withTrace) {
-        const t = await trace(tab, () => slideOnce(tab), withInvalidations ? [...CATEGORIES, 'disabled-by-default-devtools.timeline.invalidationTracking'] : withProfile ? undefined : null)
+        const t = await trace(tab, once, withInvalidations ? [...CATEGORIES, 'disabled-by-default-devtools.timeline.invalidationTracking'] : withProfile ? undefined : null)
         dump = t.result
         traced = traceOf(t.events, dump, windowsOf(dump))
         if (saveTrace) keep(t.events, dump, `${saveTrace}-${sideNow}${round}-${i}.json`)
         if (withProfile && traced) traced.profile = profileOf(t.events, dump, windowsOf(dump)[profileWindow])
         if (withInvalidations && traced) traced.invalidations = invalidationsOf(t.events, dump, windowsOf(dump))
-      } else dump = await slideOnce(tab)
+      } else dump = await once()
       const a = analyze(dump)
       a.trace = traced
       triggers.push(a)
@@ -199,7 +210,7 @@ function table(label, runs) {
   for (let t = 0; t < runs[0].length; t++) {
     lines.push(`\n${label} · ${t === 0 ? 'first trigger' : `repeat ${t}`} · vsync ${fmt(median(runs.map((r) => r[t].vsync)))} ms`)
     lines.push(['window', ...KEYS].map((k) => k.padStart(8)).join(''))
-    for (const w of ['pull', 'wait', 'burst', 'run', 'end', 'all']) {
+    for (const w of ['pull', 'wait', 'burst', 'run', 'end', 'after', 'all']) {
       const cells = KEYS.map((k) => {
         const xs = runs.map((r) => r[t].windows[w][k])
         return `${fmt(median(xs))}/${fmt(Math.max(...xs))}`.padStart(8)
@@ -211,7 +222,7 @@ function table(label, runs) {
   return lines.join('\n')
 }
 
-const results = { url, vs, rounds, scenario, off, offVs, a: [], b: [] }
+const results = { url, vs, rounds, scenario, page: theme ? page : '/', profile: device ? 'device' : desktop ? 'desktop' : 'phone', off, offVs, a: [], b: [] }
 for (let r = 0; r < rounds; r++) {
   round = r
   const order = vs ? (r % 2 ? ['b', 'a'] : ['a', 'b']) : ['a']
@@ -223,6 +234,7 @@ for (let r = 0; r < rounds; r++) {
   }
 }
 process.stdout.write('\n')
+if (theme) console.log(`the theme switch on ${page}, ${results.profile}; pull is the press (from the reach to the lift), wait the lean, burst the swap, after the second past the band.`)
 console.log('cells: median/worst over rounds. late: frames > 1.5 vsync apart. longest: ms. jank: ms past vsync, summed. dd: pictures of the page (sweep/lean/glass), ddMs their time. tex: uploads, texMB their size.')
 console.log(table(`A ${url}${off ? ` (off: ${off})` : ''}`, results.a))
 if (vs) console.log(table(`B ${vs}${offVs ? ` (off: ${offVs})` : ''}`, results.b))

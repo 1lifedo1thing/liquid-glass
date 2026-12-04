@@ -41,8 +41,6 @@ export const SWITCHES = {
     dev: null,
     prod: [{ file: 'doc-page', replace: [['function Nc({locale:e}){let t=o(', 'function Nc({locale:e}){return null;let t=o('], ['function Gc({items:e,locale:t,after:n}){let[r,i]', 'function Gc({items:e,locale:t,after:n}){return null;let[r,i]']] }],
   },
-  // The docs index's tiles show no demo but the first (Press): what the page the slide opens costs
-  // without the demos of the tiles below. A production build only (the dev server's JSX is not this).
   // The slide's picture of what lies under its thumb (glass-slide-to-confirm.tsx) is painted once
   // and kept: no picture of the slide and no upload on any frame after the first. The thumb bends a
   // track that stands still. What the slide's pictures cost while it is pulled, at most.
@@ -60,6 +58,28 @@ export const SWITCHES = {
     dev: [{ file: 'glass-sweep.ts', replace: [['if (!mine && along > 0 && SWEEP.drag > 0)', 'if (false)']] }],
     prod: null,
   },
+  // The theme switch (--scenario theme), on the build of df44074 (2026-12-03):
+  // the stylesheet that holds every transition off while the theme flips is never taken away
+  // (setTheme in src/site/theme.ts): what taking it away two frames later costs.
+  freeze: {
+    dev: null,
+    prod: [{ file: 'assets/theme-', replace: [['requestAnimationFrame(()=>requestAnimationFrame(()=>t.remove()))', '0']] }],
+  },
+  // The band's turn does not mark the page (html[data-sweep] is never set): what the mark costs as
+  // the view transition starts, apart from what the transition itself costs. The band's pictures
+  // are not placed by hand then.
+  mark: {
+    dev: null,
+    prod: [{ file: 'glass-sweep', replace: [['Re=()=>{Y=`turn`,j?.still(),ne(Pe),w.setAttribute(`data-sweep`,``)', 'Re=()=>{Y=`turn`,j?.still(),ne(Pe)']] }],
+  },
+  // The picture of the page measures its fonts on plain Latin letters (dom-snapshot.ts measures them
+  // on 'Hgİş', whose last two letters are in each font's Latin Extended file).
+  fonts: {
+    dev: null,
+    prod: [{ file: 'dom-snapshot', replace: [['e.measureText(`Hgİş`)', 'e.measureText(`Hg`)']] }],
+  },
+  // The docs index's tiles show no demo but the first (Press): what the page the slide opens costs
+  // without the demos of the tiles below. A production build only (the dev server's JSX is not this).
   tiles: {
     dev: null,
     prod: [{ file: 'doc-page', replace: [['children:(0,G.jsx)(i,{})}),r&&', 'children:e===ae[0]?(0,G.jsx)(i,{}):null}),r&&']] }],

@@ -40,6 +40,7 @@ const KEYS = [
   ['dd', 'drawDom'],
   ['tex', 'uploads'],
   ['texMB', 'upload MB'],
+  ['loafMax', 'longest LoAF'],
 ]
 const f1 = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1))
 
@@ -49,9 +50,11 @@ if (noiseFile) {
   noise = [...n.a, ...(n.b ?? [])]
 }
 
+/** How many triggers a run has (the first and its repeats). */
+const triggers = Math.max(...files.map((f) => runsOf(f)[0]?.length ?? 0), 2)
 for (const w of windows)
-  for (const t of [0, 1]) {
-    console.log(`\n${w} · ${t ? 'repeat' : 'first trigger'}`)
+  for (let t = 0; t < triggers; t++) {
+    console.log(`\n${w} · ${t ? `repeat ${t}` : 'first trigger'}`)
     console.log(['file'.padEnd(28), ...KEYS.map(([, l]) => l.padStart(18))].join(''))
     if (noise) {
       const cells = KEYS.map(([k]) => {
