@@ -48,6 +48,12 @@ It runs the parts below in turn and writes everything to a folder (`--dir`, defa
   a change only outside what they all show there); and the order. Hairlines (borders, the Press
   tile's grid) can rasterize a little differently from one recording of the same code to the next:
   record old three or four times before calling such a difference a change.
+- `pairs.mjs`: two or more recordings of the old code and two or more of the new, every one against
+  every other, frame by frame (`--box` for a part of the screen, `--from` / `--to` for some frames).
+  A frame where the old ones agree, the new ones agree and the two differ is a change in the look;
+  a frame where one recording stands apart from all the others is that recording's noise (real
+  time, not the clock), named. Use it when `pixels.mjs` flags frames that its noise recordings
+  do not explain: it says which recording a difference belongs to.
 - `summary.mjs`: measure.mjs outputs side by side, with the noise; `window ms` is a window's own
   length (for `wait`, from the slide's end to the turn: a turn that comes sooner or later shows there).
 - `hold.mjs`: what the screen shows, not how fast (written for the docs made ahead while the page
