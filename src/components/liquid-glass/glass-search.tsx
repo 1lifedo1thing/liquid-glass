@@ -542,13 +542,12 @@ export function GlassSearch({
           {ARRIVE_CSS}
         </style>
       )}
-      {/* The field's focus ring is drawn on the host, round like the glass: the input itself draws none. */}
       <div
         ref={host}
         data-glass-host=""
         data-state={open ? 'open' : 'closed'}
         onPointerDown={onPointerDown}
-        className={`group/glass absolute inset-x-0 top-0 h-12 cursor-text rounded-[24px] text-[16px] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[#3291FF] ${fallback[material]}`}
+        className={`group/glass absolute inset-x-0 top-0 h-12 cursor-text rounded-[24px] text-[16px] ${fallback[material]}`}
       >
         {/* The glass layer must be the host's first child. It is shaded for the field's height, however far it has opened. */}
         <GlassLayer material={material} tint={tint} blur={blur} swell={false} droplet={apart ? 'apart' : 'merged'} restHeight={HEIGHT} optics={glass} />
