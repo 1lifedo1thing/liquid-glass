@@ -3057,7 +3057,7 @@ export const RELEASES: Release[] = [
   {
     version: '3.0.18',
     date: '2026-12-05',
-    title: t('Search loses its blue ring, glass that lands by itself is lit, and Toast\'s bottom example sits on the grid.', 'Search mavi halkasını bırakıyor, kendi kendine yerine oturan cam ışık alıyor, Toast\'ın alttaki örneği ızgaranın üstünde.'),
+    title: t('Search loses its blue ring, the Action Button example is blue, and Toast\'s bottom example sits on the grid.', 'Search mavi halkasını bırakıyor, Action Button örneği mavi, Toast\'ın alttaki örneği ızgaranın üstünde.'),
     changes: [
       {
         kind: 'fixed',
@@ -3071,8 +3071,8 @@ export const RELEASES: Release[] = [
         kind: 'improved',
         page: 'action-button',
         text: t(
-          'The button of the first example is orange with dark text, which clears 4.5:1 on it, and what it sends across the page on a success is the band in the same orange (`look: \'band\'`, `tune.palette`).',
-          'İlk örneğin butonu turuncu, yazısı koyu ve üstünde 4,5:1 kontrastı tutturuyor; başarıda sayfadan geçirdiği şey de aynı turuncuda bant (`look: \'band\'`, `tune.palette`).',
+          'The button of the first example is blue with white text, and what it sends across the page on a success is now the wave, in the same blue (`colors`), in place of the band.',
+          'İlk örneğin butonu mavi, yazısı beyaz; başarıda sayfadan geçirdiği şey de artık bant değil, aynı mavide dalga (`colors`).',
         ),
       },
       {
