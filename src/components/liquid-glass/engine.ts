@@ -277,12 +277,15 @@ export type GlassEngine = {
    */
   drive: (step: (dt: number) => boolean) => () => void
   /**
-   * Lights a button at its centre as a press does, with no press behind it (GLOW: it comes up,
-   * holds a moment and fades as it spreads). For a button that answers what has ended by itself,
-   * an action's success: GlassLayer calls it with the swell of a `pulse`. A view that is not a
-   * button takes nothing.
+   * Lights a glass at its centre with no press behind it, for one that answers what has ended by
+   * itself (see the rule above GLOW). A button takes the light of a press (GLOW: it comes up,
+   * holds a moment and fades as it spreads): GlassLayer calls it with the swell of a `pulse`. A
+   * surface takes the soft light of a choice made in it (GLOW's `select` values). `on`: the
+   * element the light is measured on when it is not the canvas's parent (a thumb in its track);
+   * `press: true` gives a surface the button's light, spilling past its edge as an open
+   * surface's does (a thumb that has ended a slide: white glass shows a light only around itself).
    */
-  light: (view: GlassView) => void
+  light: (view: GlassView, how?: { on?: HTMLElement; press?: boolean }) => void
   /** Any CSS colour (oklch, var(), color-mix…) → 0..1 RGBA. */
   resolveColor: (css: string) => Rgba
 }
@@ -337,7 +340,10 @@ export function stepSpring(s: Spring, target: number, { omega, zeta }: { omega: 
  *   only rests on the glass lights nothing.
  * - A button that swells by itself at the end of something (GlassLayer's `pulse`: an action that
  *   has succeeded) takes the same GLOW at its centre, as if pressed there once: the swell is a
- *   press nobody made, and it is lit as one. The engine does it (`light`); nothing else asks.
+ *   press nobody made, and it is lit as one. So is the thumb of a slide that has ended in a
+ *   success. A surface that lands by itself (a lens arriving on an option, an accordion's item
+ *   that opens) takes the soft light of a choice at its centre. The engine does all of it
+ *   (`light`); a component says when it has landed, and never draws the light.
  *
  * A new component follows the rule by saying what it is: it never draws a light of its own.
  *
@@ -1956,7 +1962,7 @@ function createEngine(): GlassEngine | null {
   // small the glass is (which set of values it takes), its height, and what holds it.
   // A surface keeps one too, for a choice pressed in it (`choice`): the same light with GLOW's
   // `select` values, measured in the choice's own height.
-  type Flash = { glow: Spring; spread: Spring; x: number; y: number; hold: number; level: number; small: number; height: number; by: number; key: boolean; choice: boolean }
+  type Flash = { glow: Spring; spread: Spring; x: number; y: number; hold: number; level: number; small: number; height: number; by: number; key: boolean; choice: boolean; halo: boolean }
   /** What counts as a choice inside a surface. */
   const CHOICES = ':is([role=option],[role=menuitem],[data-glass-item],[data-glass-pick])'
   const flashes = new Map<GlassView, Flash>()
@@ -1971,20 +1977,22 @@ function createEngine(): GlassEngine | null {
    * Light on this glass at this point (viewport px), or at its centre. Presses that land before
    * the last has faded add up. `choice`: the element chosen inside a surface, whose light it is.
    */
-  const flash = (v: GlassView, x?: number, y?: number, choice?: HTMLElement) => {
+  const flash = (v: GlassView, x?: number, y?: number, choice?: HTMLElement, on?: HTMLElement, halo = false) => {
     const host = hostOf(v)
     if (!host) return null
     let f = flashes.get(v)
-    if (!f) flashes.set(v, (f = { glow: { x: 0, v: 0 }, spread: { x: 0, v: 0 }, x: 0, y: 0, hold: 0, level: 0, small: 0, height: 0, by: -1, key: false, choice: false }))
+    if (!f) flashes.set(v, (f = { glow: { x: 0, v: 0 }, spread: { x: 0, v: 0 }, x: 0, y: 0, hold: 0, level: 0, small: 0, height: 0, by: -1, key: false, choice: false, halo: false }))
     const r = host.getBoundingClientRect()
     // A light that is still bright keeps spreading from where it is: only a fresh one starts small.
     if (f.glow.x < 0.08) f.spread.x = f.spread.v = 0
     f.x = x === undefined ? 0 : clamp(x - (r.left + r.width / 2), -r.width / 2, r.width / 2)
     f.y = y === undefined ? 0 : clamp(y - (r.top + r.height / 2), -r.height / 2, r.height / 2)
     f.choice = !!choice
-    f.height = (choice ?? host).offsetHeight
+    f.halo = halo
+    // (`on`: what the light is measured on, when that is not the host: a thumb in its track.)
+    f.height = (choice ?? on ?? host).offsetHeight
     // (A surface takes the wide set of values, whatever its own shape.)
-    f.small = choice ? 0 : 1 - smooth(2, 2.4, host.offsetWidth / Math.max(f.height, 1))
+    f.small = choice ? 0 : 1 - smooth(2, 2.4, (on ?? host).offsetWidth / Math.max(f.height, 1))
     const tune = flashTune(f.small)
     f.level = Math.min(Math.max(f.glow.x, 0) + (choice ? tune.select : 1), tune.stack)
     f.hold = tune.hold
@@ -2017,7 +2025,8 @@ function createEngine(): GlassEngine | null {
     const k = Math.max(0.5, v.grow ?? 1)
     const far = clamp(f.spread.x)
     const reach = f.choice ? tune.selectReach + tune.selectSpread * far : tune.reach + tune.spread * far
-    return { x: f.x / k, y: f.y / k, r: f.height * reach, amount: Math.max(0, f.glow.x) * tune.amount, blob: 1 }
+    // (A thumb's light spills past its edge, as an open surface's does: white glass has nothing left to brighten in itself.)
+    return { x: f.x / k, y: f.y / k, r: f.height * reach, amount: Math.max(0, f.glow.x) * tune.amount, blob: 1, halo: f.halo ? { around: 'body', amount: tune.halo } : undefined }
   }
 
   // Pull (PULL): glass a held pointer drags after itself, where the view asks for it (buttons).
@@ -3144,9 +3153,10 @@ function createEngine(): GlassEngine | null {
       gl.deleteTexture(p.front.tex)
     },
     wake,
-    light: (v) => {
+    light: (v, how) => {
       // (Not asked whether it takes presses: a button that has just finished its action takes none, and is the one this is for.)
-      if (v.button === true) flash(v)
+      if (v.button === true || how?.press) flash(v, undefined, undefined, undefined, how?.on, how?.press === true && v.button !== true)
+      else flash(v, undefined, undefined, how?.on ?? hostOf(v) ?? undefined)
     },
     drive: (step) => {
       drivers.add(step)

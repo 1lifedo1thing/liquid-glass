@@ -95,8 +95,9 @@ function Home() {
     const pill = slide.current?.querySelector('[role="slider"]')
     if (pill) {
       // The page is given the time it takes to lean in, however soon the docs are there.
+      // (`under: null`: the slide is not kept in front of the wave, which crosses it as it crosses the page.)
       const work = Promise.all([loaded, new Promise((leaned) => window.setTimeout(leaned, SWEEP.gather))])
-      if (sweepPage({ ...sweepFrom(pill, LANDING_TURN.from), colors: LANDING_TURN.colors, tune: LANDING_TURN.tune, work, change: () => router.navigate(docs) })) return work
+      if (sweepPage({ ...sweepFrom(pill, LANDING_TURN.from), under: null, colors: LANDING_TURN.colors, tune: LANDING_TURN.tune, work, change: () => router.navigate(docs) })) return work
     }
     // No sweep (reduced motion, no WebGL, no view transitions): the check shows for a beat, and the page turns.
     await loaded
