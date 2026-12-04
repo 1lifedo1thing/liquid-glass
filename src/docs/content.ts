@@ -3058,7 +3058,7 @@ export const RELEASES: Release[] = [
   {
     version: '3.0.18',
     date: '2026-12-05',
-    title: t('Search loses its blue ring, the Action Button example is orange, and Toast\'s bottom example sits on the grid.', 'Search mavi halkasını bırakıyor, Action Button örneği turuncu, Toast\'ın alttaki örneği ızgaranın üstünde.'),
+    title: t('Search loses its blue ring, Play answers a press, the Action Button example is orange, and Toast\'s bottom example sits on the grid.', 'Search mavi halkasını bırakıyor, Play basışa karşılık veriyor, Action Button örneği turuncu, Toast\'ın alttaki örneği ızgaranın üstünde.'),
     changes: [
       {
         kind: 'fixed',
@@ -3066,6 +3066,14 @@ export const RELEASES: Release[] = [
         text: t(
           'The field no longer draws a blue ring around itself. The ring 3.0.16 added for the keyboard showed on every press as well, since a text field counts as focused by the keyboard however it was reached; the caret says where focus is, as before.',
           'Alan artık çevresine mavi bir halka çizmiyor. 3.0.16\'nın klavye için eklediği halka her basışta da görünüyordu, çünkü bir metin alanı nasıl gelinirse gelinsin klavyeyle odaklanmış sayılır; odağın nerede olduğunu eskisi gibi imleç söylüyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'button',
+        text: t(
+          'The first example answers a press: Play turns into Pause and back, label and icon each out of a blur. It is also where the Quick switch above it shows: the change takes 250 ms in place of about 400.',
+          'İlk örnek basışa karşılık veriyor: Play, Pause\'a dönüyor ve geri geliyor; etiket de ikon da bulanıklıktan çıkıyor. Üstündeki Hızlı anahtarının etkisi de burada görünüyor: değişim yaklaşık 400 ms yerine 250 ms sürüyor.',
         ),
       },
       {

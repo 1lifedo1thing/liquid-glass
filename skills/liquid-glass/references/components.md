@@ -6,7 +6,8 @@
 
 ```tsx
 import { HugeiconsIcon } from '@hugeicons/react'
-import { PlayIcon } from '@hugeicons/core-free-icons'
+import { PauseIcon, PlayIcon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass'
 
@@ -22,7 +23,10 @@ const fade = (col: number, row: number) => {
 // Clear glass bends whatever sits behind it: here, only a fine grid centred on the glass,
 // on the page's own colour. Watch its lines bend at the rim. The grid is plain DOM: every
 // cell draws its own top and left line, fainter the further it is from the glass.
+// Press it: the label and the icon change, each out of a blur. The button does that for
+// whatever it shows, so all the demo keeps is which of the two it is.
 export default function Demo() {
+  const [playing, setPlaying] = useState(false)
   return (
     <div className="relative isolate flex h-72 w-full max-w-xl items-center justify-center">
       <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
@@ -33,8 +37,14 @@ export default function Demo() {
           </span>
         ))}
       </div>
-      <GlassButton size="xl" tint={0} icon={<HugeiconsIcon icon={PlayIcon} />} iconPosition="start">
-        Play
+      <GlassButton
+        size="xl"
+        tint={0}
+        icon={<HugeiconsIcon icon={playing ? PauseIcon : PlayIcon} />}
+        iconPosition="start"
+        onClick={() => setPlaying((on) => !on)}
+      >
+        {playing ? 'Pause' : 'Play'}
       </GlassButton>
     </div>
   )
