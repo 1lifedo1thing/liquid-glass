@@ -4045,6 +4045,7 @@ const upload = () => new Promise<void>((resolve, reject) => setTimeout(++uploads
 // Each type brings its own icon, and says how the toast is announced: an error interrupts a
 // screen reader, the others wait for a pause. `toast.promise` shows one toast that loads, then
 // turns into the result in place: saved the first time, failed the second, with a way to retry.
+// The stack stands at the bottom of the screen, at its end (`side`, `align`).
 // Behind the buttons, only the Press demo's fine grid on the page's own colour, centred on them:
 // plain DOM, every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
@@ -4075,7 +4076,7 @@ export default function Demo() {
         <GlassButton onClick={() => toast.error('Changes not saved', { description: 'You are offline. Reconnect, then try again.' })}>Error</GlassButton>
         <GlassButton onClick={send}>Promise</GlassButton>
       </div>
-      <GlassToaster toaster={toast} />
+      <GlassToaster toaster={toast} side="bottom" align="end" />
     </div>
   )
 }
@@ -4588,7 +4589,7 @@ function turnTheme(next: 'light' | 'dark', button: Element) {
 | `colors` | `string[] \| null` | `SWEEP.colors (null)` | Four colours of your own (hex), read from the back of the band's wake to its front: deep, vivid, light, pale. `null` is the kit's palette. |
 | `at` | `{ x: number; y: number }` | — | The point of the viewport the page leans in towards, in CSS px. `sweepFrom` gives where the band comes from: the place on that side of the screen in line with the control, or the control's middle for `center`. |
 | `keep` | `Element` | — | The element that was pressed: it is left as it is, live, while the page leans in around it, and takes no press until the turn is over. `sweepFrom` gives the control, or the box around it marked `data-sweep-keep`. |
-| `under` | `Element` | `keep` | What a ring (`center`) comes out from under: the band is drawn around it, and it stays in front until the ring has left it behind. `sweepFrom` gives the control itself. |
+| `under` | `Element \| null` | `keep` | What a ring (`center`) comes out from under: the band is drawn around it, and it stays in front until the ring has left it behind. `sweepFrom` gives the control itself. `null`: nothing is kept clear, and the ring crosses what was pressed too (for clear glass, which would otherwise be a hole in the band). |
 | `span` | `number` | — | How far the lean reaches, in CSS px. Default: the shorter side of the screen. `sweepFrom` stops it short of anything above the control marked `data-sweep-above`. |
 | `above` | `number` | — | A line of the viewport the lean does not reach above, in CSS px from its top: what runs by itself up there (a marquee) is left alone. `sweepFrom` gives the bottom of anything above the control marked `data-sweep-above`. |
 | `look` | `'wave' \| 'band'` | `SWEEP.look (wave)` | What crosses the screen: `wave`, which bends and blurs the page as it passes, or `band`, the band of colour that came before it: a crest in the kit's palette, a front with a wake in your colours (Mono among the sets of the example above). |

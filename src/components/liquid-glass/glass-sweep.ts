@@ -1029,9 +1029,11 @@ export type SweepOptions = {
   keep?: Element
   /**
    * What a ring (`from: 'center'`) comes out from under: the band is drawn around it, not over
-   * it, and it stays in front until the ring has left it behind. Default: `keep`.
+   * it, and it stays in front until the ring has left it behind. Default: `keep`. `null`: nothing
+   * is kept clear of the ring, and it crosses what was pressed as it crosses the page. That is for
+   * glass the page shows through: kept clear, it would be a hole of the page's colour in the band.
    */
-  under?: Element
+  under?: Element | null
   /** How far the lean reaches, as `leanPage` takes it (CSS px; default: the shorter side of the screen). */
   span?: number
   /** A line of the viewport the lean does not reach above (CSS px from its top), as `leanPage` takes it: what runs by itself up there is left alone. */

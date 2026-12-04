@@ -3007,7 +3007,7 @@ function turnTheme(next: 'light' | 'dark', button: Element) {
           { name: 'colors', type: 'string[] | null', default: 'SWEEP.colors (null)', description: t('Four colours of your own (hex), read from the back of the band\'s wake to its front: deep, vivid, light, pale. `null` is the kit\'s palette.', 'Kendi dört rengin (hex); bandın izinin gerisinden önüne doğru okunur: koyu, canlı, açık, soluk. `null` kitin paletidir.') },
           { name: 'at', type: '{ x: number; y: number }', description: t('The point of the viewport the page leans in towards, in CSS px. `sweepFrom` gives where the band comes from: the place on that side of the screen in line with the control, or the control\'s middle for `center`.', 'Sayfanın bükülerek yöneldiği nokta, görünüm alanında, CSS px. `sweepFrom` bandın geldiği yeri verir: ekranın o kenarında kontrolle aynı hizadaki yer, `center` için kontrolün ortası.') },
           { name: 'keep', type: 'Element', description: t('The element that was pressed: it is left as it is, live, while the page leans in around it, and takes no press until the turn is over. `sweepFrom` gives the control, or the box around it marked `data-sweep-keep`.', 'Basılan eleman: sayfa etrafında bükülürken olduğu gibi, canlı bırakılır ve dönüş bitene kadar basış almaz. `sweepFrom` kontrolü ya da çevresindeki `data-sweep-keep` ile işaretli kutuyu verir.') },
-          { name: 'under', type: 'Element', default: 'keep', description: t('What a ring (`center`) comes out from under: the band is drawn around it, and it stays in front until the ring has left it behind. `sweepFrom` gives the control itself.', 'Bir halkanın (`center`) altından çıktığı şey: bant onun çevresine çizilir ve halka onu geride bırakana kadar önde kalır. `sweepFrom` kontrolün kendisini verir.') },
+          { name: 'under', type: 'Element | null', default: 'keep', description: t('What a ring (`center`) comes out from under: the band is drawn around it, and it stays in front until the ring has left it behind. `sweepFrom` gives the control itself. `null`: nothing is kept clear, and the ring crosses what was pressed too (for clear glass, which would otherwise be a hole in the band).', 'Bir halkanın (`center`) altından çıktığı şey: bant onun çevresine çizilir ve halka onu geride bırakana kadar önde kalır. `sweepFrom` kontrolün kendisini verir. `null`: hiçbir şey açıkta bırakılmaz, halka basılan şeyin üstünden de geçer (berrak cam için; yoksa bantta bir boşluk olarak kalırdı).') },
           { name: 'span', type: 'number', description: t('How far the lean reaches, in CSS px. Default: the shorter side of the screen. `sweepFrom` stops it short of anything above the control marked `data-sweep-above`.', 'Bükülmenin ne kadar uzağa vardığı, CSS px. Varsayılan: ekranın kısa kenarı. `sweepFrom` onu, kontrolün üstünde `data-sweep-above` ile işaretli şeylere varmadan durdurur.') },
           { name: 'above', type: 'number', description: t('A line of the viewport the lean does not reach above, in CSS px from its top: what runs by itself up there (a marquee) is left alone. `sweepFrom` gives the bottom of anything above the control marked `data-sweep-above`.', 'Bükülmenin üstüne çıkmadığı çizgi, görünüm alanının tepesinden CSS px: orada kendi kendine hareket eden şey (kayan bir yazı) olduğu gibi bırakılır. `sweepFrom`, kontrolün üstünde `data-sweep-above` ile işaretli şeylerin alt kenarını verir.') },
           { name: 'look', type: "'wave' | 'band'", default: 'SWEEP.look (wave)', description: t('What crosses the screen: `wave`, which bends and blurs the page as it passes, or `band`, the band of colour that came before it: a crest in the kit\'s palette, a front with a wake in your colours (Mono among the sets of the example above).', 'Ekrandan ne geçeceği: geçerken sayfayı büken ve bulandıran `wave`, ya da ondan önceki renk bandı `band`: kitin paletinde bir tepe, kendi renklerinde ardında iz bırakan bir cephe (yukarıdaki örneğin takımları arasında Mono da var).') },
@@ -3073,6 +3073,22 @@ export const RELEASES: Release[] = [
         text: t(
           'The button of the first example is clear glass with no tint, in place of a filled one: the page shows through it, and the orange is left to the band it sends across the page.',
           'İlk örneğin butonu artık dolu değil, tintsiz berrak cam: sayfa içinden görünüyor, turuncu da sayfadan geçirdiği banda kalıyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'action-button',
+        text: t(
+          'A clear Action Button with `sweep` and `from: \'center\'` no longer stays a pill of the page\'s colour in the middle of the band: the ring crosses clear glass as it crosses the page, so its colour shows in the button too. A filled button is kept in front of the ring, as before. `sweepPage` takes `under: null` for the same.',
+          '`sweep` ve `from: \'center\'` verilmiş berrak bir Action Button artık bandın ortasında sayfa renginde bir hap olarak kalmıyor: halka berrak camın üstünden de sayfanın üstünden geçtiği gibi geçiyor, rengi butonda da görünüyor. Dolu bir buton eskisi gibi halkanın önünde kalıyor. Aynısı için `sweepPage` `under: null` alıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'The Types and promises example sends its toasts to the bottom of the screen, at its end.',
+          'Türler ve promise\'ler örneği bildirimlerini ekranın altına, sonuna gönderiyor.',
         ),
       },
       {
