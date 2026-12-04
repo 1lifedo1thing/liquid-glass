@@ -86,7 +86,7 @@ import { GlassButton } from '@/components/liquid-glass'
 function Row({ prop, children }: { prop: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
-      <code className="w-20 shrink-0 font-mono text-xs text-neutral-500 dark:text-neutral-400">{prop}</code>
+      <code className="w-20 shrink-0 font-mono text-xs text-neutral-600 dark:text-neutral-400">{prop}</code>
       <div className="relative isolate flex flex-wrap items-center gap-2.5">{children}</div>
     </div>
   )
@@ -226,7 +226,7 @@ export default function Demo() {
     <div className="flex flex-col items-center gap-6 text-center">
       <div>
         <p className="text-3xl font-semibold tracking-tight text-neutral-900 dark:text-white">Free and open source</p>
-        <p className="mt-2 text-base text-neutral-500 dark:text-neutral-400">MIT licensed. Copy the files, they are yours.</p>
+        <p className="mt-2 text-base text-neutral-600 dark:text-neutral-400">MIT licensed. Copy the files, they are yours.</p>
       </div>
       <GlassButton asChild material="tinted" size="lg" icon={<HugeiconsIcon icon={ArrowUpRight01Icon} />} className="bg-violet-600 text-white">
         <a href="https://github.com/bilalgursen/liquid-glass" target="_blank" rel="noreferrer">
@@ -392,7 +392,7 @@ import { GlassActionButton } from '@/components/liquid-glass'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-// The kit's band in orange: from a deep red-orange to amber.
+// The kit's band in orange: from a deep red-orange to amber. The button wears the middle of it.
 const ORANGE = {
   a: [0.52, 0.24, 0.05],
   b: [0.05, 0.12, 0.04],
@@ -416,7 +416,7 @@ export default function Demo() {
         resetKey={run}
         size="lg"
         material="tinted"
-        className="bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+        className="bg-[#ef6e17] text-neutral-950"
         pendingLabel="Deploying"
         successLabel="Deployed"
         onAction={() => wait(1400)}
@@ -427,7 +427,7 @@ export default function Demo() {
       <button
         type="button"
         onClick={() => setRun((n) => n + 1)}
-        className="flex cursor-pointer items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+        className="flex cursor-pointer items-center gap-1.5 text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
       >
         <HugeiconsIcon icon={RotateCcwIcon} className="size-3.5" />
         Start over
@@ -474,7 +474,7 @@ import { GlassActionButton } from '@/components/liquid-glass'
 - **Press.** The droplet stretches back on a gooey bridge and melts into the body.
 - **Pending.** One body; the label morphs to `pendingLabel` and a spinner turns where the arrow was, until the promise from `onAction` settles.
 - **Success.** Still one body: `successLabel` and a check that draws itself in. As it lands the glass swells, as if hovered and pressed at the same time, and stretches the label and the check with it; it lets go a moment after the label is in. It stays merged, unless you set `resetAfter`.
-- **Error.** If `onAction` throws, the droplet splits off again and `onActionError` gets the error.
+- **Error.** If `onAction` throws, the droplet splits off again, `errorLabel` takes the label's place until the next press and `onActionError` gets the error.
 - **Start over.** Change `resetKey` and the droplet splits off again from any state. Don't remount the button with `key`: that snaps it back.
 
 ## Examples
@@ -490,7 +490,8 @@ import { GlassActionButton } from '@/components/liquid-glass'
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 // Left: `resetAfter` splits the droplet off again after a success.
-// Right: a rejected action splits it off at once, and `onActionError` gets the error.
+// Right: a rejected action splits it off at once, `errorLabel` says so until the next press,
+// and `onActionError` gets the error.
 export default function Demo() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-5">
@@ -511,6 +512,7 @@ export default function Demo() {
         material="tinted"
         className="bg-rose-600 text-white"
         pendingLabel="Sending"
+        errorLabel="Not sent, retry"
         onAction={() => wait(900).then(() => Promise.reject(new Error('Offline')))}
         onActionError={(error) => console.warn(error)}
       >
@@ -553,6 +555,7 @@ This is Sweep (`sweepPage` of `glass-sweep.ts`), called from the button: `onActi
 | `onActionError` | `(error) => void` | — | Called when `onAction` throws; the button returns to idle. |
 | `pendingLabel` | `ReactNode` | `children` | Label while `onAction` runs. |
 | `successLabel` | `ReactNode` | `children` | Label after it succeeds. |
+| `errorLabel` | `ReactNode` | `children` | Replaces the idle label after a failure, until the next press. Say what went wrong and that a press tries again. |
 | `resetAfter` | `number` | `0` | Milliseconds before splitting off again after a success. `0` stays merged. |
 | `resetKey` | `unknown` | — | Change it to return to idle: the droplet splits off again. A running action's result is dropped. |
 | `icon` | `ReactNode` | `arrow` | The droplet's idle icon. |
@@ -576,28 +579,37 @@ Source: https://liquidglass.onemorethink.dev/docs/action-button
 
 ```tsx
 import NumberFlow from '@number-flow/react'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 
 import { GlassTabs } from '@/components/liquid-glass'
 
 const distance = { day: 8.4, week: 52.1, month: 214, year: 2480 }
 
+// On a phone under 360px the four large segments are wider than the screen: the small ones fit.
+const NARROW = '(max-width: 359px)'
+const watchNarrow = (change: () => void) => {
+  const query = matchMedia(NARROW)
+  query.addEventListener('change', change)
+  return () => query.removeEventListener('change', change)
+}
+
 // Click or drag: the selection slides as a lens that bends the labels it passes.
 // The figure rolls to its new value with NumberFlow (`@number-flow/react`).
 export default function Demo() {
   const [range, setRange] = useState<keyof typeof distance>('week')
+  const narrow = useSyncExternalStore(watchNarrow, () => matchMedia(NARROW).matches, () => false)
   return (
     <div className="flex flex-col items-center gap-8">
       <div className="text-center">
         <p className="text-6xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-white">
           <NumberFlow value={distance[range]} locales="en-US" />
-          <span className="ml-1.5 text-2xl font-medium text-neutral-400 dark:text-neutral-500">km</span>
+          <span className="ml-1.5 text-2xl font-medium text-neutral-500">km</span>
         </p>
-        <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">Distance this {range}</p>
+        <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Distance this {range}</p>
       </div>
       <GlassTabs
         aria-label="Range"
-        size="lg"
+        size={narrow ? 'sm' : 'lg'}
         value={range}
         onValueChange={setRange}
         options={[
@@ -728,7 +740,7 @@ export default function Demo() {
         <p className="text-6xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-white">
           <NumberFlow value={plans[plan].price} locales="en-US" format={usd} />
         </p>
-        <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">{plans[plan].note}</p>
+        <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{plans[plan].note}</p>
       </div>
       <div role="radiogroup" aria-label="Billing" className="relative isolate inline-flex gap-1 rounded-2xl bg-neutral-900 p-1.5">
         <GlassLens value={plan} />
@@ -889,7 +901,7 @@ export default function Demo() {
           <GlassBadge className={swatch.badge} dotColor={swatch.dot}>
             {swatch.label}
           </GlassBadge>
-          <code className="text-xs text-neutral-500 dark:text-neutral-400">{swatch.badge.split(' ')[0]}</code>
+          <code className="text-xs text-neutral-600 dark:text-neutral-400">{swatch.badge.split(' ')[0]}</code>
         </div>
       ))}
     </div>
@@ -918,7 +930,7 @@ export default function Demo() {
       </div>
       <div className="mt-4 flex items-baseline justify-between gap-4 px-1">
         <p className="text-[17px] font-semibold tracking-tight text-neutral-900 dark:text-white">Night Drive LP</p>
-        <p className="text-[15px] text-neutral-500 tabular-nums dark:text-neutral-400">
+        <p className="text-[15px] text-neutral-600 tabular-nums dark:text-neutral-400">
           <s>$26</s> <span className="font-semibold text-neutral-900 dark:text-white">$18</span>
         </p>
       </div>
@@ -1092,7 +1104,7 @@ export default function Demo() {
     <div className="@container w-full max-w-2xl">
       <div className="flex flex-col items-center gap-8 @lg:flex-row @lg:justify-between">
         <div className="flex flex-col items-center @lg:items-start">
-          <p className="flex items-center gap-2 text-lg text-neutral-500 dark:text-neutral-400">
+          <p className="flex items-center gap-2 text-lg text-neutral-600 dark:text-neutral-400">
             <HugeiconsIcon icon={AlarmClockIcon} className="size-5" />
             <span>
               <span className="font-light">Time to</span> <span className="font-display">wake up</span>
@@ -4061,7 +4073,7 @@ export default function Demo() {
         <GlassButton onClick={() => toast.success('Changes saved')}>Success</GlassButton>
         <GlassButton onClick={() => toast.info('A new version is ready', { description: 'Reload the page to use it.' })}>Info</GlassButton>
         <GlassButton onClick={() => toast.warning('Storage is almost full')}>Warning</GlassButton>
-        <GlassButton onClick={() => toast.error('Could not save changes', { description: 'You are offline.' })}>Error</GlassButton>
+        <GlassButton onClick={() => toast.error('Changes not saved', { description: 'You are offline. Reconnect, then try again.' })}>Error</GlassButton>
         <GlassButton onClick={send}>Promise</GlassButton>
       </div>
       <GlassToaster toaster={toast} />
@@ -4100,6 +4112,15 @@ import { createToaster, GlassToast, GlassToastAction, GlassToastDescription, Gla
 
 type Sender = { initials: string; color: string }
 
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
 const MESSAGES = [
   { title: 'Hollis Grant', description: 'Can you review the draft before noon?', data: { initials: 'HG', color: '#2563eb' } },
   { title: 'Inès Moreau', description: 'The invoice went out this morning.', data: { initials: 'IM', color: '#db2777' } },
@@ -4110,7 +4131,8 @@ const MESSAGES = [
 // comes in `data`. Here every message carries its sender, drawn as a disc of flat colour before
 // the text, and the stack stands at the bottom of the screen, in the middle: the page leans in
 // towards it there. Swipe a message down to dismiss it.
-// The backdrop is the demo's own: three flat fields of colour for the button to bend.
+// Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
   const [toast] = useState(() => createToaster({ duration: 8000 }))
   const [replied, setReplied] = useState('')
@@ -4122,13 +4144,19 @@ export default function Demo() {
     toast({ ...message, action: { label: 'Reply', onAction: () => setReplied(message.title) } })
   }
   return (
-    <div className="relative isolate flex h-[22rem] w-full max-w-xl flex-col items-center justify-center gap-4 overflow-hidden rounded-3xl bg-[#fde68a]">
-      <div aria-hidden className="absolute -top-16 -left-10 -z-10 size-64 rounded-full bg-[#f97316]" />
-      <div aria-hidden className="absolute -right-14 -bottom-20 -z-10 size-72 rounded-full bg-[#7c3aed]" />
+    <div className="relative isolate flex h-[22rem] w-full max-w-xl flex-col items-center justify-center gap-4">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
       <GlassButton size="lg" icon={<HugeiconsIcon icon={Mail01Icon} />} iconPosition="start" onClick={receive}>
         New message
       </GlassButton>
-      <p aria-live="polite" className="h-5 text-sm font-medium text-neutral-900">
+      <p aria-live="polite" className="h-5 text-sm text-neutral-500 dark:text-neutral-400">
         {replied && `Replying to ${replied}`}
       </p>
       <GlassToaster toaster={toast} side="bottom" align="center" aria-label="Messages">
@@ -4273,7 +4301,7 @@ export default function Demo() {
         resetKey={order}
         size="lg"
         material="tinted"
-        className="bg-neutral-900 text-white transition-colors duration-300 data-[state=success]:bg-[#30d158] dark:bg-white dark:text-neutral-900 dark:data-[state=success]:bg-[#30d158] dark:data-[state=success]:text-white"
+        className="bg-neutral-900 text-white transition-colors duration-300 data-[state=success]:bg-[#30d158] data-[state=success]:text-neutral-950 dark:bg-white dark:text-neutral-900 dark:data-[state=success]:bg-[#30d158] dark:data-[state=success]:text-neutral-950"
         pendingLabel="Paying"
         successLabel="Paid"
         onAction={() => new Promise((done) => setTimeout(done, 600))}
@@ -4282,7 +4310,7 @@ export default function Demo() {
       >
         Pay now
       </GlassActionButton>
-      <p className="h-10 text-sm text-neutral-500 dark:text-neutral-400">
+      <p className="h-10 text-sm text-neutral-600 dark:text-neutral-400">
         {paid ? (
           <button
             type="button"
@@ -4448,7 +4476,7 @@ export default function Demo() {
                 type="button"
                 aria-pressed={on}
                 onClick={() => setColors(set.colors)}
-                className={`h-7 rounded-full px-3 text-xs font-medium transition-colors ${on ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900' : 'bg-black/[0.05] text-neutral-500 hover:text-neutral-900 dark:bg-white/[0.08] dark:text-neutral-400 dark:hover:text-white'}`}
+                className={`h-7 rounded-full px-3 text-xs font-medium transition-colors ${on ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900' : 'bg-black/[0.05] text-neutral-600 hover:text-neutral-900 dark:bg-white/[0.08] dark:text-neutral-400 dark:hover:text-white'}`}
               >
                 {set.name}
               </button>
@@ -4474,7 +4502,7 @@ export default function Demo() {
       </GlassButton>
       <div className="flex flex-col items-center gap-3 px-4 pt-6 text-center">
         <p className="text-sm font-medium">{turned ? 'Page two' : 'Page one'}</p>
-        <code className="max-w-full font-mono text-xs break-words text-neutral-500 dark:text-neutral-400">
+        <code className="max-w-full font-mono text-xs break-words text-neutral-600 dark:text-neutral-400">
           sweepPage({'{'} ...sweepFrom(button, '{from}'), look: '{look}', colors: {colors ? `['${colors.join("', '")}']` : 'null'}, work, change {'}'})
         </code>
       </div>

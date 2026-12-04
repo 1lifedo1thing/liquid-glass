@@ -100,7 +100,7 @@ export default function Demo() {
                 type="button"
                 aria-pressed={on}
                 onClick={() => setColors(set.colors)}
-                className={`h-7 rounded-full px-3 text-xs font-medium transition-colors ${on ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900' : 'bg-black/[0.05] text-neutral-500 hover:text-neutral-900 dark:bg-white/[0.08] dark:text-neutral-400 dark:hover:text-white'}`}
+                className={`h-7 rounded-full px-3 text-xs font-medium transition-colors ${on ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900' : 'bg-black/[0.05] text-neutral-600 hover:text-neutral-900 dark:bg-white/[0.08] dark:text-neutral-400 dark:hover:text-white'}`}
               >
                 {set.name}
               </button>
@@ -126,7 +126,7 @@ export default function Demo() {
       </GlassButton>
       <div className="flex flex-col items-center gap-3 px-4 pt-6 text-center">
         <p className="text-sm font-medium">{turned ? 'Page two' : 'Page one'}</p>
-        <code className="max-w-full font-mono text-xs break-words text-neutral-500 dark:text-neutral-400">
+        <code className="max-w-full font-mono text-xs break-words text-neutral-600 dark:text-neutral-400">
           sweepPage({'{'} ...sweepFrom(button, '{from}'), look: '{look}', colors: {colors ? `['${colors.join("', '")}']` : 'null'}, work, change {'}'})
         </code>
       </div>

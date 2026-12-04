@@ -102,7 +102,7 @@ export function ComponentNews({ slug, locale }: { slug: string; locale: Locale }
       <ol className="flex flex-col gap-2.5 border-t border-border px-3 py-3">
         {/* The newest change heads the list on phones, where the summary hides its text. */}
         {news.slice(0, 6).map((n, i) => (
-          <li key={i} className={`grid grid-cols-[64px_1fr] items-baseline gap-3 text-ui ${i === 0 ? 'sm:hidden' : ''}`}>
+          <li key={i} className={`grid grid-cols-[64px_minmax(0,1fr)] items-baseline gap-3 text-ui ${i === 0 ? 'sm:hidden' : ''}`}>
             <Link to="/{-$locale}/changelog" params={p} hash={`v${n.version}`} className="font-mono text-caption text-muted-foreground transition-colors hover:text-foreground">
               v{n.version}
             </Link>

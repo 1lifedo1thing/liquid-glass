@@ -9,7 +9,7 @@ import { GlassButton } from '@/components/liquid-glass'
 function Row({ prop, children }: { prop: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
-      <code className="w-20 shrink-0 font-mono text-xs text-neutral-500 dark:text-neutral-400">{prop}</code>
+      <code className="w-20 shrink-0 font-mono text-xs text-neutral-600 dark:text-neutral-400">{prop}</code>
       <div className="relative isolate flex flex-wrap items-center gap-2.5">{children}</div>
     </div>
   )

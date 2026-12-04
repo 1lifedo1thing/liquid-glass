@@ -6,7 +6,7 @@ import { GlassActionButton } from '@/components/liquid-glass'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-// The kit's band in orange: from a deep red-orange to amber.
+// The kit's band in orange: from a deep red-orange to amber. The button wears the middle of it.
 const ORANGE = {
   a: [0.52, 0.24, 0.05],
   b: [0.05, 0.12, 0.04],
@@ -30,7 +30,7 @@ export default function Demo() {
         resetKey={run}
         size="lg"
         material="tinted"
-        className="bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+        className="bg-[#ef6e17] text-neutral-950"
         pendingLabel="Deploying"
         successLabel="Deployed"
         onAction={() => wait(1400)}
@@ -41,7 +41,7 @@ export default function Demo() {
       <button
         type="button"
         onClick={() => setRun((n) => n + 1)}
-        className="flex cursor-pointer items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+        className="flex cursor-pointer items-center gap-1.5 text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
       >
         <HugeiconsIcon icon={RotateCcwIcon} className="size-3.5" />
         Start over

@@ -18,7 +18,7 @@ export function Inline({ text }: { text: string }) {
     <>
       {parts.map((p, i) =>
         p.startsWith('`') ? (
-          <code key={i} className="rounded-[5px] border border-border bg-muted px-1 py-px font-mono text-[0.86em] text-foreground">
+          <code key={i} className="rounded-[5px] border border-border bg-muted px-1 py-px font-mono wrap-anywhere text-[0.86em] text-foreground">
             {p.slice(1, -1)}
           </code>
         ) : p.startsWith('**') ? (

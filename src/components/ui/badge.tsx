@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 
 // shadcn/ui Badge for the site's pills: the release kinds (New, Improved, Fixed, Removed) on a
 // 13% wash of their own colour, quiet outlines for versions and facts, and one solid pill.
-// Every kind colour clears 4.5:1 on its wash (styles.css).
+// Every kind colour clears 4.5:1 on its wash, over the page and over the muted surface of a hovered or current row (styles.css).
 const badgeVariants = cva(
   'inline-flex w-fit shrink-0 items-center justify-center gap-1.5 rounded-full font-medium whitespace-nowrap [&>svg]:pointer-events-none [&>svg]:size-3',
   {
