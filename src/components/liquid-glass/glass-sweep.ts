@@ -109,7 +109,10 @@ import { WaveRenderer, type DotBuffer } from './glass-wave-renderer'
  * done (1 is as far as a slide pulls the page at most; up to 2 is further in), `sink` how far what
  * was pressed goes in with the page once its sweep has begun (0: it is left as it is, the page
  * leaning in around it; 1: it shrinks towards the point as the page beside it does; a slide's pull
- * before the sweep is never touched), and `peek` how far
+ * before the sweep is never touched), `beat` how long the blow waits once the work is done (ms; 0:
+ * it lands at once): what was pressed shows its success in that time, its swell and its light, and
+ * the blow lands as the light fades (the page takes that much longer to lean in, so it never stands
+ * still), and `peek` how far
  * along its travel the band waits. The blow lands as the band leaves: a crest runs out of the
  * slide through the old page, `ripple` strong (0: none; 1: a toast's own) and `rippleRun` ms to
  * the end of the lean's field. The band: `tight` is how narrow it is (higher is narrower), `curve` how far its ends
@@ -171,6 +174,7 @@ export const SWEEP = {
   hold: 1.35,
   strike: 1.8,
   sink: 0,
+  beat: 0,
   snap: 700,
   ripple: 1,
   rippleRun: 900,
@@ -646,6 +650,8 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
   const leanFrom = held?.gather ?? 0
   const hazeFrom = held?.haze ?? 0
   const sunk = sinking(keep, point, S.sink, leanFrom)
+  /** The work is done: the blow waits a beat (`SWEEP.beat`), for the success to show on what was pressed. */
+  const after = () => (S.beat > 0 ? wait(S.beat) : undefined)
 
   // The wave of this turn. His goes up from the bottom or across from the left: from the top or
   // the right it is that one in a mirror (see `take` and the canvas's transform).
@@ -855,7 +861,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
     giveBack()
   }
   // (The page is given the time it takes to lean in, however soon the work is done.)
-  Promise.all([work, wait(S.gather)]).then(
+  Promise.all([work, wait(S.gather)]).then(after).then(
     () => {
       readyAt = performance.now()
       snapFrom = now.gather
@@ -873,7 +879,8 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
     const time = performance.now()
     let { gather, haze } = now
     if (phase === 'waiting' || phase === 'snap') {
-      const pull = clamp((time - began) / S.gather)
+      // (Over the beat as well: the page must not stand still while the blow waits.)
+      const pull = clamp((time - began) / (S.gather + S.beat))
       // The page goes on leaning in after the slide has ended, from where the slide left it on
       // to `hold`, faster as it goes; a slide that took it further keeps it there.
       gather = leanFrom + Math.max(0, S.hold - leanFrom) * ease(pull) * pull
@@ -1132,6 +1139,8 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
   const leanFrom = held?.gather ?? 0
   const hazeFrom = held?.haze ?? 0
   const sunk = sinking(keep, point, S.sink, leanFrom)
+  /** The work is done: the blow waits a beat (`SWEEP.beat`), for the success to show on what was pressed. */
+  const after = () => (S.beat > 0 ? wait(S.beat) : undefined)
 
   // Where the band comes from. A band is measured along the side it crosses (top and bottom: the
   // screen's height, left and right: its width), a ring in screen heights out from the point.
@@ -1392,7 +1401,7 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
     }
   }
   // (The page is given the time it takes to lean in, however soon the work is done.)
-  Promise.all([work, wait(S.gather)]).then(
+  Promise.all([work, wait(S.gather)]).then(after).then(
     () => {
       readyAt = performance.now()
       snapFrom = now.gather
@@ -1409,7 +1418,8 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
     /** The crest that leaves the slide: how far out it is, as a share of the lean's field, and how strong. */
     let crest = { along: 0, ring: 0 }
     if (phase === 'waiting' || phase === 'snap') {
-      const pull = clamp((time - began) / S.gather)
+      // (Over the beat as well: the page must not stand still while the blow waits.)
+      const pull = clamp((time - began) / (S.gather + S.beat))
       // The page goes on leaning in after the slide has ended, from where the slide left it on
       // to `hold`, faster as it goes; a slide that took it further keeps it there.
       gather = leanFrom + Math.max(0, S.hold - leanFrom) * ease(pull) * pull
