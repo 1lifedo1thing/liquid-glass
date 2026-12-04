@@ -1533,7 +1533,7 @@ export default function Demo() {
 npx shadcn@latest add https://liquidglass.onemorethink.dev/r/slider.json
 ```
 
-> Slider, Switch and Checkbox are drawn by their own renderer, which needs `three`, and take their behaviour (keyboard, the label, the input a form reads) from UI SDK: `@ui-sdk/core` and `@ui-sdk/react`. The install command adds all three; UI SDK is in beta, so it is added at the exact version this was built on.
+> Slider, Switch and Checkbox are drawn by their own renderer, in plain WebGL2 with no graphics library, and take their behaviour (keyboard, the label, the input a form reads) from UI SDK: `@ui-sdk/core` and `@ui-sdk/react`. The install command adds both; UI SDK is in beta, so it is added at the exact version this was built on.
 
 ## Usage
 
@@ -1635,7 +1635,7 @@ const [on, setOn] = useState(false)
 <Switch label="Notifications" description="Banners and sounds" checked={on} onChange={setOn} />
 ```
 
-Tap to flip, or hold the knob and drag it across. Needs `three` and UI SDK, like Slider.
+Tap to flip, or hold the knob and drag it across. Needs UI SDK, like Slider.
 
 ## Examples
 
@@ -1728,7 +1728,7 @@ const [remember, setRemember] = useState(true)
 <Checkbox label="Remember this device" checked={remember} onChange={setRemember} />
 ```
 
-The glass cap is there at rest, not only while pressed. Needs `three` and UI SDK, like Slider.
+The glass cap is there at rest, not only while pressed. Needs UI SDK, like Slider.
 
 ## Examples
 
