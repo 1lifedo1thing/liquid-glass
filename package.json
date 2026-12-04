@@ -11,7 +11,8 @@
     "build": "vite build && node scripts/verify-static-build.mjs",
     "preview": "vite preview",
     "perf:sweep": "node perf/sweep/check.mjs",
-    "perf:tiles": "node perf/tiles/after.mjs"
+    "perf:tiles": "node perf/tiles/after.mjs",
+    "perf:theme": "node perf/sweep/theme-all.mjs"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.4.0",

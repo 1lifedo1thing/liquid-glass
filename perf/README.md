@@ -47,7 +47,13 @@ It runs the parts below in turn and writes everything to a folder (`--dir`, defa
   difference, where), against the noise of more recordings of the same old code (a pixel of new is
   a change only outside what they all show there); and the order. Hairlines (borders, the Press
   tile's grid) can rasterize a little differently from one recording of the same code to the next:
-  record old three or four times before calling such a difference a change.
+  record old three or four times before calling such a difference a change. With new recorded
+  more than once too, `--old <dir,dir,…> --new <dir,dir,…>` counts a pixel or a frame's order only
+  where every recording of old agrees and every one of new agrees (what `check.mjs` runs, two of
+  each); with recordings of one build on both sides it gives the floor of that test. On the landing
+  page the slide's glass takes its pictures again after a turn on a frame that moves from one
+  recording to the next, and the band ends exactly 2700 ms after it began, which the clock puts on
+  frame 162 or 163 of it by rounding: take four a side there.
 - `pairs.mjs`: two or more recordings of the old code and two or more of the new, every one against
   every other, frame by frame (`--box` for a part of the screen, `--from` / `--to` for some frames).
   A frame where the old ones agree, the new ones agree and the two differ is a change in the look;
@@ -145,3 +151,46 @@ pnpm perf:tiles --url http://127.0.0.1:5206 --vs http://127.0.0.1:5205 --rounds 
 - `look.mjs`: each tile captured once its demo is shown (opened by the slide, or `--server`), and
   `--compare <old>,<old again>,… <new>,<new again>,…` tile by tile against the noise between
   captures of the same code (take three a side; the wall clock is stilled for the demos that show it).
+
+## The theme switch
+
+`--scenario theme` presses the header's theme button in place of the slide (`sweep/theme.mjs`):
+`turnTheme` in src/site/theme.ts, which turns the theme behind glimm's band (`sweepPage` with
+`look: 'band'`). `--page` is where (`/`, `/docs`, `/docs/button` …), `--desktop` a laptop in place of
+the phone (1440 × 900 at 2, a mouse, nothing slowed: `DESKTOP` in `lib/cdp.mjs`). A finger taps the
+button; a mouse comes onto it, rests 300 ms and clicks. The first press also fetches the kit (the
+hand reaching for the button fetches it, as on the site), and is counted apart from the presses
+after it (`--repeats`, 2 by default in `check.mjs`: back, and on again with the kit there). The
+windows: `pull` is the press (from the hand reaching for the button to the lift), `wait` the lean,
+`burst` the swap, `run` the band, `end` the end of the view transition and `after` the second after
+the band has gone.
+
+```bash
+pnpm perf:sweep --old http://127.0.0.1:5208 --new http://127.0.0.1:5207 --prod --scenario theme --page /docs
+```
+
+Every page and profile it was measured on (`/`, `/docs`, `/docs/button`, on the phone and on the
+laptop), one `check.mjs` each, in folders of their own (`--pages`, `--profiles`, `--no-frames`):
+
+```bash
+pnpm perf:theme --old http://127.0.0.1:5208 --new http://127.0.0.1:5207 --prod
+```
+
+`frames.mjs` records it the same way (`--scenario theme --page … [--desktop]`): the kit is fetched
+before the clock stands still, and the button is clicked on frame 2. `probe.js` also notes which
+canvas waited on its shader (`links`: a program the GPU had not finished compiling holds the page
+until it has), and `switches.mjs` has the theme turn's suspects (`freeze`, `mark`, `fonts`).
+
+## The picture of the page
+
+`sweep/snapshot.mjs` checks that a change to `dom-snapshot.ts` leaves the picture every glass bends
+the same, pixel for pixel, on pages in both languages: each page opened fresh, old and new in turn
+(`--samples`, 2 each by default), the build's own `drawDom` painting the top 4000 CSS px of the page
+at once and again once the fonts that first picture asked for have come, and the screen after
+both. Old against new counts only where every recording of each build agrees with the others. It
+also lists the font files the first picture asked for.
+
+```bash
+node perf/sweep/snapshot.mjs --old http://127.0.0.1:5208 --new http://127.0.0.1:5207 --samples 3
+node perf/sweep/snapshot.mjs --old <url> --new <url> --desktop --pages /tr/docs/button,/tr/changelog
+```

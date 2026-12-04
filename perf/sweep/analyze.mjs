@@ -17,12 +17,15 @@ const markOf = (dump, name, after = -Infinity) => dump.marks.find((m) => m.name 
  * turn (the lean while the work runs, then the blow). burst: the turn (the page's picture, the
  * transition, the new page) to a quarter of a second into the wave. run: the rest of the wave.
  * end: the frames around the end of the view transition, which comes while the wave still runs
- * (the browser lets go of its pictures of the pages, and the sweep takes off its marks).
+ * (the browser lets go of its pictures of the pages, and the sweep takes off its marks). after: the
+ * second after the wave (or the band) has gone, where the glass takes the pictures it put off.
+ * For the theme switch, `pull` is the press: from the hand reaching for the button to the lift.
  */
 export function windowsOf(dump) {
-  const start = markOf(dump, 'touchstart') ?? dump.frames[0]?.ts ?? 0
-  const lift = markOf(dump, 'touchend', start) ?? start
-  const turn = markOf(dump, 'turn', lift) ?? markOf(dump, 'sweep-on', lift) ?? lift
+  const start = startOf(dump) ?? dump.frames[0]?.ts ?? 0
+  const lift = markOf(dump, 'touchend', start) ?? markOf(dump, 'pointerup', start) ?? start
+  // (The view transition's start, where the page is not marked: the `mark` switch.)
+  const turn = markOf(dump, 'turn', lift) ?? markOf(dump, 'sweep-on', lift) ?? markOf(dump, 'vt-start', lift) ?? lift
   const ready = markOf(dump, 'vt-ready', turn) ?? markOf(dump, 'vt-skipped', turn) ?? turn
   const out = markOf(dump, 'wave-out', turn) ?? dump.frames.at(-1)?.ts ?? ready
   const end = markOf(dump, 'vt-end', ready) ?? markOf(dump, 'sweep-off', ready) ?? out
@@ -32,6 +35,7 @@ export function windowsOf(dump) {
     burst: [turn, ready + 250],
     run: [ready + 250, out],
     end: [end - 20, end + 300],
+    after: [out, out + 1000],
     all: [start, out + 300],
   }
 }
@@ -90,9 +94,12 @@ export function statsOf(dump, [from, to], vsync) {
   return s
 }
 
+/** Where a trigger starts: the hand reaching for the control (`reach`, the theme switch), or the finger or the mouse coming down. */
+const startOf = (dump) => markOf(dump, 'reach') ?? markOf(dump, 'touchstart') ?? markOf(dump, 'pointerdown')
+
 /** The page's refresh interval: the median gap between frames before the finger came down. */
 export function vsyncOf(dump) {
-  const start = markOf(dump, 'touchstart') ?? Infinity
+  const start = startOf(dump) ?? Infinity
   const gaps = dump.frames.filter((f) => f.ts + f.gap < start).map((f) => f.gap)
   return median(gaps) || 1000 / 60
 }
@@ -124,6 +131,7 @@ export function analyze(dump) {
     .sort((a, b) => b.ms - a.ms)
     .slice(0, 6)
     .map((l) => ({ at: Math.round(l.t - win.burst[0]), ms: Math.round(l.ms), render: Math.round(l.render), style: Math.round(l.style), scripts: l.scripts.filter((s) => s.ms >= 5).slice(0, 6) }))
+  out.links = (dump.links ?? []).filter((l) => l.t >= win.all[0] && l.t < win.all[1]).map((l) => ({ at: Math.round(l.t - win.burst[0]), ms: Math.round(l.ms), who: l.who }))
   out.dd = dump.dd.filter((d) => d.t >= win.all[0] && d.t < win.all[1]).map((d) => ({ at: Math.round(d.t - win.burst[0]), ms: +d.ms.toFixed(1), who: d.who, px: d.px, from: d.from }))
   // The late frames of the pull (the finger on the slide), each with what it held, and the long animation frames there.
   const [p0, p1] = win.pull

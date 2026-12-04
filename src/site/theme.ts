@@ -79,10 +79,6 @@ export function turnTheme(t: Theme, control: Element) {
 }
 
 export function setTheme(t: Theme) {
-  // Switch with every transition off, so the colours swap at once instead of smearing.
-  const freeze = document.createElement('style')
-  freeze.textContent = '*,*::before,*::after{transition:none!important}'
-  document.head.appendChild(freeze)
   document.documentElement.setAttribute('data-theme', t)
   document.documentElement.style.colorScheme = t
   for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.setAttribute('content', BAR[t])
@@ -90,6 +86,16 @@ export function setTheme(t: Theme) {
     localStorage.setItem(THEME_KEY, t)
   } catch {}
   listeners.forEach((l) => l())
-  void getComputedStyle(document.body).opacity
-  requestAnimationFrame(() => requestAnimationFrame(() => freeze.remove()))
+  // The colours swap at once instead of smearing: the transitions the swap starts are finished as
+  // soon as they are made, before a frame is drawn. A resize observer's first answer comes in the
+  // next frame after its style and layout and before its paint, which is that moment, and the
+  // browser then restyles only what was finished. A stylesheet that held every transition off did
+  // the same, but taking it away again restyled the whole page a second time, two frames into the
+  // turn; and working the new theme's styles out at once, to find its transitions, would do in the
+  // middle of the turn's own task what the frame does anyway.
+  const swap = new ResizeObserver(() => {
+    swap.disconnect()
+    for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish()
+  })
+  swap.observe(document.documentElement)
 }

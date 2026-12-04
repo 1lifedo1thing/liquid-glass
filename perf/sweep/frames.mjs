@@ -5,18 +5,20 @@
 // page, draws, the cut, the transition) is kept too.
 //
 //   node perf/sweep/frames.mjs --url http://127.0.0.1:5193 --dir /tmp/rec-new
+//   node perf/sweep/frames.mjs --url <url> --dir <dir> --scenario theme --page /docs [--desktop]   # the header's theme switch
 //   node perf/sweep/pixels.mjs /tmp/rec-old /tmp/rec-new      # see pixels.mjs
 //
 // The clock is the one of video/capture/cdp.mjs (time stands still while a frame is worked out,
 // so a long frame is invisible here: this is the look, not the speed), with two changes: an
 // animation the page drives itself (paused, its currentTime set by the page: the kept control's
 // fade) is left to the page, and Math.random is seeded. Phone profile, no throttling.
-import { needWebSocket, launch, openTab, sleep } from '../lib/cdp.mjs'
+import { DESKTOP, PHONE, needWebSocket, launch, openTab, sleep } from '../lib/cdp.mjs'
 needWebSocket()
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
+import { BUTTON, CENTER, READY as THEME_READY } from './theme.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const PROBE = readFileSync(path.join(here, 'probe.js'), 'utf8')
@@ -28,6 +30,10 @@ const opt = (name, fallback) => {
 const url = opt('url', 'http://127.0.0.1:5180').replace(/\/$/, '')
 const dir = opt('dir', null)
 const after = Number(opt('after', 20))
+/** `theme`: the header's theme switch pressed (theme.mjs) on `--page`, in place of the slide. */
+const theme = opt('scenario', 'landing') === 'theme'
+const page = opt('page', '/')
+const desktop = args.includes('--desktop')
 if (!dir) throw new Error('--dir <folder> for the frames')
 
 const CLOCK = `(() => {
@@ -154,15 +160,21 @@ mkdirSync(dir, { recursive: true })
 const browser = await launch()
 const log = { url, frames: [] }
 try {
-  const tab = await openTab(browser, { inject: [PROBE, CLOCK, READBACK], patch: args.includes('--prod') ? [] : [TIMED_DRAWDOM] })
+  const tab = await openTab(browser, { inject: [PROBE, CLOCK, READBACK], patch: args.includes('--prod') ? [] : [TIMED_DRAWDOM], phone: desktop ? DESKTOP : PHONE })
   // The header's star count is fetched live, and would be another number in another recording.
   await tab.send('Network.setBlockedURLs', { urls: ['*v.akalan.dev*', '*api.github.com*'] })
-  await tab.goto(`${url}/`)
-  await tab.waitFor(`!!document.querySelector('[role="slider"] [data-glass-slide="thumb"]') && document.fonts.status === 'loaded'`)
+  await tab.goto(`${url}${theme ? page : '/'}`)
+  await tab.waitFor(theme ? THEME_READY : `!!document.querySelector('[role="slider"] [data-glass-slide="thumb"]') && document.fonts.status === 'loaded'`)
   // Every module the turn needs, fetched before the clock stands still (the docs are preloaded on
   // the slide's end in real time, and must be there by the end of the lean however slow a frame is).
   await tab.evaluate(`Promise.all([...document.querySelectorAll('link[rel=modulepreload]')].map(() => 0))`)
   await sleep(3500)
+  if (theme) {
+    // The kit, fetched before the clock stands still, as a hand on the switch fetches it (its
+    // focus is what a hand coming onto it sets off too): the press finds it there in both recordings.
+    await tab.evaluate(`${BUTTON}.focus(); ${BUTTON}.blur()`)
+    await sleep(1500)
+  }
   await tab.evaluate('__clock.freeze(); __probe.start()')
   // The slide is ended from the keyboard (End), on frame 2: a finger scripted frame by frame on a
   // clock that stands still is not taken whole by the slide (its moves arrive on the browser's own
@@ -171,7 +183,13 @@ try {
   let f = 0
   let outAt = -1
   for (; f < 900; f++) {
-    if (f === 2) {
+    if (f === 2 && theme) {
+      // The switch is pressed with the mouse (on the phone too: the same input in both recordings,
+      // and the kit is already there, so the touch's own reach would add nothing).
+      const at = await tab.evaluate(CENTER)
+      await tab.mouse('mousePressed', at.x, at.y)
+      await tab.mouse('mouseReleased', at.x, at.y)
+    } else if (f === 2) {
       await tab.evaluate(`document.querySelector('[role="slider"]').focus()`)
       await tab.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35 })
       await tab.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35 })
@@ -191,7 +209,7 @@ try {
     const value = await tab.evaluate(`document.querySelector('[role="slider"]')?.getAttribute('aria-valuenow') ?? null`)
     log.frames.push({ f, order, marks, value, canvases: kept })
     if (f === 240 && !log.frames.some((x) => x.marks.includes('sweep-on')))
-      throw new Error(`the slide did not turn the page; its value by frame: ${log.frames.map((x) => x.value).join(' ')}`)
+      throw new Error(theme ? 'the theme switch did not turn the page' : `the slide did not turn the page; its value by frame: ${log.frames.map((x) => x.value).join(' ')}`)
     if (marks.includes('wave-out') && outAt < 0) outAt = f
     if (outAt >= 0 && f >= outAt + after) break
     if (f % 20 === 0) process.stdout.write(`\rframe ${f}${outAt >= 0 ? ' (wave out)' : ''}   `)

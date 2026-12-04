@@ -4,6 +4,7 @@
 //   node perf/sweep/pixels.mjs <old> <new>              # old against new
 //   node perf/sweep/pixels.mjs <old> <new> <old2>       # and the noise: old against a second recording of old
 //   node perf/sweep/pixels.mjs <old> <new> <old2> <old3> …   # the noise of several recordings of old
+//   node perf/sweep/pixels.mjs --old <dir,dir,…> --new <dir,dir,…>  # many recordings of new too (see below)
 //
 // With the noise: a pixel of new is a change in the look ("clean") where it lies outside what the
 // recordings of old show there (any channel beyond their lowest or highest value; where they all
@@ -141,6 +142,99 @@ const summary = (r) => {
   }
   return s
 }
+
+// Many recordings of each (`--old a,b,c --new d,e,f`): for a page whose noise lands in one place in
+// one recording and in another in the next (on the landing page, the frame in which the slide's
+// glass takes its pictures again after a turn), two of each are too few. A pixel is a change in the
+// look only where every old agrees, every new agrees, and old and new differ; an order of a frame
+// differs only where every old has one, every new has one, and they are not the same. With
+// recordings of one build on both sides (`--old a,b --new c,d` all old) it gives what two groups of
+// the same code count against each other: the floor a real change must stand above.
+const many = (flag) => {
+  const i = process.argv.indexOf(`--${flag}`)
+  return i < 0 ? null : process.argv[i + 1].split(',').filter(Boolean)
+}
+if (many('old')) {
+  const olds = many('old')
+  const news = many('new') ?? []
+  if (olds.length < 2 || news.length < 2) throw new Error('usage: pixels.mjs --old <dir,dir,…> --new <dir,dir,…> (two or more each)')
+  const logs = [...olds, ...news].map(load)
+  const n = Math.min(...logs.map((l) => l.frames.length))
+  const groupDiff = (bufs, width) => {
+    const o = bufs.slice(0, olds.length)
+    const w = bufs.slice(olds.length)
+    let clean = 0
+    let most = 0
+    let noisy = 0
+    let x0 = Infinity
+    let y0 = Infinity
+    let x1 = -1
+    let y1 = -1
+    const a = o[0]
+    const b = w[0]
+    for (let i = 0; i < a.length; i += 4) {
+      const d = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2]), Math.abs(a[i + 3] - b[i + 3]))
+      const same = (p, q) => p[i] === q[i] && p[i + 1] === q[i + 1] && p[i + 2] === q[i + 2] && p[i + 3] === q[i + 3]
+      const agree = o.every((p) => same(p, a)) && w.every((q) => same(q, b))
+      if (!agree) {
+        noisy++
+        continue
+      }
+      if (!d) continue
+      clean++
+      if (d > most) most = d
+      const p = i / 4
+      const px = p % width
+      const py = (p - px) / width
+      if (px < x0) x0 = px
+      if (px > x1) x1 = px
+      if (py < y0) y0 = py
+      if (py > y1) y1 = py
+    }
+    return { count: clean, most, noisy, box: clean ? [x0, y0, x1, y1] : null }
+  }
+  const dirs = [...olds, ...news]
+  let changed = 0
+  let orders = 0
+  let frames = 0
+  for (let f = 0; f < n; f++) {
+    const name = `f${String(f).padStart(4, '0')}`
+    const pics = dirs.map((d) => decodePng(readFileSync(path.join(d, `${name}.png`))))
+    const parts = []
+    if (pics.some((p) => p.width !== pics[0].width || p.height !== pics[0].height)) parts.push('screen sizes differ')
+    else {
+      const r = groupDiff(pics.map((p) => p.data), pics[0].width)
+      if (r.count) (changed++, parts.push(`screen ${r.count}px max ${r.most} in ${r.box.join(',')} (+${r.noisy}px where a build disagrees with itself) LOOK CHANGE`))
+    }
+    for (const tag of ['lean', 'wave']) {
+      const cs = logs.map((l) => l.frames[f].canvases[tag])
+      if (cs.every((c) => !c)) continue
+      if (cs.some((c) => !c || c.w !== cs[0].w || c.h !== cs[0].h)) {
+        parts.push(`${tag} sizes differ`)
+        continue
+      }
+      const r = groupDiff(dirs.map((d) => gunzipSync(readFileSync(path.join(d, `${name}.${tag}.rgba.gz`)))), cs[0].w)
+      if (r.count) (changed++, parts.push(`${tag} ${r.count}px max ${r.most} in ${r.box.join(',')} LOOK CHANGE`))
+    }
+    const o = logs.slice(0, olds.length).map((l) => l.frames[f].order)
+    const w = logs.slice(olds.length).map((l) => l.frames[f].order)
+    const oneOld = o.every((x) => x === o[0])
+    const oneNew = w.every((x) => x === w[0])
+    if (oneOld && oneNew && o[0] !== w[0]) (orders++, parts.push(`order ${o[0] || '-'} → ${w[0] || '-'} ORDER CHANGE`))
+    else if (!oneOld || !oneNew) parts.push(`order varies: old ${o.map((x) => x || '-').join(' ')} · new ${w.map((x) => x || '-').join(' ')}`)
+    if (parts.length) console.log(`f${f}: ${parts.join(' · ')}`)
+    frames++
+    if (f % 25 === 0) process.stderr.write(`\r${f}/${n}   `)
+  }
+  process.stderr.write('\r')
+  console.log(
+    changed || orders
+      ? `${changed} frame layer(s) differ where every old agrees and every new agrees, ${orders} frame(s) in another order (${olds.length} old, ${news.length} new, ${frames} frames).`
+      : `No pixel differs and no frame changes order where every old agrees and every new agrees (${olds.length} old, ${news.length} new, ${frames} frames).`,
+  )
+  process.exit(0)
+}
+
 
 const noise = noiseDirs.filter((d) => existsSync(d))
 const withNoise = noise.length > 0
