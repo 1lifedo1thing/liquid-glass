@@ -134,11 +134,22 @@ function TempoSwitch({ locale }: { locale: Locale }) {
   )
 }
 
+/**
+ * A demo's code as it reads with the Quick switch on: `tempo="quick"` on the first glass component
+ * the demo renders, which is the one that takes it. The switch itself sets the page's tempo; the
+ * code shows what to write to get the same.
+ */
+const quickSource = (source: string) => {
+  const body = source.indexOf('export default function')
+  return source.slice(0, body) + source.slice(body).replace(/<Glass[A-Za-z]+/, '$& tempo="quick"')
+}
+
 export function Preview({ id, locale, title, tempo = false, className = '' }: { id: string; locale: Locale; title?: string; tempo?: boolean; className?: string }) {
   const demo = DEMOS[id]
   if (!demo) throw new Error(`Unknown demo "${id}"`)
   const { Component, source } = demo
   const t = UI[locale].code
+  const quick = useGlassTempo() === 'quick' && tempo
   return (
     <Tabs defaultValue="preview" className={cn('overflow-hidden rounded-2xl border border-border bg-background', className)}>
       <div className="flex h-11 items-center gap-1 border-b border-border px-2">
@@ -161,7 +172,7 @@ export function Preview({ id, locale, title, tempo = false, className = '' }: { 
         </Stage>
       </TabsContent>
       <TabsContent value="code">
-        <CodeBlock code={source} locale={locale} bare />
+        <CodeBlock code={quick ? quickSource(source) : source} locale={locale} bare />
       </TabsContent>
     </Tabs>
   )

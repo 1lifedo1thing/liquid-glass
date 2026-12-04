@@ -282,7 +282,11 @@ export function GlassActionButton({
       return turned
     }
     // A failed action lets the page go by itself (`sweepPage` does that); the button is told here.
-    if (sweepPage({ ...sweepFrom(host, turn.from), colors: turn.colors, look: turn.look, tune: turn.tune, work, change })) work.catch(fail)
+    // Clear glass shows the page, so the ring crosses it as it crosses the page: kept clear of the
+    // ring, as a filled button is, it would be a hole of the page's colour in the band.
+    const from = sweepFrom(host, turn.from)
+    if (material === 'clear') from.under = null
+    if (sweepPage({ ...from, colors: turn.colors, look: turn.look, tune: turn.tune, work, change })) work.catch(fail)
     else work.then(change, fail)
   }
 

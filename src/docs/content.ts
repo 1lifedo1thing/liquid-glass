@@ -565,7 +565,6 @@ and do not modify the files in components/liquid-glass/.`,
   // ── Components ──
   {
     slug: 'button',
-    tempo: true,
     group: 'components',
     title: t('Button', 'Button'),
     name: 'GlassButton',
@@ -672,7 +671,7 @@ and do not modify the files in components/liquid-glass/.`,
           'Birbirine yaklaşan iki buton, iki damla sıvı gibi tek gövdede kaynaşır: yukarıdaki yuvarlak butonu geniş olana doğru çek. Erime girince birbirine bakan kenarlar dışa doğru uzanır, daha da yaklaşınca aralarında bir köprü oluşur, ayrılırken köprü incelip kopar. Aradaki boşluk 6 px\'in altına inince kaynaşmaya başlarlar, bunun yarısının altında birleşirler (`engine.ts` içinde `COHESION`). Birleşince birini basılı tut, ışığının bir kısmı ötekine de akar. Kitin her butonu bunu yapar, Action Button ve Button Group da; kart, menü ya da mercek asla kaynaşmaz.',
         ),
       },
-            { type: 'note', text: t('Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: yukarıdaki önizlemede Varsayılan / Hızlı seçimi var. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
+            { type: 'note', text: t('Speed: the kit has two, Default and Quick. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: kitin iki hızı var, Varsayılan ve Hızlı. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
       h('API reference', 'API referansı'),
       {
         type: 'props',
@@ -748,7 +747,7 @@ and do not modify the files in components/liquid-glass/.`,
           t('**Idle.** The arrow floats apart from the body as a separate glass droplet.', '**Boşta.** Ok, gövdeden ayrı bir cam damlası olarak durur.'),
           t('**Press.** The droplet stretches back on a gooey bridge and melts into the body.', '**Bas.** Damla yapışkan bir köprüyle geri uzanır ve gövdeye karışır.'),
           t('**Pending.** One body; the label morphs to `pendingLabel` and a spinner turns where the arrow was, until the promise from `onAction` settles.', '**Bekleme.** Tek gövde; etiket `pendingLabel`\'a dönüşür ve okun yerinde bir döner simge, `onAction`\'ın döndürdüğü söz sonuçlanana dek döner.'),
-          t('**Success.** Still one body: `successLabel` and a check that draws itself in. As it lands the glass swells, as if hovered and pressed at the same time, and stretches the label and the check with it; it lets go a moment after the label is in. It stays merged, unless you set `resetAfter`.', '**Başarı.** Hâlâ tek gövde: `successLabel` ve kendini çizen bir onay işareti. O anda cam, aynı anda hem üstüne gelinmiş hem basılmış gibi şişer; etiketi ve onay işaretini de kendisiyle birlikte esnetir, etiket yerine geldikten bir an sonra da bırakır. `resetAfter` vermezsen öyle kalır.'),
+          t('**Success.** Still one body: `successLabel` and a check that draws itself in. As it lands the glass swells, as if hovered and pressed at the same time, lights up from its middle as a press lights it, and stretches the label and the check with it; it lets go a moment after the label is in. It stays merged, unless you set `resetAfter`.', '**Başarı.** Hâlâ tek gövde: `successLabel` ve kendini çizen bir onay işareti. O anda cam, aynı anda hem üstüne gelinmiş hem basılmış gibi şişer, bir basışın yaktığı gibi ortasından ışır; etiketi ve onay işaretini de kendisiyle birlikte esnetir, etiket yerine geldikten bir an sonra da bırakır. `resetAfter` vermezsen öyle kalır.'),
           t('**Error.** If `onAction` throws, the droplet splits off again, `errorLabel` takes the label\'s place until the next press and `onActionError` gets the error.', '**Hata.** `onAction` hata fırlatırsa damla yeniden ayrılır, bir sonraki basışa dek etiketin yerini `errorLabel` alır ve hata `onActionError`\'a gider.'),
           t('**Start over.** Change `resetKey` and the droplet splits off again from any state. Don\'t remount the button with `key`: that snaps it back.', '**Baştan başla.** `resetKey`\'i değiştirince damla her durumdan yeniden ayrılır. Butonu `key` ile baştan kurma: o zaman birden atlar.'),
         ],
@@ -3008,7 +3007,7 @@ function turnTheme(next: 'light' | 'dark', button: Element) {
           { name: 'colors', type: 'string[] | null', default: 'SWEEP.colors (null)', description: t('Four colours of your own (hex), read from the back of the band\'s wake to its front: deep, vivid, light, pale. `null` is the kit\'s palette.', 'Kendi dört rengin (hex); bandın izinin gerisinden önüne doğru okunur: koyu, canlı, açık, soluk. `null` kitin paletidir.') },
           { name: 'at', type: '{ x: number; y: number }', description: t('The point of the viewport the page leans in towards, in CSS px. `sweepFrom` gives where the band comes from: the place on that side of the screen in line with the control, or the control\'s middle for `center`.', 'Sayfanın bükülerek yöneldiği nokta, görünüm alanında, CSS px. `sweepFrom` bandın geldiği yeri verir: ekranın o kenarında kontrolle aynı hizadaki yer, `center` için kontrolün ortası.') },
           { name: 'keep', type: 'Element', description: t('The element that was pressed: it is left as it is, live, while the page leans in around it, and takes no press until the turn is over. `sweepFrom` gives the control, or the box around it marked `data-sweep-keep`.', 'Basılan eleman: sayfa etrafında bükülürken olduğu gibi, canlı bırakılır ve dönüş bitene kadar basış almaz. `sweepFrom` kontrolü ya da çevresindeki `data-sweep-keep` ile işaretli kutuyu verir.') },
-          { name: 'under', type: 'Element', default: 'keep', description: t('What a ring (`center`) comes out from under: the band is drawn around it, and it stays in front until the ring has left it behind. `sweepFrom` gives the control itself.', 'Bir halkanın (`center`) altından çıktığı şey: bant onun çevresine çizilir ve halka onu geride bırakana kadar önde kalır. `sweepFrom` kontrolün kendisini verir.') },
+          { name: 'under', type: 'Element | null', default: 'keep', description: t('What a ring (`center`) comes out from under: the band is drawn around it, and it stays in front until the ring has left it behind. `sweepFrom` gives the control itself. `null`: nothing is kept clear, and the ring crosses what was pressed too (for clear glass, which would otherwise be a hole in the band).', 'Bir halkanın (`center`) altından çıktığı şey: bant onun çevresine çizilir ve halka onu geride bırakana kadar önde kalır. `sweepFrom` kontrolün kendisini verir. `null`: hiçbir şey açıkta bırakılmaz, halka basılan şeyin üstünden de geçer (berrak cam için; yoksa bantta bir boşluk olarak kalırdı).') },
           { name: 'span', type: 'number', description: t('How far the lean reaches, in CSS px. Default: the shorter side of the screen. `sweepFrom` stops it short of anything above the control marked `data-sweep-above`.', 'Bükülmenin ne kadar uzağa vardığı, CSS px. Varsayılan: ekranın kısa kenarı. `sweepFrom` onu, kontrolün üstünde `data-sweep-above` ile işaretli şeylere varmadan durdurur.') },
           { name: 'above', type: 'number', description: t('A line of the viewport the lean does not reach above, in CSS px from its top: what runs by itself up there (a marquee) is left alone. `sweepFrom` gives the bottom of anything above the control marked `data-sweep-above`.', 'Bükülmenin üstüne çıkmadığı çizgi, görünüm alanının tepesinden CSS px: orada kendi kendine hareket eden şey (kayan bir yazı) olduğu gibi bırakılır. `sweepFrom`, kontrolün üstünde `data-sweep-above` ile işaretli şeylerin alt kenarını verir.') },
           { name: 'look', type: "'wave' | 'band'", default: 'SWEEP.look (wave)', description: t('What crosses the screen: `wave`, which bends and blurs the page as it passes, or `band`, the band of colour that came before it: a crest in the kit\'s palette, a front with a wake in your colours (Mono among the sets of the example above).', 'Ekrandan ne geçeceği: geçerken sayfayı büken ve bulandıran `wave`, ya da ondan önceki renk bandı `band`: kitin paletinde bir tepe, kendi renklerinde ardında iz bırakan bir cephe (yukarıdaki örneğin takımları arasında Mono da var).') },
@@ -3055,6 +3054,68 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 export const RELEASES: Release[] = [
+  {
+    version: '3.0.18',
+    date: '2026-12-05',
+    title: t('Search loses its blue ring, the Action Button example is orange, and Toast\'s bottom example sits on the grid.', 'Search mavi halkasını bırakıyor, Action Button örneği turuncu, Toast\'ın alttaki örneği ızgaranın üstünde.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'search',
+        text: t(
+          'The field no longer draws a blue ring around itself. The ring 3.0.16 added for the keyboard showed on every press as well, since a text field counts as focused by the keyboard however it was reached; the caret says where focus is, as before.',
+          'Alan artık çevresine mavi bir halka çizmiyor. 3.0.16\'nın klavye için eklediği halka her basışta da görünüyordu, çünkü bir metin alanı nasıl gelinirse gelinsin klavyeyle odaklanmış sayılır; odağın nerede olduğunu eskisi gibi imleç söylüyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'action-button',
+        text: t(
+          'The button of the first example is orange with white text, and what it sends across the page on a success is now the wave, in the same orange (`colors`), in place of the band.',
+          'İlk örneğin butonu turuncu, yazısı beyaz; başarıda sayfadan geçirdiği şey de artık bant değil, aynı turuncuda dalga (`colors`).',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'action-button',
+        text: t(
+          'The swell at the end of an action is lit: as the success lands the button takes the light of a press at its middle, which holds a moment and fades as it spreads. It is the engine\'s rule for every button that swells by itself (GlassLayer\'s `pulse`), so nothing is set for it.',
+          'Bir eylemin sonundaki şişme artık ışıklı: başarı yerine otururken buton, ortasında bir basışın ışığını alıyor; ışık bir an kalıp yayılarak sönüyor. Kendi kendine şişen her buton için motorun kuralı bu (GlassLayer\'ın `pulse`\'ı), ayarlanacak bir şey yok.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'action-button',
+        text: t(
+          'A clear Action Button with `sweep` and `from: \'center\'` no longer stays a pill of the page\'s colour in the middle of the band: the ring crosses clear glass as it crosses the page, so its colour shows in the button too. A filled button is kept in front of the ring, as before. `sweepPage` takes `under: null` for the same.',
+          '`sweep` ve `from: \'center\'` verilmiş berrak bir Action Button artık bandın ortasında sayfa renginde bir hap olarak kalmıyor: halka berrak camın üstünden de sayfanın üstünden geçtiği gibi geçiyor, rengi butonda da görünüyor. Dolu bir buton eskisi gibi halkanın önünde kalıyor. Aynısı için `sweepPage` `under: null` alıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'The Types and promises example sends its toasts to the bottom of the screen, at its end.',
+          'Türler ve promise\'ler örneği bildirimlerini ekranın altına, sonuna gönderiyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'The example with messages at the bottom of the screen no longer has fields of colour behind it: like the other examples on the page, it sits on the fine grid on the page\'s own colour, centred on the button.',
+          'Ekranın altında mesajlar örneğinin arkasında artık renk alanları yok: sayfadaki öbür örnekler gibi, sayfanın kendi renginde, düğmeye ortalanmış ince ızgaranın üstünde duruyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'Docs: with the Quick switch on, the Code tab of that example shows `tempo="quick"` on its component, which is what to write to get the same speed. Off, the code is the file as it is. The Button page no longer has the switch: nothing in its first example changes.',
+          'Dokümanlar: Hızlı anahtarı açıkken o örneğin Kod sekmesi bileşenin üstünde `tempo="quick"` gösteriyor; aynı hızı almak için yazılacak olan bu. Kapalıyken kod, dosyanın kendisi. Button sayfasında anahtar artık yok: ilk örneğinde değişen bir şey yok.',
+        ),
+      },
+    ],
+  },
   {
     version: '3.0.17',
     date: '2026-12-04',

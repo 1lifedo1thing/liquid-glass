@@ -19,6 +19,7 @@ const upload = () => new Promise<void>((resolve, reject) => setTimeout(++uploads
 // Each type brings its own icon, and says how the toast is announced: an error interrupts a
 // screen reader, the others wait for a pause. `toast.promise` shows one toast that loads, then
 // turns into the result in place: saved the first time, failed the second, with a way to retry.
+// The stack stands at the bottom of the screen, at its end (`side`, `align`).
 // Behind the buttons, only the Press demo's fine grid on the page's own colour, centred on them:
 // plain DOM, every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
@@ -49,7 +50,7 @@ export default function Demo() {
         <GlassButton onClick={() => toast.error('Changes not saved', { description: 'You are offline. Reconnect, then try again.' })}>Error</GlassButton>
         <GlassButton onClick={send}>Promise</GlassButton>
       </div>
-      <GlassToaster toaster={toast} />
+      <GlassToaster toaster={toast} side="bottom" align="end" />
     </div>
   )
 }

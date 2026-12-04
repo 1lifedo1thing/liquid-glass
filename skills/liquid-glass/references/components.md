@@ -355,7 +355,7 @@ A pointer that holds the button and drags away pulls it after itself. The button
 
 Two buttons that come near each other melt into one body, as two drops of liquid do: pull the round button towards the wide one above. Within reach the sides that face each other lean out, nearer still a bridge forms, and it thins and lets go as they part. They begin to melt once the gap between them is under 6 px, and join under half of that (`COHESION` in `engine.ts`). Joined, hold one and part of its light runs on into the other. Every button of the kit does it, Action Button and Button Group included; a card, a menu or a lens never melts.
 
-> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+> Speed: the kit has two, Default and Quick. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
 
 ## API reference
 
@@ -392,22 +392,16 @@ import { GlassActionButton } from '@/components/liquid-glass'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-// The kit's band in orange: from a deep red-orange to amber.
-const ORANGE = {
-  a: [0.52, 0.24, 0.05],
-  b: [0.05, 0.12, 0.04],
-  c: [0.5, 0.5, 0.5],
-  d: [0, 0, 0.25],
-}
+// The wave in orange: deep, vivid, light and pale, as `colors` reads them.
+const ORANGE = ['#d8380f', '#ef6e17', '#ffa617', '#ffe2b8']
 
 // Press it: the arrow droplet melts into the button and stays merged.
 // "Start over" changes `resetKey`: the droplet splits off again and the label morphs back.
 // Each new label comes in letter by letter.
 // `sweep` is for the one action that changes the whole screen: the page leans in towards the
-// button while the deploy runs, and on the success the band opens as a ring from under it
-// (`look: 'band'`, `from: 'center'`) with the kit's own settings, only its palette turned orange (`tune.palette`: a + b × cos(2π(c × t + d))
-// for red, green and blue). Give it `change` too to turn the page behind the band; leave `sweep`
-// out for an ordinary action.
+// button while the deploy runs, and on the success the wave opens as a ring from the button
+// (`from: 'center'`) with the kit's own settings, only its colours turned orange (`colors`).
+// Give it `change` too to turn the page behind the wave; leave `sweep` out for an ordinary action.
 export default function Demo() {
   const [run, setRun] = useState(0)
   return (
@@ -416,11 +410,11 @@ export default function Demo() {
         resetKey={run}
         size="lg"
         material="tinted"
-        className="bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+        className="bg-[#ef6e17] text-white"
         pendingLabel="Deploying"
         successLabel="Deployed"
         onAction={() => wait(1400)}
-        sweep={{ look: 'band', from: 'center', tune: { palette: ORANGE } }}
+        sweep={{ from: 'center', colors: ORANGE }}
       >
         Deploy to production
       </GlassActionButton>
@@ -473,7 +467,7 @@ import { GlassActionButton } from '@/components/liquid-glass'
 - **Idle.** The arrow floats apart from the body as a separate glass droplet.
 - **Press.** The droplet stretches back on a gooey bridge and melts into the body.
 - **Pending.** One body; the label morphs to `pendingLabel` and a spinner turns where the arrow was, until the promise from `onAction` settles.
-- **Success.** Still one body: `successLabel` and a check that draws itself in. As it lands the glass swells, as if hovered and pressed at the same time, and stretches the label and the check with it; it lets go a moment after the label is in. It stays merged, unless you set `resetAfter`.
+- **Success.** Still one body: `successLabel` and a check that draws itself in. As it lands the glass swells, as if hovered and pressed at the same time, lights up from its middle as a press lights it, and stretches the label and the check with it; it lets go a moment after the label is in. It stays merged, unless you set `resetAfter`.
 - **Error.** If `onAction` throws, the droplet splits off again, `errorLabel` takes the label's place until the next press and `onActionError` gets the error.
 - **Start over.** Change `resetKey` and the droplet splits off again from any state. Don't remount the button with `key`: that snaps it back.
 
@@ -4046,6 +4040,7 @@ const upload = () => new Promise<void>((resolve, reject) => setTimeout(++uploads
 // Each type brings its own icon, and says how the toast is announced: an error interrupts a
 // screen reader, the others wait for a pause. `toast.promise` shows one toast that loads, then
 // turns into the result in place: saved the first time, failed the second, with a way to retry.
+// The stack stands at the bottom of the screen, at its end (`side`, `align`).
 // Behind the buttons, only the Press demo's fine grid on the page's own colour, centred on them:
 // plain DOM, every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
@@ -4076,7 +4071,7 @@ export default function Demo() {
         <GlassButton onClick={() => toast.error('Changes not saved', { description: 'You are offline. Reconnect, then try again.' })}>Error</GlassButton>
         <GlassButton onClick={send}>Promise</GlassButton>
       </div>
-      <GlassToaster toaster={toast} />
+      <GlassToaster toaster={toast} side="bottom" align="end" />
     </div>
   )
 }
@@ -4112,6 +4107,15 @@ import { createToaster, GlassToast, GlassToastAction, GlassToastDescription, Gla
 
 type Sender = { initials: string; color: string }
 
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
 const MESSAGES = [
   { title: 'Hollis Grant', description: 'Can you review the draft before noon?', data: { initials: 'HG', color: '#2563eb' } },
   { title: 'Inès Moreau', description: 'The invoice went out this morning.', data: { initials: 'IM', color: '#db2777' } },
@@ -4122,7 +4126,8 @@ const MESSAGES = [
 // comes in `data`. Here every message carries its sender, drawn as a disc of flat colour before
 // the text, and the stack stands at the bottom of the screen, in the middle: the page leans in
 // towards it there. Swipe a message down to dismiss it.
-// The backdrop is the demo's own: three flat fields of colour for the button to bend.
+// Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
   const [toast] = useState(() => createToaster({ duration: 8000 }))
   const [replied, setReplied] = useState('')
@@ -4134,13 +4139,19 @@ export default function Demo() {
     toast({ ...message, action: { label: 'Reply', onAction: () => setReplied(message.title) } })
   }
   return (
-    <div className="relative isolate flex h-[22rem] w-full max-w-xl flex-col items-center justify-center gap-4 overflow-hidden rounded-3xl bg-[#fde68a]">
-      <div aria-hidden className="absolute -top-16 -left-10 -z-10 size-64 rounded-full bg-[#f97316]" />
-      <div aria-hidden className="absolute -right-14 -bottom-20 -z-10 size-72 rounded-full bg-[#7c3aed]" />
+    <div className="relative isolate flex h-[22rem] w-full max-w-xl flex-col items-center justify-center gap-4">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
       <GlassButton size="lg" icon={<HugeiconsIcon icon={Mail01Icon} />} iconPosition="start" onClick={receive}>
         New message
       </GlassButton>
-      <p aria-live="polite" className="h-5 text-sm font-medium text-neutral-900">
+      <p aria-live="polite" className="h-5 text-sm text-neutral-500 dark:text-neutral-400">
         {replied && `Replying to ${replied}`}
       </p>
       <GlassToaster toaster={toast} side="bottom" align="center" aria-label="Messages">
@@ -4573,7 +4584,7 @@ function turnTheme(next: 'light' | 'dark', button: Element) {
 | `colors` | `string[] \| null` | `SWEEP.colors (null)` | Four colours of your own (hex), read from the back of the band's wake to its front: deep, vivid, light, pale. `null` is the kit's palette. |
 | `at` | `{ x: number; y: number }` | — | The point of the viewport the page leans in towards, in CSS px. `sweepFrom` gives where the band comes from: the place on that side of the screen in line with the control, or the control's middle for `center`. |
 | `keep` | `Element` | — | The element that was pressed: it is left as it is, live, while the page leans in around it, and takes no press until the turn is over. `sweepFrom` gives the control, or the box around it marked `data-sweep-keep`. |
-| `under` | `Element` | `keep` | What a ring (`center`) comes out from under: the band is drawn around it, and it stays in front until the ring has left it behind. `sweepFrom` gives the control itself. |
+| `under` | `Element \| null` | `keep` | What a ring (`center`) comes out from under: the band is drawn around it, and it stays in front until the ring has left it behind. `sweepFrom` gives the control itself. `null`: nothing is kept clear, and the ring crosses what was pressed too (for clear glass, which would otherwise be a hole in the band). |
 | `span` | `number` | — | How far the lean reaches, in CSS px. Default: the shorter side of the screen. `sweepFrom` stops it short of anything above the control marked `data-sweep-above`. |
 | `above` | `number` | — | A line of the viewport the lean does not reach above, in CSS px from its top: what runs by itself up there (a marquee) is left alone. `sweepFrom` gives the bottom of anything above the control marked `data-sweep-above`. |
 | `look` | `'wave' \| 'band'` | `SWEEP.look (wave)` | What crosses the screen: `wave`, which bends and blurs the page as it passes, or `band`, the band of colour that came before it: a crest in the kit's palette, a front with a wake in your colours (Mono among the sets of the example above). |
