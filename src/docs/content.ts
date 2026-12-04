@@ -100,10 +100,10 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-button-group.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
-  // The controls below are drawn by their own renderer (controls/glass), which needs `three`; their behaviour is UI SDK's.
-  { name: 'slider', title: 'RangeSlider', description: 'Slide: a range slider whose glass thumb opens into a wide lens while held. Needs three, @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/RangeSlider.tsx')], dependencies: ['@ui-sdk/core'] },
-  { name: 'switch', title: 'Switch', description: 'Flip: an on/off switch whose knob swells into a clear lens as it crosses the track. Needs three, @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/Switch.tsx')], dependencies: ['@ui-sdk/core'] },
-  { name: 'checkbox', title: 'Checkbox', description: 'Tick: a checkbox under a cap of clear glass. Needs three, @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/Checkbox.tsx')], dependencies: ['@ui-sdk/core'] },  // Behaviour (keyboard, focus, the top layer, ARIA) comes from UI SDK; the glass is the kit's own engine.
+  // The controls below are drawn by their own renderer (controls/glass), plain WebGL2 like the engine; their behaviour is UI SDK's.
+  { name: 'slider', title: 'RangeSlider', description: 'Slide: a range slider whose glass thumb opens into a wide lens while held. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/RangeSlider.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'switch', title: 'Switch', description: 'Flip: an on/off switch whose knob swells into a clear lens as it crosses the track. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/Switch.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'checkbox', title: 'Checkbox', description: 'Tick: a checkbox under a cap of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/Checkbox.tsx')], dependencies: ['@ui-sdk/core'] },  // Behaviour (keyboard, focus, the top layer, ARIA) comes from UI SDK; the glass is the kit's own engine.
   {
     name: 'select',
     title: 'GlassSelect',
@@ -172,7 +172,7 @@ export const REGISTRY: RegistryItem[] = [
   {
     name: 'liquid-glass',
     title: 'Liquid Glass (everything)',
-    description: 'Every component of the kit and its building blocks, in `components/liquid-glass/`. Needs @ui-sdk/core and @ui-sdk/react, and three for the slider, the switch and the checkbox.',
+    description: 'Every component of the kit and its building blocks, in `components/liquid-glass/`. Needs @ui-sdk/core and @ui-sdk/react.',
     // The index, and every file a component's own item installs: the controls and the components imported from their own file are not in the index.
     entries: [liquid('index.ts'), ...ITEMS.flatMap((item) => item.entries)],
     dependencies: ['@ui-sdk/core'],
@@ -209,7 +209,7 @@ export const PAGES: DocPage[] = [
       {
         type: 'list',
         items: [
-          t('**One engine.** One WebGL2 context draws every glass surface on the page, in plain TypeScript files; only Slider, Switch and Checkbox keep a renderer of their own, built on three.js. Where a component needs behaviour (keyboard, focus, forms, ARIA), it comes from UI SDK.', '**Tek motor.** Sayfadaki cam yüzeyleri tek bir WebGL2 bağlamı çizer, düz TypeScript dosyalarında; yalnızca Slider, Switch ve Checkbox three.js üzerine kurulu kendi çizicisini kullanır. Bir bileşenin davranışa (klavye, odak, formlar, ARIA) ihtiyacı varsa, o UI SDK\'dan gelir.'),
+          t('**One engine.** One WebGL2 context draws every glass surface on the page, in plain TypeScript files with no graphics library; only Slider, Switch and Checkbox keep a renderer of their own, a second context in the same plain WebGL2. Where a component needs behaviour (keyboard, focus, forms, ARIA), it comes from UI SDK.', '**Tek motor.** Sayfadaki cam yüzeyleri tek bir WebGL2 bağlamı çizer, düz TypeScript dosyalarında, grafik kütüphanesi olmadan; yalnızca Slider, Switch ve Checkbox kendi çizicisini kullanır, o da aynı düz WebGL2 ile ikinci bir bağlamdır. Bir bileşenin davranışa (klavye, odak, formlar, ARIA) ihtiyacı varsa, o UI SDK\'dan gelir.'),
           t('**Your DOM.** The glass is a canvas behind your own elements, so any router, any styling and your own markup keep working.', '**Senin DOM\'un.** Cam, senin öğelerinin arkasındaki bir tuvaldir; her router, her stil ve kendi işaretlemen çalışmaya devam eder.'),
           t('**Free at rest.** The render loop runs only while a spring moves and stops completely when nothing does.', '**Dururken bedava.** Çizim döngüsü yalnız bir yay hareket ederken çalışır, hiçbir şey kıpırdamıyorsa tamamen durur.'),
         ],
@@ -1262,8 +1262,8 @@ const [view, setView] = useState('week')
       {
         type: 'note',
         text: t(
-          'Slider, Switch and Checkbox are drawn by their own renderer, which needs `three`, and take their behaviour (keyboard, the label, the input a form reads) from UI SDK: `@ui-sdk/core` and `@ui-sdk/react`. The install command adds all three; UI SDK is in beta, so it is added at the exact version this was built on.',
-          'Slider, Switch ve Checkbox kendi çizicileriyle çizilir ve `three` paketine ihtiyaç duyar; davranışlarını (klavye, etiket, formun okuduğu girdi) UI SDK\'dan alır: `@ui-sdk/core` ve `@ui-sdk/react`. Kurulum komutu üçünü de ekler; UI SDK beta aşamasında olduğu için bileşenin yazıldığı tam sürümle eklenir.',
+          'Slider, Switch and Checkbox are drawn by their own renderer, in plain WebGL2 with no graphics library, and take their behaviour (keyboard, the label, the input a form reads) from UI SDK: `@ui-sdk/core` and `@ui-sdk/react`. The install command adds both; UI SDK is in beta, so it is added at the exact version this was built on.',
+          'Slider, Switch ve Checkbox kendi çizicileriyle, grafik kütüphanesi olmadan düz WebGL2 ile çizilir; davranışlarını (klavye, etiket, formun okuduğu girdi) UI SDK\'dan alır: `@ui-sdk/core` ve `@ui-sdk/react`. Kurulum komutu ikisini de ekler; UI SDK beta aşamasında olduğu için bileşenin yazıldığı tam sürümle eklenir.',
         ),
       },
       h('Usage', 'Kullanım'),
@@ -1359,8 +1359,8 @@ const [on, setOn] = useState(false)
       {
         type: 'p',
         text: t(
-          'Tap to flip, or hold the knob and drag it across. Needs `three` and UI SDK, like Slider.',
-          'Dokununca çevrilir; ya da topuzu tutup karşıya sürükle. Slider gibi `three` ve UI SDK gerektirir.',
+          'Tap to flip, or hold the knob and drag it across. Needs UI SDK, like Slider.',
+          'Dokununca çevrilir; ya da topuzu tutup karşıya sürükle. Slider gibi UI SDK gerektirir.',
         ),
       },
       h('Examples', 'Örnekler'),
@@ -1439,8 +1439,8 @@ const [remember, setRemember] = useState(true)
       {
         type: 'p',
         text: t(
-          'The glass cap is there at rest, not only while pressed. Needs `three` and UI SDK, like Slider.',
-          'Cam kapak yalnız basılıyken değil, dururken de oradadır. Slider gibi `three` ve UI SDK gerektirir.',
+          'The glass cap is there at rest, not only while pressed. Needs UI SDK, like Slider.',
+          'Cam kapak yalnız basılıyken değil, dururken de oradadır. Slider gibi UI SDK gerektirir.',
         ),
       },
       h('Examples', 'Örnekler'),
@@ -3054,6 +3054,37 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 export const RELEASES: Release[] = [
+  {
+    version: '3.0.19',
+    date: '2026-12-05',
+    title: t('Slider, Switch and Checkbox no longer need three.js.', 'Slider, Switch ve Checkbox artık three.js istemiyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'slider',
+        text: t(
+          'Slider, Switch and Checkbox are now drawn in plain WebGL2, as the rest of the kit is. Their renderer no longer needs `three`: the install adds only UI SDK, and a project that used `three` for nothing else can remove it. The picture is the same: the shader is the one three.js built out of the old code, kept statement for statement, and the old and the new renderer were compared pixel by pixel.',
+          'Slider, Switch ve Checkbox artık kitin geri kalanı gibi düz WebGL2 ile çiziliyor. Çizicileri `three` paketini istemiyor: kurulum yalnızca UI SDK\'yı ekler, `three`\'yi başka bir şey için kullanmayan proje onu kaldırabilir. Görüntü aynı: gölgelendirici, three.js\'in eski koddan ürettiğinin satır satır korunmuş hâli; eski ve yeni çizici piksel piksel karşılaştırıldı.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'switch',
+        text: t(
+          'Drawn in plain WebGL2 and without `three`, like Slider; it looks as it did.',
+          'Slider gibi `three` olmadan, düz WebGL2 ile çiziliyor; görünüşü aynı.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'checkbox',
+        text: t(
+          'Drawn in plain WebGL2 and without `three`, like Slider; it looks as it did.',
+          'Slider gibi `three` olmadan, düz WebGL2 ile çiziliyor; görünüşü aynı.',
+        ),
+      },
+    ],
+  },
   {
     version: '3.0.18',
     date: '2026-12-05',

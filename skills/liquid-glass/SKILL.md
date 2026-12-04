@@ -43,7 +43,7 @@ One need, one component. They never overlap.
 | Expand | A short list looked at one item at a time (pills that open into cards), or questions and answers (`variant="tiles"`) | `GlassAccordion` | `accordion` |
 | Arrive | News that asks nothing, or offers one way back (saved, sent, Undo), and the outcome of something that took a moment | `GlassToaster` | `toast` |
 | Turn | The one step that changes the whole screen (sign in, pay, open the product): the page turns behind a band of colour | `sweepPage` | `sweep` |
-| — | All of them, the controls included (so it brings `three`) | — | `liquid-glass` |
+| — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
 
@@ -51,7 +51,7 @@ One need, one component. They never overlap.
 npx shadcn@latest add https://liquidglass.onemorethink.dev/r/<item>.json
 ```
 
-Everything except `GlassActionButton`, `GlassBadge`, `GlassSlideToConfirm` and `GlassCard` takes its behaviour from UI SDK and needs `@ui-sdk/core` and `@ui-sdk/react`. UI SDK is in beta: keep the exact versions the install adds. `RangeSlider`, `Switch` and `Checkbox` also need `three`. Those four have no npm dependencies.
+Everything except `GlassActionButton`, `GlassBadge`, `GlassSlideToConfirm` and `GlassCard` takes its behaviour from UI SDK and needs `@ui-sdk/core` and `@ui-sdk/react`. UI SDK is in beta: keep the exact versions the install adds. Those four have no npm dependencies.
 
 ## Import from the component's own file
 
