@@ -392,7 +392,7 @@ import { GlassActionButton } from '@/components/liquid-glass'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-// The kit's band in orange: from a deep red-orange to amber. The button wears the middle of it.
+// The kit's band in orange: from a deep red-orange to amber.
 const ORANGE = {
   a: [0.52, 0.24, 0.05],
   b: [0.05, 0.12, 0.04],
@@ -415,8 +415,7 @@ export default function Demo() {
       <GlassActionButton
         resetKey={run}
         size="lg"
-        material="tinted"
-        className="bg-[#ef6e17] text-neutral-950"
+        tint={0}
         pendingLabel="Deploying"
         successLabel="Deployed"
         onAction={() => wait(1400)}
