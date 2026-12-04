@@ -106,7 +106,10 @@ import { WaveRenderer, type DotBuffer } from './glass-wave-renderer'
  * (the old page, that is: what is left of the lean goes with it once the band has crossed),
  * `run` how long the band travels, `ramp` how long it takes to come up to strength. `hold` is how
  * far in the page leans while it waits and `strike` how far in the blow takes it once the work is
- * done (1 is as far as a slide pulls the page at most; up to 2 is further in), and `peek` how far
+ * done (1 is as far as a slide pulls the page at most; up to 2 is further in), `sink` how far what
+ * was pressed goes in with the page once its sweep has begun (0: it is left as it is, the page
+ * leaning in around it; 1: it shrinks towards the point as the page beside it does; a slide's pull
+ * before the sweep is never touched), and `peek` how far
  * along its travel the band waits. The blow lands as the band leaves: a crest runs out of the
  * slide through the old page, `ripple` strong (0: none; 1: a toast's own) and `rippleRun` ms to
  * the end of the lean's field. The band: `tight` is how narrow it is (higher is narrower), `curve` how far its ends
@@ -167,6 +170,7 @@ export const SWEEP = {
   gather: 1500,
   hold: 1.35,
   strike: 1.8,
+  sink: 0,
   snap: 700,
   ripple: 1,
   rippleRun: 900,
@@ -641,6 +645,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
   let lean: PageLean | null = held ? held.lean : leanAround(point, span, keep, above)
   const leanFrom = held?.gather ?? 0
   const hazeFrom = held?.haze ?? 0
+  const sunk = sinking(keep, point, S.sink, leanFrom)
 
   // The wave of this turn. His goes up from the bottom or across from the left: from the top or
   // the right it is that one in a mirror (see `take` and the canvas's transform).
@@ -841,6 +846,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
   const finish = () => {
     lean?.end()
     lean = null
+    sunk.end()
     transition?.skipTransition()
     uncut()
     if (!renderer.lost) renderer.clear()
@@ -882,6 +888,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
         if (blow >= 1) {
           now = { gather, haze }
           lean?.lean(gather, haze)
+          sunk.to(gather)
           turn()
           return true
         }
@@ -928,6 +935,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
     }
     now = { gather, haze }
     lean?.lean(gather, haze)
+    sunk.to(gather)
     return true
   })
   return true
@@ -1018,6 +1026,27 @@ const canSweep = () => typeof document !== 'undefined' && !document.hidden && ty
 const leanAround = (at: { x: number; y: number }, span: number | undefined, keep: Element | undefined, above?: number) =>
   leanPage(at, { span: span ?? Math.min(innerWidth, innerHeight), keep, above, skip: keep && ((element) => element === keep) })
 
+/**
+ * What was pressed goes in with the page (`SWEEP.sink`): it is left out of the page's picture, so
+ * the lean cannot draw it in, and it is scaled towards the point instead, by as much as the page
+ * at the point is (read `GATHER.pull` of its distance further out for a lean of 1). Only what the
+ * sweep adds to the lean counts: where a slide's pull left the page (`from`) it is as it was.
+ */
+function sinking(keep: Element | undefined, point: { x: number; y: number }, sink: number, from: number) {
+  const el = sink > 0 && keep instanceof HTMLElement ? keep : null
+  if (!el) return { to: (_gather: number) => {}, end: () => {} }
+  const box = el.getBoundingClientRect()
+  const was = { origin: el.style.transformOrigin, transform: el.style.transform }
+  el.style.transformOrigin = `${point.x - box.left}px ${point.y - box.top}px`
+  return {
+    to: (gather: number) => void (el.style.transform = `scale(${(1 / (1 + sink * GATHER.pull * Math.max(0, gather - from))).toFixed(4)})`),
+    end: () => {
+      el.style.transformOrigin = was.origin
+      el.style.transform = was.transform
+    },
+  }
+}
+
 /** The lean a slide has the page in before its sweep: how far in, and how soft. `sweepPage` takes it from there. */
 type Pulled = { lean: PageLean; gather: number; haze: number }
 let pulled: Pulled | null = null
@@ -1102,6 +1131,7 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
   let lean: PageLean | null = held ? held.lean : leanAround(point, span, keep, above)
   const leanFrom = held?.gather ?? 0
   const hazeFrom = held?.haze ?? 0
+  const sunk = sinking(keep, point, S.sink, leanFrom)
 
   // Where the band comes from. A band is measured along the side it crosses (top and bottom: the
   // screen's height, left and right: its width), a ring in screen heights out from the point.
@@ -1352,6 +1382,7 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
   const finish = () => {
     lean?.end()
     lean = null
+    sunk.end()
     transition?.skipTransition()
     canvas.remove()
     playing = false
@@ -1420,6 +1451,7 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
     }
     now = { gather, haze, progress, strength }
     lean?.lean(gather, haze)
+    sunk.to(gather)
     lean?.ripple(crest.along, crest.ring)
     gl.uniform1f(at.uTime, (time - b.born) / 1000)
     gl.uniform1f(at.uProgress, progress)
