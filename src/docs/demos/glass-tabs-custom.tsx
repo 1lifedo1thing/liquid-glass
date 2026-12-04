@@ -20,7 +20,7 @@ export default function Demo() {
         <p className="text-6xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-white">
           <NumberFlow value={plans[plan].price} locales="en-US" format={usd} />
         </p>
-        <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">{plans[plan].note}</p>
+        <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{plans[plan].note}</p>
       </div>
       <div role="radiogroup" aria-label="Billing" className="relative isolate inline-flex gap-1 rounded-2xl bg-neutral-900 p-1.5">
         <GlassLens value={plan} />

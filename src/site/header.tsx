@@ -234,7 +234,8 @@ function Dock({ locale, section }: { locale: Locale; section: string | null }) {
           triggers.current[id] = el
         }}
         {...follow}
-        className={cn(section === id && 'text-foreground')}
+        aria-current={section === id ? 'true' : undefined}
+        className={cn(section === id && 'font-medium text-foreground')}
       >
         {label}
       </NavigationMenuTrigger>
@@ -280,7 +281,7 @@ function Dock({ locale, section }: { locale: Locale; section: string | null }) {
               params={p}
               activeOptions={exactActive}
               {...follow}
-              className={cn(navigationMenuTriggerStyle(), section === 'changelog' && 'text-foreground')}
+              className={cn(navigationMenuTriggerStyle(), section === 'changelog' && 'font-medium text-foreground')}
             >
               {t.changelog}
             </Link>
@@ -293,7 +294,7 @@ function Dock({ locale, section }: { locale: Locale; section: string | null }) {
               params={{ ...p, slug: 'ai' }}
               activeOptions={exactActive}
               {...follow}
-              className={cn(navigationMenuTriggerStyle(), section === 'ai' && 'text-foreground')}
+              className={cn(navigationMenuTriggerStyle(), section === 'ai' && 'font-medium text-foreground')}
             >
               {t.ai}
             </Link>
@@ -302,7 +303,7 @@ function Dock({ locale, section }: { locale: Locale; section: string | null }) {
         {/* The dock has room for a fifth name from 1024px; below that it is in the Docs panel. */}
         <NavigationMenuItem className="max-lg:hidden">
           <NavigationMenuLink asChild>
-            <Link to="/{-$locale}/sponsors" params={p} activeOptions={exactActive} {...follow} className={cn(navigationMenuTriggerStyle(), section === 'sponsors' && 'text-foreground')}>
+            <Link to="/{-$locale}/sponsors" params={p} activeOptions={exactActive} {...follow} className={cn(navigationMenuTriggerStyle(), section === 'sponsors' && 'font-medium text-foreground')}>
               {t.sponsors}
             </Link>
           </NavigationMenuLink>

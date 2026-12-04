@@ -370,7 +370,8 @@ export function Toc({ items, locale, after }: { items: { id: string; label: stri
   if (items.length < 2) return null
   const t = UI[locale].docs
   return (
-    <aside className="sticky top-16 hidden h-fit w-[200px] shrink-0 py-10 md:py-14 xl:block">
+    // No taller than the screen under the header: a long list (the changelog's releases) scrolls inside it. The 4px at each side keep the focus ring clear of that clip.
+    <aside className="sticky top-16 -mx-1 hidden h-fit max-h-[calc(100dvh-4rem)] w-[208px] shrink-0 overflow-y-auto overscroll-contain px-1 py-10 md:py-14 xl:block">
       <p className="pb-3 text-caption font-medium text-faint">{t.onThisPage}</p>
       <ul ref={list} className="relative flex flex-col border-l border-border text-ui">
         {mark && (

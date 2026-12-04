@@ -46,7 +46,7 @@ export default function Demo() {
         <GlassButton onClick={() => toast.success('Changes saved')}>Success</GlassButton>
         <GlassButton onClick={() => toast.info('A new version is ready', { description: 'Reload the page to use it.' })}>Info</GlassButton>
         <GlassButton onClick={() => toast.warning('Storage is almost full')}>Warning</GlassButton>
-        <GlassButton onClick={() => toast.error('Could not save changes', { description: 'You are offline.' })}>Error</GlassButton>
+        <GlassButton onClick={() => toast.error('Changes not saved', { description: 'You are offline. Reconnect, then try again.' })}>Error</GlassButton>
         <GlassButton onClick={send}>Promise</GlassButton>
       </div>
       <GlassToaster toaster={toast} />

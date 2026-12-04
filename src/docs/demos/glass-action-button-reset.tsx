@@ -6,7 +6,8 @@ import { GlassActionButton } from '@/components/liquid-glass'
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 // Left: `resetAfter` splits the droplet off again after a success.
-// Right: a rejected action splits it off at once, and `onActionError` gets the error.
+// Right: a rejected action splits it off at once, `errorLabel` says so until the next press,
+// and `onActionError` gets the error.
 export default function Demo() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-5">
@@ -27,6 +28,7 @@ export default function Demo() {
         material="tinted"
         className="bg-rose-600 text-white"
         pendingLabel="Sending"
+        errorLabel="Not sent, retry"
         onAction={() => wait(900).then(() => Promise.reject(new Error('Offline')))}
         onActionError={(error) => console.warn(error)}
       >

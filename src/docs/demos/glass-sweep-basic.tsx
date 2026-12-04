@@ -50,7 +50,7 @@ export default function Demo() {
         resetKey={order}
         size="lg"
         material="tinted"
-        className="bg-neutral-900 text-white transition-colors duration-300 data-[state=success]:bg-[#30d158] dark:bg-white dark:text-neutral-900 dark:data-[state=success]:bg-[#30d158] dark:data-[state=success]:text-white"
+        className="bg-neutral-900 text-white transition-colors duration-300 data-[state=success]:bg-[#30d158] data-[state=success]:text-neutral-950 dark:bg-white dark:text-neutral-900 dark:data-[state=success]:bg-[#30d158] dark:data-[state=success]:text-neutral-950"
         pendingLabel="Paying"
         successLabel="Paid"
         onAction={() => new Promise((done) => setTimeout(done, 600))}
@@ -59,7 +59,7 @@ export default function Demo() {
       >
         Pay now
       </GlassActionButton>
-      <p className="h-10 text-sm text-neutral-500 dark:text-neutral-400">
+      <p className="h-10 text-sm text-neutral-600 dark:text-neutral-400">
         {paid ? (
           <button
             type="button"
