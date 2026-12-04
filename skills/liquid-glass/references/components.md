@@ -6,8 +6,7 @@
 
 ```tsx
 import { HugeiconsIcon } from '@hugeicons/react'
-import { PauseIcon, PlayIcon } from '@hugeicons/core-free-icons'
-import { useState } from 'react'
+import { PlayIcon } from '@hugeicons/core-free-icons'
 
 import { GlassButton } from '@/components/liquid-glass'
 
@@ -23,10 +22,7 @@ const fade = (col: number, row: number) => {
 // Clear glass bends whatever sits behind it: here, only a fine grid centred on the glass,
 // on the page's own colour. Watch its lines bend at the rim. The grid is plain DOM: every
 // cell draws its own top and left line, fainter the further it is from the glass.
-// Press it: the label and the icon change, each out of a blur. The button does that for
-// whatever it shows, so all the demo keeps is which of the two it is.
 export default function Demo() {
-  const [playing, setPlaying] = useState(false)
   return (
     <div className="relative isolate flex h-72 w-full max-w-xl items-center justify-center">
       <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
@@ -37,14 +33,8 @@ export default function Demo() {
           </span>
         ))}
       </div>
-      <GlassButton
-        size="xl"
-        tint={0}
-        icon={<HugeiconsIcon icon={playing ? PauseIcon : PlayIcon} />}
-        iconPosition="start"
-        onClick={() => setPlaying((on) => !on)}
-      >
-        {playing ? 'Pause' : 'Play'}
+      <GlassButton size="xl" tint={0} icon={<HugeiconsIcon icon={PlayIcon} />} iconPosition="start">
+        Play
       </GlassButton>
     </div>
   )
@@ -365,7 +355,7 @@ A pointer that holds the button and drags away pulls it after itself. The button
 
 Two buttons that come near each other melt into one body, as two drops of liquid do: pull the round button towards the wide one above. Within reach the sides that face each other lean out, nearer still a bridge forms, and it thins and lets go as they part. They begin to melt once the gap between them is under 6 px, and join under half of that (`COHESION` in `engine.ts`). Joined, hold one and part of its light runs on into the other. Every button of the kit does it, Action Button and Button Group included; a card, a menu or a lens never melts.
 
-> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+> Speed: the kit has two, Default and Quick. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
 
 ## API reference
 
