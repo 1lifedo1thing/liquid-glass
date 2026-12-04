@@ -3057,7 +3057,7 @@ export const RELEASES: Release[] = [
   {
     version: '3.0.20',
     date: '2026-12-05',
-    title: t('The light on a Tabs lens fades all the way out.', 'Tabs merceğindeki ışık sonuna kadar sönüyor.'),
+    title: t('The light on a Tabs lens fades all the way out, and the Toast header\'s buttons take their time.', 'Tabs merceğindeki ışık sonuna kadar sönüyor, Toast başlığının butonları acele etmiyor.'),
     changes: [
       {
         kind: 'fixed',
@@ -3065,6 +3065,14 @@ export const RELEASES: Release[] = [
         text: t(
           'The soft light a lens takes as it lands no longer goes out in one step near its end. The lens was handed back to the flat highlight as soon as it had stopped moving, with some of the light still on it; it now stays until the light has faded.',
           'Merceğin yerine otururken aldığı yumuşak ışık artık sonuna doğru bir adımda kesilmiyor. Mercek, hareketi biter bitmez, üzerinde hâlâ ışık varken düz vurguya geri veriliyordu; artık ışık sönene kadar yerinde kalıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'The two buttons over an open list change between their word and their icon as a notification centre\'s do: in 320 ms that begin as gently as they end. They took 300 ms before, most of it over in the first 120, and read as a snap.',
+          'Açık listenin üstündeki iki buton, yazısı ile simgesi arasında bir bildirim merkezindeki gibi geçiyor: yumuşak başlayıp yumuşak biten 320 ms içinde. Önceden 300 ms sürüyor, çoğu ilk 120 ms\'de bitiyor ve ani görünüyordu.',
         ),
       },
     ],

@@ -426,10 +426,17 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
   )
 }
 
+/**
+ * How a header button changes between its word and its icon: as the buttons of a notification
+ * centre do, 320 ms that begin as gently as they end. (An ease-out of the same length is four
+ * fifths over in its first 120 ms, and reads as a snap.)
+ */
+const SWAP = 'duration-[320ms] ease-[cubic-bezier(0.4,0,0.6,1)] motion-reduce:transition-none'
+
 /** The words of a header button, opening and closing sideways: the button is as wide as what it shows. */
 function Reveal({ shown, children }: { shown: boolean; children: ReactNode }) {
   return (
-    <span aria-hidden={!shown} className="grid transition-[grid-template-columns,opacity] duration-300 ease-out motion-reduce:transition-none" style={{ gridTemplateColumns: shown ? '1fr' : '0fr', opacity: shown ? 1 : 0 }}>
+    <span aria-hidden={!shown} className={`grid transition-[grid-template-columns,opacity] ${SWAP}`} style={{ gridTemplateColumns: shown ? '1fr' : '0fr', opacity: shown ? 1 : 0 }}>
       <span className="min-w-0 overflow-hidden">{children}</span>
     </span>
   )
@@ -482,7 +489,7 @@ function ToastHead({ shown, side, lift, title, less, clear, moved, onLess, onCle
     if (!shown) setClearing(false)
   }, [shown])
   const icon = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, className: 'pointer-events-none size-3' } as const
-  const pill = 'gap-0! transition-[padding] duration-300 ease-out motion-reduce:transition-none'
+  const pill = `gap-0! transition-[padding] ${SWAP}`
   const fade = `transition-opacity duration-300 ease-out ${shown ? 'opacity-100' : 'opacity-0'}`
   return (
     <div
