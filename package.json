@@ -10,7 +10,8 @@
     "dev": "vite dev",
     "build": "vite build && node scripts/verify-static-build.mjs",
     "preview": "vite preview",
-    "perf:sweep": "node perf/sweep/check.mjs"
+    "perf:sweep": "node perf/sweep/check.mjs",
+    "perf:tiles": "node perf/tiles/after.mjs"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.4.0",

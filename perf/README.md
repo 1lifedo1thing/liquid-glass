@@ -29,11 +29,15 @@ It runs the parts below in turn and writes everything to a folder (`--dir`, defa
   which comes while the wave still runs). A late frame is one more than 1.5 refresh intervals after
   the last (the interval is measured before the finger comes down). `--vs` alternates two servers,
   `--rounds`, `--trace` adds what Chrome did per window (style, layout, layerize, paint, GPU),
-  `--profile` the main thread's time by function, `--invalidations` what made each long style pass
+  `--profile` the main thread's time by function (in the burst, or in another window with
+  `--profile-window pull`), `--invalidations` what made each long style pass
   (Chrome's invalidation tracking: it slows the page, so its timings mean nothing), `--scenario
   moving` something moving behind the lean, `--off <switch>` a suspect switched off for a bound
   (`switches.mjs`: rewrites of the served code, measuring only), `--prod` for a production build
-  (served from `.output/public`).
+  (served from `.output/public`), `--save-trace <prefix>` the renderer's trace of each trigger kept
+  in a file (for `freeze.mjs`). Every trigger in `--out` also lists the late frames of the pull
+  (`pullLate`: when, how late, and the pictures, uploads, shader compiles and order in each) and its
+  long animation frames (`pullLoaf`), and every picture with the file and line that asked for it (`dd`).
 - `frames.mjs`: the turn on a virtual clock (time stands still while a frame is worked out, so this
   is the look, not the speed): every frame at 60 fps as a lossless PNG, the glass canvases read
   back with `readPixels` as they were drawn, and the order of what happened in each frame. The
@@ -42,6 +46,21 @@ It runs the parts below in turn and writes everything to a folder (`--dir`, defa
 - `pixels.mjs`: two recordings compared frame by frame (pixels that differ, the largest channel
   difference, where), against the noise of a second recording of the same code; and the order.
 - `summary.mjs`: measure.mjs outputs side by side, with the noise.
+- `freeze.mjs`: the frame the screen stands still in (from the frame the view transition is asked
+  for in to the first one after its pictures are up), broken down by who pays: the sweep's two
+  pictures of the page and their uploads, `unname`, the style Chrome works out again for the whole
+  page once a transition has been asked for, its two captures, the router and React (script, and
+  the new page's style and layout they force), garbage collection. It reads the traces
+  `measure.mjs --profile --save-trace <prefix>` keeps (`<prefix>-<side><round>-<trigger>.json`,
+  the renderer's events around each trigger); the profiler slows the page, so read the shares:
+
+```bash
+node perf/sweep/measure.mjs --url http://127.0.0.1:5204 --prod --profile --rounds 3 --save-trace /tmp/t/old
+```
+
+```bash
+node perf/sweep/freeze.mjs /tmp/t/old-a0-0.json /tmp/t/old-a1-0.json /tmp/t/old-a2-0.json
+```
 
 The old code: copy the checkout, put the old files in, and serve it on a second port (never
 `git stash` in the checkout: other work is in it):
@@ -74,3 +93,30 @@ adb reverse tcp:5193 tcp:5193
 phone is the phone, and no frames (`frames.mjs` needs the headless one).
 
 The measuring browser does not send the site's analytics (`openTab` blocks them).
+
+## tiles
+
+The docs index after the landing page's slide has turned the page to it: the tiles below the screen
+put their demos up after the turn (`src/site/component-grid.tsx`), and these measure the 5 s from
+the wave going out (the `wave-out` mark of `sweep/probe.js`). Phone profile, production builds.
+
+```bash
+pnpm perf:tiles --url http://127.0.0.1:5206 --vs http://127.0.0.1:5205 --rounds 5
+```
+
+- `after.mjs` (`pnpm perf:tiles`): late frames, long animation frames and their scripts, pictures
+  of the page, uploads, the style sheets and properties added in the window, when each tile's demo
+  came (and when it was held, for a grid that puts demos up held first), and the heights at the end. Scenarios: taps on the title at 0.3, 1, 2, 3
+  and 4 s (input delay, and the time to the frame after it), `--scenario fling --at <ms>` (a fling
+  up the page: the finger's delay, when the page is seen moving, the late frames while it runs),
+  `--repeat` (the second turn of a page: what a demo puts up the first time is there by then).
+  `--vs` alternates two servers, `--off <switch>` a suspect switched off for a bound (`switches.mjs`:
+  the mounts after the wave, UI SDK's styles), `--trace`, `--profile`, `--invalidations`,
+  `--save-trace <prefix>` as in `sweep/measure.mjs`.
+- `rules.mjs`: every frame of the docs index checked against the tiles' rules (no tile on the
+  screen without its demo, none before the tiles above it, the heights at the end the server
+  page's); `--jump`, `--jump --mid` (a jump down as soon as the sweep is over), `--desktop`. Exits
+  with 1 when a rule is broken.
+- `look.mjs`: each tile captured once its demo is shown (opened by the slide, or `--server`), and
+  `--compare <old>,<old again>,… <new>,<new again>,…` tile by tile against the noise between
+  captures of the same code (take three a side; the wall clock is stilled for the demos that show it).
