@@ -152,6 +152,31 @@ pnpm perf:tiles --url http://127.0.0.1:5206 --vs http://127.0.0.1:5205 --rounds 
   `--compare <old>,<old again>,… <new>,<new again>,…` tile by tile against the noise between
   captures of the same code (take three a side; the wall clock is stilled for the demos that show it).
 
+## The GPU's share
+
+Slowing the processor does not slow the GPU, so a phone that drops frames because its GPU cannot
+fill the screen in time shows nothing of it in the profiles above. These two look at what the GPU
+is asked for.
+
+- `glass/gpu.mjs`: the GPU's time in each WebGL call of a pull of the landing page's slide (timer
+  queries), with the pixels each call is asked for. On this machine's GPU: read the shares between
+  the calls and old against new, not a phone's milliseconds. One run differs from the next by a
+  third or more: alternate old and new a few times before reading a difference.
+- `glass/twin.mjs`: the proof that a draw cut short loses nothing. The engine cuts a draw to its
+  glass and shadow (`shownOf` in engine.ts) and the lean to as far out as it can show
+  (`shownWithin` in glass-gather.ts); on the landing page's pull and turn, on every docs page
+  walked and pressed, on toasts and on the theme switch, every such draw is drawn once more in
+  full and every pixel outside the cut must be empty, and every frame of the lean is drawn with
+  the old shader too (`--ref`, `origin/main` by default) and must be the same pixels. `--bound`
+  runs against the old build instead: wherever the bound says nothing shows, the old frame must
+  be empty. A change to either cut, or to the lean's shader, is run through it before it ships
+  (a lean shader whose ripple was put behind a condition differed by one in a value in two
+  million: the compiler rounds the same lines another way).
+
+```bash
+node perf/glass/twin.mjs --url http://127.0.0.1:5213
+```
+
 ## The theme switch
 
 `--scenario theme` presses the header's theme button in place of the slide (`sweep/theme.mjs`):

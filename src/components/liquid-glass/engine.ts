@@ -2330,6 +2330,49 @@ function createEngine(): GlassEngine | null {
   const holds = (held: Part | null, part: Part | null) =>
     !held || (!!part && held.x <= part.x && held.y <= part.y && held.x + held.w >= part.x + part.w && held.y + held.h >= part.y + part.h)
 
+  /**
+   * Where a frame of the glass is anything but empty, in device px of its canvas (the top row
+   * first): the body and the shadow it casts. Null: all of the canvas, or most of it anyway.
+   * Past the body's edge (under two device px of it, where the edge is smoothed) the shader writes
+   * the shadow alone, and the shadow is nothing where the body is further off than it reaches: its
+   * near part ends `shadowSoftness` design units from the body moved down by `shadowOffset`, its
+   * far part 1.5 × that from the body moved down by 1.6 × that (`near` and `far` in FRAGMENT; a
+   * rounded box is never nearer than the box around it). So only that much of the canvas is asked
+   * of the GPU and copied out: on a canvas much larger than its glass (a thumb that travels along
+   * a track) the rest was worked out pixel by pixel to come out empty.
+   * Not bounded this way: a halo (light past the edge), a blob or droplets (more than the body),
+   * glass melted into another.
+   */
+  const SHOWN = { pad: 3, most: 0.85 }
+  type Shown = { x: number; y: number; w: number; h: number }
+  const shownOf = (m: GlassLens, dpr: number, devW: number, devH: number, melted: number, halo: boolean): Shown | null => {
+    if (melted || halo || m.blob || (m.droplet && m.droplet.r > 0) || m.droplets?.length) return null
+    const unit = m.unit
+    // (Design units, as the shader has them: uHalf, uShadowSoft, uShadowOffset.)
+    const hx = Math.max(m.hx / unit, 0.5)
+    const hy = Math.max(m.hy / unit, 0.5)
+    let side = hx
+    let up = hy
+    let down = hy
+    if (m.shadow * m.strength > 0) {
+      const soft = m.shadowSoftness
+      const off = m.shadowOffset
+      if (!(soft > 0) || !Number.isFinite(off)) return null
+      side = hx + 1.5 * soft
+      up = hy + Math.max(0, soft - off, 1.5 * soft - 1.6 * off)
+      down = hy + Math.max(0, soft + off, 1.5 * soft + 1.6 * off)
+    }
+    const k = unit * dpr
+    const cx = (m.cx + m.bodyX) / unit
+    const cy = m.cy / unit
+    const x0 = Math.max(0, Math.floor((cx - side) * k) - SHOWN.pad)
+    const x1 = Math.min(devW, Math.ceil((cx + side) * k) + SHOWN.pad)
+    const y0 = Math.max(0, Math.floor((cy - up) * k) - SHOWN.pad)
+    const y1 = Math.min(devH, Math.ceil((cy + down) * k) + SHOWN.pad)
+    if (!(x1 > x0 && y1 > y0)) return null
+    return (x1 - x0) * (y1 - y0) < SHOWN.most * devW * devH ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null
+  }
+
   const draw = (v: GlassView, refresh: boolean, repaint: boolean, read?: GlassLens | null) => {
     const m = read !== undefined ? read : v.lens(refresh)
     let on = shown.get(v)
@@ -2673,9 +2716,18 @@ function createEngine(): GlassEngine | null {
       gl.uniform4f(frostPassAt, 0, 1, 0, 0)
       frostPassHeld = 0
     }
+    // Only where this frame is anything but empty (see `shownOf`): the rest of the canvas is cleared.
+    const only = shownOf(m, dpr, devW, devH, count, !!glow?.halo)
+    if (only) {
+      gl.enable(gl.SCISSOR_TEST)
+      gl.scissor(only.x, devH - only.y - only.h, only.w, only.h)
+    }
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     v.ctx.clearRect(0, 0, devW, devH)
-    v.ctx.drawImage(glCanvas, 0, glCanvas.height - devH, devW, devH, 0, 0, devW, devH)
+    if (only) {
+      gl.disable(gl.SCISSOR_TEST)
+      v.ctx.drawImage(glCanvas, only.x, glCanvas.height - devH + only.y, only.w, only.h, only.x, only.y, only.w, only.h)
+    } else v.ctx.drawImage(glCanvas, 0, glCanvas.height - devH, devW, devH, 0, 0, devW, devH)
     v.drawn?.()
   }
 
