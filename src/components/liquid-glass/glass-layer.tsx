@@ -1077,6 +1077,8 @@ export function GlassLayer({
         growY.v += PULSE_KICK.y
       }
       settle = Math.max(0, pulseHoldRef.current ?? PULSE)
+      // A button is lit as it swells, as by a press at its centre (the engine's rule, above GLOW).
+      engine.light(view)
       dirty()
     }
     const onDown = () => {

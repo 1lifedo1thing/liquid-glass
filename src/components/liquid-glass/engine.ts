@@ -276,6 +276,13 @@ export type GlassEngine = {
    * that rests is let go of; the function returned lets go of it sooner.
    */
   drive: (step: (dt: number) => boolean) => () => void
+  /**
+   * Lights a button at its centre as a press does, with no press behind it (GLOW: it comes up,
+   * holds a moment and fades as it spreads). For a button that answers what has ended by itself,
+   * an action's success: GlassLayer calls it with the swell of a `pulse`. A view that is not a
+   * button takes nothing.
+   */
+  light: (view: GlassView) => void
   /** Any CSS colour (oklch, var(), color-mix…) → 0..1 RGBA. */
   resolveColor: (css: string) => Rgba
 }
@@ -328,6 +335,9 @@ export function stepSpring(s: Spring, target: number, { omega, zeta }: { omega: 
  *   `choices: false`.
  * - A button takes LIGHT too, beneath its GLOW. No light follows the pointer, and a pointer that
  *   only rests on the glass lights nothing.
+ * - A button that swells by itself at the end of something (GlassLayer's `pulse`: an action that
+ *   has succeeded) takes the same GLOW at its centre, as if pressed there once: the swell is a
+ *   press nobody made, and it is lit as one. The engine does it (`light`); nothing else asks.
  *
  * A new component follows the rule by saying what it is: it never draws a light of its own.
  *
@@ -3134,6 +3144,10 @@ function createEngine(): GlassEngine | null {
       gl.deleteTexture(p.front.tex)
     },
     wake,
+    light: (v) => {
+      // (Not asked whether it takes presses: a button that has just finished its action takes none, and is the one this is for.)
+      if (v.button === true) flash(v)
+    },
     drive: (step) => {
       drivers.add(step)
       if (dead) startCoast()
