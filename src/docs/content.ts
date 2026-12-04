@@ -3071,8 +3071,8 @@ export const RELEASES: Release[] = [
         kind: 'improved',
         page: 'action-button',
         text: t(
-          'The button of the first example is clear glass with no tint, in place of a filled one: the page shows through it, and the orange is left to the band it sends across the page.',
-          'İlk örneğin butonu artık dolu değil, tintsiz berrak cam: sayfa içinden görünüyor, turuncu da sayfadan geçirdiği banda kalıyor.',
+          'The button of the first example is clear glass with no tint, in place of a filled one: the page shows through it. What it sends across the page on a success is now the wave, in orange (`colors`), in place of the band.',
+          'İlk örneğin butonu artık dolu değil, tintsiz berrak cam: sayfa içinden görünüyor. Başarıda sayfadan geçirdiği şey de artık bant değil, turuncu dalga (`colors`).',
         ),
       },
       {
