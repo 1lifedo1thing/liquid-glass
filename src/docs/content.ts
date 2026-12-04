@@ -3055,6 +3055,21 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '3.0.20',
+    date: '2026-12-05',
+    title: t('The light on a Tabs lens fades all the way out.', 'Tabs merceğindeki ışık sonuna kadar sönüyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'tabs',
+        text: t(
+          'The soft light a lens takes as it lands no longer goes out in one step near its end. The lens was handed back to the flat highlight as soon as it had stopped moving, with some of the light still on it; it now stays until the light has faded.',
+          'Merceğin yerine otururken aldığı yumuşak ışık artık sonuna doğru bir adımda kesilmiyor. Mercek, hareketi biter bitmez, üzerinde hâlâ ışık varken düz vurguya geri veriliyordu; artık ışık sönene kadar yerinde kalıyor.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.0.19',
     date: '2026-12-05',
     title: t('Slider, Switch and Checkbox no longer need three.js.', 'Slider, Switch ve Checkbox artık three.js istemiyor.'),
