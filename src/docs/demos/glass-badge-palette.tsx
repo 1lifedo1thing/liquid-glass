@@ -19,7 +19,7 @@ export default function Demo() {
           <GlassBadge className={swatch.badge} dotColor={swatch.dot}>
             {swatch.label}
           </GlassBadge>
-          <code className="text-xs text-neutral-500 dark:text-neutral-400">{swatch.badge.split(' ')[0]}</code>
+          <code className="text-xs text-neutral-600 dark:text-neutral-400">{swatch.badge.split(' ')[0]}</code>
         </div>
       ))}
     </div>

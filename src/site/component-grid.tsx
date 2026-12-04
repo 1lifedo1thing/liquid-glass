@@ -107,7 +107,7 @@ function Tile({ page, locale, index, wide = false, inspector = false }: { page: 
       <div
         ref={stage}
         // (A demo marked data-bleed runs edge to edge in any tile.)
-        className={`flex w-full flex-1 items-center justify-center pt-16 pb-2 sm:py-24 has-[>[data-bleed]]:px-0! ${
+        className={`flex w-full flex-1 items-center justify-center pt-16 pb-2 sm:pt-24 sm:pb-6 has-[>[data-bleed]]:px-0! ${
           // A wide tile without notes runs its demo edge to edge (the glass cards' rows of colour).
           wide && !inspector ? 'min-h-[320px] sm:min-h-[460px]' : wide ? 'min-h-[360px] px-5 sm:min-h-[520px] sm:px-6' : 'min-h-[280px] px-5 sm:min-h-[420px] sm:px-6'
         }`}
@@ -119,8 +119,8 @@ function Tile({ page, locale, index, wide = false, inspector = false }: { page: 
         page={page}
         locale={locale}
         aria-label={`${t.docs.open}: ${page.title[locale]}`}
-        // Over the stage's bottom band from sm up; under the stage on phones, so it never covers the demo.
-        className="group/link relative flex items-end justify-between gap-6 px-7 pt-4 pb-6 sm:absolute sm:inset-x-0 sm:bottom-0"
+        // Under the stage at every width: a long signature (two or three lines in Turkish) never covers the demo or takes its presses.
+        className="group/link relative flex items-end justify-between gap-6 px-7 pt-4 pb-6"
       >
         <span className="flex min-w-0 flex-col gap-1">
           <span className="text-[19px] leading-tight font-semibold tracking-[-0.02em] text-foreground">{page.title[locale]}</span>
