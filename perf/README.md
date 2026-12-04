@@ -44,8 +44,19 @@ It runs the parts below in turn and writes everything to a folder (`--dir`, defa
   slide is ended from the keyboard (End): a finger scripted frame by frame on a clock that stands
   still is not taken whole by the slide, and two versions compared must get the same input.
 - `pixels.mjs`: two recordings compared frame by frame (pixels that differ, the largest channel
-  difference, where), against the noise of a second recording of the same code; and the order.
-- `summary.mjs`: measure.mjs outputs side by side, with the noise.
+  difference, where), against the noise of more recordings of the same old code (a pixel of new is
+  a change only outside what they all show there); and the order. Hairlines (borders, the Press
+  tile's grid) can rasterize a little differently from one recording of the same code to the next:
+  record old three or four times before calling such a difference a change.
+- `summary.mjs`: measure.mjs outputs side by side, with the noise; `window ms` is a window's own
+  length (for `wait`, from the slide's end to the turn: a turn that comes sooner or later shows there).
+- `hold.mjs`: what the screen shows, not how fast (written for the docs made ahead while the page
+  leans in, local branch `claude/sweep-turn-ahead-wip`): for the slide's turn the address, whether
+  the history entry is masked, the
+  title, the band and what `#content` holds, before, during and after the turn, then back and
+  forward; and for an ordinary link between the landing page and the docs, slowed six times, every
+  frame on which that changes. `--vs` runs a second server and says whether the two show the same
+  (the hidden docs and the mask, which the screen does not show, left out); `--page /tr` for Turkish.
 - `freeze.mjs`: the frame the screen stands still in (from the frame the view transition is asked
   for in to the first one after its pictures are up), broken down by who pays: the sweep's two
   pictures of the page and their uploads, `unname`, the style Chrome works out again for the whole
@@ -60,6 +71,14 @@ node perf/sweep/measure.mjs --url http://127.0.0.1:5204 --prod --profile --round
 
 ```bash
 node perf/sweep/freeze.mjs /tmp/t/old-a0-0.json /tmp/t/old-a1-0.json /tmp/t/old-a2-0.json
+```
+
+- `longest.mjs`: the longest animation frames of one window (`--window pull`, `wait`, `burst`…),
+  from the same traces, each broken down by script file, by function and by Chrome's own work
+  (style, layout, paint…): for a long frame that is not the frozen one, such as one in the lean.
+
+```bash
+node perf/sweep/longest.mjs --window pull /tmp/t/new-a0-1.json /tmp/t/old-a0-1.json
 ```
 
 The old code: copy the checkout, put the old files in, and serve it on a second port (never

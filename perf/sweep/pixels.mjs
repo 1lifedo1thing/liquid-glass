@@ -3,18 +3,19 @@
 //
 //   node perf/sweep/pixels.mjs <old> <new>              # old against new
 //   node perf/sweep/pixels.mjs <old> <new> <old2>       # and the noise: old against a second recording of old
+//   node perf/sweep/pixels.mjs <old> <new> <old2> <old3> …   # the noise of several recordings of old
 //
-// With the noise: a pixel that is the same in both recordings of old and differs in new is a change
-// in the look ("clean"). A pixel that differs between the two recordings of old is noise (something
-// that runs on real time, not the clock): it is counted apart and cannot be judged.
-// A difference above the noise is a change in the look.
+// With the noise: a pixel of new is a change in the look ("clean") where it lies outside what the
+// recordings of old show there (any channel beyond their lowest or highest value; where they all
+// agree, any difference). Within that range it is noise (something that runs on real time, not the
+// clock): counted apart. A difference above the noise is a change in the look.
 import { readFileSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { decodePng } from '../lib/png.mjs'
 
-const [a, b, noiseDir] = process.argv.slice(2)
-if (!a || !b) throw new Error('usage: pixels.mjs <old> <new> [<old again>]')
+const [a, b, ...noiseDirs] = process.argv.slice(2)
+if (!a || !b) throw new Error('usage: pixels.mjs <old> <new> [<old again> …]')
 
 const load = (dir) => JSON.parse(readFileSync(path.join(dir, 'frames.json'), 'utf8'))
 const at = (log, name) => log.frames.findIndex((f) => f.marks.includes(name))
@@ -43,8 +44,8 @@ function diff(x, y, width) {
   return { count, most, box: count ? [x0, y0, x1, y1] : null }
 }
 
-/** Old, new and old again, pixel by pixel: what differs in new where the two olds agree, and how much lies in the noise. */
-function diff3(a, b, n, width) {
+/** Old, new and the olds again, pixel by pixel: what in new lies outside what the olds show (by how much), and how much lies in the noise. */
+function diff3(a, b, ns, width) {
   let clean = 0
   let most = 0
   let noisy = 0
@@ -55,12 +56,23 @@ function diff3(a, b, n, width) {
   for (let i = 0; i < a.length; i += 4) {
     const d = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2]), Math.abs(a[i + 3] - b[i + 3]))
     if (!d) continue
-    if (a[i] !== n[i] || a[i + 1] !== n[i + 1] || a[i + 2] !== n[i + 2] || a[i + 3] !== n[i + 3]) {
+    // How far new lies outside the olds' range, channel by channel.
+    let out = 0
+    for (let c = 0; c < 4; c++) {
+      let lo = a[i + c]
+      let hi = lo
+      for (const n of ns) {
+        if (n[i + c] < lo) lo = n[i + c]
+        if (n[i + c] > hi) hi = n[i + c]
+      }
+      out = Math.max(out, lo - b[i + c], b[i + c] - hi)
+    }
+    if (out <= 0) {
       noisy++
       continue
     }
     clean++
-    if (d > most) most = d
+    if (out > most) most = out
     const p = i / 4
     const px = p % width
     const py = (p - px) / width
@@ -72,7 +84,7 @@ function diff3(a, b, n, width) {
   return { count: clean, most, noisy, box: clean ? [x0, y0, x1, y1] : null }
 }
 
-function compare(dirA, dirB, dirN = null) {
+function compare(dirA, dirB, dirNs = []) {
   const A = load(dirA)
   const B = load(dirB)
   const marks = ['touchstart', 'touchend', 'turn', 'vt-start', 'vt-ready', 'wave-out']
@@ -83,9 +95,9 @@ function compare(dirA, dirB, dirN = null) {
     const name = `f${String(f).padStart(4, '0')}`
     const pa = decodePng(readFileSync(path.join(dirA, `${name}.png`)))
     const pb = decodePng(readFileSync(path.join(dirB, `${name}.png`)))
-    const pn = dirN && existsSync(path.join(dirN, `${name}.png`)) ? decodePng(readFileSync(path.join(dirN, `${name}.png`))) : null
+    const pns = dirNs.filter((d) => existsSync(path.join(d, `${name}.png`))).map((d) => decodePng(readFileSync(path.join(d, `${name}.png`))).data)
     const same = pa.width === pb.width && pa.height === pb.height
-    const row = { f, screen: !same ? { count: -1, most: 255, box: null } : pn ? diff3(pa.data, pb.data, pn.data, pa.width) : diff(pa.data, pb.data, pa.width) }
+    const row = { f, screen: !same ? { count: -1, most: 255, box: null } : pns.length ? diff3(pa.data, pb.data, pns, pa.width) : diff(pa.data, pb.data, pa.width) }
     for (const tag of ['lean', 'wave']) {
       const ca = A.frames[f].canvases[tag]
       const cb = B.frames[f].canvases[tag]
@@ -96,9 +108,12 @@ function compare(dirA, dirB, dirN = null) {
       }
       const ra = gunzipSync(readFileSync(path.join(dirA, `${name}.${tag}.rgba.gz`)))
       const rb = gunzipSync(readFileSync(path.join(dirB, `${name}.${tag}.rgba.gz`)))
-      const nf = dirN ? path.join(dirN, `${name}.${tag}.rgba.gz`) : null
-      const rn = nf && existsSync(nf) ? gunzipSync(readFileSync(nf)) : null
-      row[tag] = rn && rn.length === ra.length ? diff3(ra, rb, rn, ca.w) : diff(ra, rb, ca.w)
+      const rns = dirNs
+        .map((d) => path.join(d, `${name}.${tag}.rgba.gz`))
+        .filter((nf) => existsSync(nf))
+        .map((nf) => gunzipSync(readFileSync(nf)))
+        .filter((rn) => rn.length === ra.length)
+      row[tag] = rns.length ? diff3(ra, rb, rns, ca.w) : diff(ra, rb, ca.w)
     }
     row.orderSame = A.frames[f].order === B.frames[f].order
     row.order = [A.frames[f].order, B.frames[f].order]
@@ -127,13 +142,14 @@ const summary = (r) => {
   return s
 }
 
-const withNoise = !!noiseDir && existsSync(noiseDir)
-const main = compare(a, b, withNoise ? noiseDir : null)
+const noise = noiseDirs.filter((d) => existsSync(d))
+const withNoise = noise.length > 0
+const main = compare(a, b, noise)
 console.log(`frames ${main.lengths.join(' / ')}; marks (frame index, old / new): ${JSON.stringify(main.align)}`)
-if (withNoise) console.log('old → old again (noise):', JSON.stringify(summary(compare(a, noiseDir))))
-console.log(withNoise ? 'old → new, where the two olds agree:' : 'old → new:', JSON.stringify(summary(main)))
-// Every frame that differs. With the noise: pixels the two olds agree on and new does not (a change
-// in the look), and apart from them the pixels that were noise in that frame.
+for (const n of noise) console.log(`old → ${path.basename(n)} (noise):`, JSON.stringify(summary(compare(a, n))))
+console.log(withNoise ? `old → new, outside what the ${noise.length + 1} olds show:` : 'old → new:', JSON.stringify(summary(main)))
+// Every frame that differs. With the noise: pixels of new outside what the olds show (a change in the
+// look; `max` is how far outside), and apart from them the pixels that were noise in that frame.
 let changed = 0
 for (const row of main.rows) {
   const parts = []
@@ -146,4 +162,4 @@ for (const row of main.rows) {
   if (!row.orderSame) parts.push(`order ${row.order[0] || '-'} → ${row.order[1] || '-'}`)
   if (parts.length) console.log(`f${row.f}: ${parts.join(' · ')}`)
 }
-if (withNoise) console.log(changed ? `${changed} frame layers differ where the two olds agree: a change in the look.` : 'No pixel differs where the two recordings of old agree: no change in the look.')
+if (withNoise) console.log(changed ? `${changed} frame layers lie outside what the recordings of old show: a change in the look.` : 'No pixel lies outside what the recordings of old show: no change in the look.')
