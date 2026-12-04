@@ -23,7 +23,8 @@ export default function Demo() {
       <GlassActionButton
         resetKey={run}
         size="lg"
-        tint={0}
+        material="tinted"
+        className="bg-[#ef6e17] text-white"
         pendingLabel="Deploying"
         successLabel="Deployed"
         onAction={() => wait(1400)}
