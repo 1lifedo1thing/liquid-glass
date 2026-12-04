@@ -3071,8 +3071,8 @@ export const RELEASES: Release[] = [
         kind: 'improved',
         page: 'toast',
         text: t(
-          'The two buttons over an open list change between their word and their icon as a notification centre\'s do: in 320 ms that begin as gently as they end. They took 300 ms before, most of it over in the first 120, and read as a snap.',
-          'Açık listenin üstündeki iki buton, yazısı ile simgesi arasında bir bildirim merkezindeki gibi geçiyor: yumuşak başlayıp yumuşak biten 320 ms içinde. Önceden 300 ms sürüyor, çoğu ilk 120 ms\'de bitiyor ve ani görünüyordu.',
+          'The two buttons over an open list change between their word and their icon as a notification centre\'s do. The word and the icon lie one over the other at the button\'s leading edge and fade through each other while the button grows or shrinks to the one it shows, in 320 ms that begin as gently as they end. Before, what a button showed was built anew at every change, so it jumped to the other at once and only the padding moved.',
+          'Açık listenin üstündeki iki buton, yazısı ile simgesi arasında bir bildirim merkezindeki gibi geçiyor. Yazı ile simge butonun baş kenarında üst üste duruyor ve buton gösterdiğinin genişliğine büyüyüp küçülürken birbirinin içinden solarak değişiyor: yumuşak başlayıp yumuşak biten 320 ms içinde. Önceden butonun gösterdiği her değişimde baştan kuruluyor, bu yüzden bir anda ötekine atlıyor ve yalnızca iç boşluk hareket ediyordu.',
         ),
       },
     ],

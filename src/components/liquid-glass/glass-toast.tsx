@@ -432,12 +432,41 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
  * fifths over in its first 120 ms, and reads as a snap.)
  */
 const SWAP = 'duration-[320ms] ease-[cubic-bezier(0.4,0,0.6,1)] motion-reduce:transition-none'
+/** The side of a header button's icon (px). */
+const ICON = 12
 
-/** The words of a header button, opening and closing sideways: the button is as wide as what it shows. */
-function Reveal({ shown, children }: { shown: boolean; children: ReactNode }) {
+/**
+ * What a header button shows: its word or its icon, one over the other, both at the button's
+ * leading edge. Neither moves: the button grows or shrinks to the one it shows (the word's
+ * width is measured), its far edge cuts the word, and the two fade through each other.
+ * `at` says when it shows the word: while the clear button is reached for (`reach`) or while it
+ * is not (`rest`). It reads that from the header (Reaching) and is not handed it: a button
+ * builds what it shows anew when that is given something else (GlassSwap), and a face built
+ * anew has nothing to change from.
+ */
+const Reaching = createContext(false)
+function Face({ word, at, children }: { word: string; at: 'rest' | 'reach'; children: ReactNode }) {
+  const worded = useContext(Reaching) === (at === 'reach')
+  const text = useRef<HTMLSpanElement>(null)
+  const [wide, setWide] = useState<number>()
+  useLayoutEffect(() => {
+    const el = text.current
+    if (!el) return
+    // (The style's width, not the box on screen: a pressed button is scaled.)
+    const measure = () => setWide(parseFloat(getComputedStyle(el).width) || undefined)
+    measure()
+    const watch = new ResizeObserver(measure)
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
   return (
-    <span aria-hidden={!shown} className={`grid transition-[grid-template-columns,opacity] ${SWAP}`} style={{ gridTemplateColumns: shown ? '1fr' : '0fr', opacity: shown ? 1 : 0 }}>
-      <span className="min-w-0 overflow-hidden">{children}</span>
+    <span className={`relative block overflow-hidden transition-[width] ${SWAP}`} style={{ width: wide === undefined ? undefined : worded ? wide : ICON }}>
+      <span ref={text} aria-hidden={!worded} className={`block w-max whitespace-nowrap transition-opacity ${SWAP}`} style={{ opacity: worded ? 1 : 0 }}>
+        {word}
+      </span>
+      <span aria-hidden={worded} className={`absolute inset-y-0 left-0 flex items-center transition-opacity ${SWAP}`} style={{ opacity: worded ? 0 : 1 }}>
+        {children}
+      </span>
     </span>
   )
 }
@@ -507,36 +536,36 @@ function ToastHead({ shown, side, lift, title, less, clear, moved, onLess, onCle
       {/* The name in the tone of the toasts' glass (the page's own colour before it draws, and without WebGL2). */}
       <div className={`relative flex h-full items-center gap-2 pr-1.5 pl-4 group-has-[[data-glass-toast][data-glass-tone=dark]]/toaster:text-white group-has-[[data-glass-toast][data-glass-tone=light]]/toaster:text-neutral-900 ${fade}`}>
         <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{title}</span>
-        {less !== undefined && (
-          <GlassButton size="sm" tint={1} pull={false} aria-label={less} onClick={onLess} className={`${pill} ${clearing ? 'px-2.5!' : 'px-3.5!'}`}>
-            <Reveal shown={!clearing}>{less}</Reveal>
-            <Reveal shown={clearing}>
+        <Reaching.Provider value={clearing}>
+          {less !== undefined && (
+            <GlassButton size="sm" tint={1} pull={false} aria-label={less} onClick={onLess} className={`${pill} ${clearing ? 'px-2.5!' : 'px-3.5!'}`}>
+              <Face word={less} at="rest">
+                <svg {...icon}>
+                  {/* Towards the pile: the list folds up at the top of the screen, down at the bottom. */}
+                  <path d={side === 'top' ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
+                </svg>
+              </Face>
+            </GlassButton>
+          )}
+          <GlassButton
+            size="sm"
+            tint={1}
+            pull={false}
+            aria-label={clear}
+            onClick={onClear}
+            onPointerEnter={() => setClearing(true)}
+            onPointerLeave={() => setClearing(false)}
+            onFocus={(event: FocusEvent<HTMLElement>) => event.target.matches(':focus-visible') && setClearing(true)}
+            onBlur={() => setClearing(false)}
+            className={`${pill} ${clearing ? 'px-3.5!' : 'px-2.5!'}`}
+          >
+            <Face word={clear} at="reach">
               <svg {...icon}>
-                {/* Towards the pile: the list folds up at the top of the screen, down at the bottom. */}
-                <path d={side === 'top' ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
+                <path d="M6 6l12 12M18 6L6 18" />
               </svg>
-            </Reveal>
+            </Face>
           </GlassButton>
-        )}
-        <GlassButton
-          size="sm"
-          tint={1}
-          pull={false}
-          aria-label={clear}
-          onClick={onClear}
-          onPointerEnter={() => setClearing(true)}
-          onPointerLeave={() => setClearing(false)}
-          onFocus={(event: FocusEvent<HTMLElement>) => event.target.matches(':focus-visible') && setClearing(true)}
-          onBlur={() => setClearing(false)}
-          className={`${pill} ${clearing ? 'px-3.5!' : 'px-2.5!'}`}
-        >
-          <Reveal shown={!clearing}>
-            <svg {...icon}>
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </Reveal>
-          <Reveal shown={clearing}>{clear}</Reveal>
-        </GlassButton>
+        </Reaching.Provider>
       </div>
     </div>
   )
