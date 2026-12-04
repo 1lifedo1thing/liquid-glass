@@ -44,7 +44,7 @@
   --muted: #f3f3f5;
   --muted-foreground: #66666e;
   /* Tertiary text: 4.5:1 on every surface but the stage. */
-  --faint: #6f6f76;
+  --faint: #6e6e75;
   --border: rgba(0, 0, 0, 0.08);
   --border-strong: rgba(0, 0, 0, 0.14);
   --stage: #ececee;
@@ -59,9 +59,9 @@
   --rail: rgba(10, 20, 40, 0.075);
   --node: rgba(10, 20, 40, 0.2);
 
-  --kind-new: #007447;
-  --kind-improved: #205fd1;
-  --kind-fixed: #995300;
+  --kind-new: #007044;
+  --kind-improved: #1b5bcc;
+  --kind-fixed: #954f00;
   --kind-removed: #b4234a;
 
   --tok-keyword: #b4237e;
@@ -114,7 +114,7 @@
   --tok-string: #6fd3a3;
   --tok-tag: #7cb0ff;
   --tok-attr: #f2c27b;
-  --tok-comment: #797983;
+  --tok-comment: #7b7b85;
 }
 
 @theme inline {

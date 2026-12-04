@@ -24,7 +24,7 @@ export default function Demo() {
     <div className="@container w-full max-w-2xl">
       <div className="flex flex-col items-center gap-8 @lg:flex-row @lg:justify-between">
         <div className="flex flex-col items-center @lg:items-start">
-          <p className="flex items-center gap-2 text-lg text-neutral-500 dark:text-neutral-400">
+          <p className="flex items-center gap-2 text-lg text-neutral-600 dark:text-neutral-400">
             <HugeiconsIcon icon={AlarmClockIcon} className="size-5" />
             <span>
               <span className="font-light">Time to</span> <span className="font-display">wake up</span>

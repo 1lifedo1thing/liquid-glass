@@ -41,7 +41,7 @@ export default function Demo() {
       <button
         type="button"
         onClick={() => setRun((n) => n + 1)}
-        className="flex cursor-pointer items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+        className="flex cursor-pointer items-center gap-1.5 text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
       >
         <HugeiconsIcon icon={RotateCcwIcon} className="size-3.5" />
         Start over

@@ -14,7 +14,7 @@ export default function Demo() {
       </div>
       <div className="mt-4 flex items-baseline justify-between gap-4 px-1">
         <p className="text-[17px] font-semibold tracking-tight text-neutral-900 dark:text-white">Night Drive LP</p>
-        <p className="text-[15px] text-neutral-500 tabular-nums dark:text-neutral-400">
+        <p className="text-[15px] text-neutral-600 tabular-nums dark:text-neutral-400">
           <s>$26</s> <span className="font-semibold text-neutral-900 dark:text-white">$18</span>
         </p>
       </div>
