@@ -3054,6 +3054,21 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '3.0.12',
+    date: '2026-12-04',
+    title: t('Checkbox no longer leaves a white dot behind when it is unchecked.', 'Checkbox işareti kaldırılınca artık arkasında beyaz bir nokta bırakmıyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'checkbox',
+        text: t(
+          'Unchecked, the box no longer keeps a small white dot where the check began: the mark is drawn inside the box\'s clip and not at all once it has faded out. Thanks to Axyl1410 for the fix.',
+          'İşareti kaldırılan kutu, onay işaretinin başladığı yerde artık küçük beyaz bir nokta tutmuyor: işaret kutunun kırpmasının içinde çiziliyor, söndükten sonra hiç çizilmiyor. Düzeltme için Axyl1410\'a teşekkürler.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.0.11',
     date: '2026-12-04',
     title: t('Sweep: what the page does not show is not looked at.', 'Sweep: sayfanın göstermediğine bakılmıyor.'),
