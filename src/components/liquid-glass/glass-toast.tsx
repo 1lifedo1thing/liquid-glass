@@ -43,7 +43,7 @@ import { createPortal } from 'react-dom'
 import { getGlassEngine } from './engine'
 import { GlassButton } from './glass-button'
 import { GATHER, canGather, gatherPage } from './glass-gather'
-import { GlassLayer, type GlassOptics } from './glass-layer'
+import { GLASS_REVEAL, GlassLayer, GlassReveal, type GlassOptics } from './glass-layer'
 
 export { createToaster, toast } from '@ui-sdk/react/toast'
 export type { ToastData as GlassToastData } from '@ui-sdk/react/toast'
@@ -427,47 +427,18 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
 }
 
 /**
- * How a header button changes between its word and its icon: as the buttons of a notification
- * centre do, 320 ms that begin as gently as they end. (An ease-out of the same length is four
- * fifths over in its first 120 ms, and reads as a snap.)
- */
-const SWAP = 'duration-[320ms] ease-[cubic-bezier(0.4,0,0.6,1)] motion-reduce:transition-none'
-/** The side of a header button's icon (px). */
-const ICON = 12
-
-/**
- * What a header button shows: its word or its icon, one over the other, both at the button's
- * leading edge. Neither moves: the button grows or shrinks to the one it shows (the word's
- * width is measured), its far edge cuts the word, and the two fade through each other.
- * `at` says when it shows the word: while the clear button is reached for (`reach`) or while it
- * is not (`rest`). It reads that from the header (Reaching) and is not handed it: a button
- * builds what it shows anew when that is given something else (GlassSwap), and a face built
- * anew has nothing to change from.
+ * What a header button shows: its word or its icon, changing as GlassReveal has it. `at` says
+ * when it shows the word: while the clear button is reached for (`reach`) or while it is not
+ * (`rest`). It reads that from the header (Reaching) and is not handed it: a button builds what
+ * it shows anew when that is given something else (GlassSwap), and a face built anew has
+ * nothing to change from.
  */
 const Reaching = createContext(false)
 function Face({ word, at, children }: { word: string; at: 'rest' | 'reach'; children: ReactNode }) {
-  const worded = useContext(Reaching) === (at === 'reach')
-  const text = useRef<HTMLSpanElement>(null)
-  const [wide, setWide] = useState<number>()
-  useLayoutEffect(() => {
-    const el = text.current
-    if (!el) return
-    // (The style's width, not the box on screen: a pressed button is scaled.)
-    const measure = () => setWide(parseFloat(getComputedStyle(el).width) || undefined)
-    measure()
-    const watch = new ResizeObserver(measure)
-    watch.observe(el)
-    return () => watch.disconnect()
-  }, [])
   return (
-    <span className={`relative block overflow-hidden transition-[width] ${SWAP}`} style={{ width: wide === undefined ? undefined : worded ? wide : ICON }}>
-      <span ref={text} aria-hidden={!worded} className={`block w-max whitespace-nowrap transition-opacity ${SWAP}`} style={{ opacity: worded ? 1 : 0 }}>
-        {word}
-      </span>
-      <span aria-hidden={worded} className={`absolute inset-y-0 left-0 flex items-center transition-opacity ${SWAP}`} style={{ opacity: worded ? 0 : 1 }}>
-        {children}
-      </span>
-    </span>
+    <GlassReveal word={word} shown={useContext(Reaching) === (at === 'reach')}>
+      {children}
+    </GlassReveal>
   )
 }
 
@@ -518,7 +489,7 @@ function ToastHead({ shown, side, lift, title, less, clear, moved, onLess, onCle
     if (!shown) setClearing(false)
   }, [shown])
   const icon = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, className: 'pointer-events-none size-3' } as const
-  const pill = `gap-0! transition-[padding] ${SWAP}`
+  const pill = `gap-0! transition-[padding] ${GLASS_REVEAL}`
   const fade = `transition-opacity duration-300 ease-out ${shown ? 'opacity-100' : 'opacity-0'}`
   return (
     <div

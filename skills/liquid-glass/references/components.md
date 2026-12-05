@@ -1939,10 +1939,13 @@ const fade = (col: number, row: number) => {
 
 // The actions of a message. Some share a body of glass, some stand apart: nested groups, with
 // the outer one only spacing them. The glass is white unless a group brings its own colour,
-// as the back button does. Snooze stands apart in clear glass (`material="clear"`): it bends the
-// grid, and its rim mirrors the white glass beside it. The three dots stand apart and are a
-// Menu: their glass grows down into the menu and the dots go, and it runs back the same way.
-// Where the row would not fit (a phone), the labels step aside and the icons carry it.
+// as the back button does. Back and Snooze are icons until the pointer, a finger or the
+// keyboard's focus is on them: then their word comes in beside the icon (`reveal`) and the
+// bodies beside them make room. Archive and Report have their word where the row fits
+// (`--glass-open`) and do the same where it does not (a phone). Snooze stands apart in clear
+// glass (`material="clear"`): it bends the grid, and its rim mirrors the white glass beside it.
+// The three dots stand apart and are a Menu: their glass grows down into the menu and the dots
+// go, and it runs back the same way.
 // Point at a body and it swells; press and it grows. Behind them, the Press demo's fine grid
 // on the page's own colour, centred on the glass: plain DOM, every cell draws its own top
 // and left line, fainter towards the edge.
@@ -1959,24 +1962,21 @@ export default function Demo() {
       </div>
       <GlassButtonGroup aria-label="Message">
         <GlassButtonGroup className="bg-neutral-900 text-white">
-          <GlassButtonGroupItem aria-label="Back" className="px-0">
+          <GlassButtonGroupItem reveal="Back">
             <HugeiconsIcon icon={ArrowLeft02Icon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup>
-          <GlassButtonGroupItem className="@max-[440px]:px-0">
+          <GlassButtonGroupItem reveal="Archive" className="@min-[440px]:[--glass-open:1]">
             <HugeiconsIcon icon={ArchiveIcon} />
-            <span className="@max-[440px]:sr-only">Archive</span>
           </GlassButtonGroupItem>
-          <GlassButtonGroupItem className="@max-[440px]:px-0">
+          <GlassButtonGroupItem reveal="Report" className="@min-[440px]:[--glass-open:1]">
             <HugeiconsIcon icon={Flag02Icon} />
-            <span className="@max-[440px]:sr-only">Report</span>
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup material="clear">
-          <GlassButtonGroupItem className="@max-[440px]:px-0">
+          <GlassButtonGroupItem reveal="Snooze">
             <HugeiconsIcon icon={Clock01Icon} />
-            <span className="@max-[440px]:sr-only">Snooze</span>
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassMenu>
@@ -2058,6 +2058,22 @@ Nest groups to keep some actions in one body and others on their own. The outer 
 <GlassButtonGroup aria-label="Message">
   <GlassButtonGroup>
     <GlassButtonGroupItem aria-label="Back" className="px-0"><ArrowLeft /></GlassButtonGroupItem>
+  </GlassButtonGroup>
+  <GlassButtonGroup>
+    <GlassButtonGroupItem>Archive</GlassButtonGroupItem>
+    <GlassButtonGroupItem>Report</GlassButtonGroupItem>
+  </GlassButtonGroup>
+</GlassButtonGroup>
+```
+
+## An icon that shows its word
+
+Give an icon item its word with `reveal`: under the pointer, or with the keyboard's focus on it, the word comes in beside the icon and goes again after. Under a finger it comes in too, and stays a moment after the finger has lifted. The icon stays where it is; the body grows to make room for the word, in 320 ms that begin as gently as they end, and the bodies beside it move over, their glass with them. The word is the item's `aria-label` too, so it needs no other. The item is square at rest by itself: leave `px-0` out. `--glass-open: 1` on the item keeps the word shown, so a breakpoint class such as `sm:[--glass-open:1]` gives a label where there is room and an icon that shows its word where there is not. In the example above Back and Snooze are always icons, and Archive and Report are on a phone. The change is `GlassReveal` of `glass-layer.tsx` with `keep`; without it the word takes the icon's place, as in the header of a Toast list. Use it, with `GLASS_REVEAL` for the timing and `followGlass` for the glass beside it, for a button of your own.
+
+```tsx
+<GlassButtonGroup aria-label="Message">
+  <GlassButtonGroup>
+    <GlassButtonGroupItem reveal="Back" onClick={back}><ArrowLeft /></GlassButtonGroupItem>
   </GlassButtonGroup>
   <GlassButtonGroup>
     <GlassButtonGroupItem>Archive</GlassButtonGroupItem>
@@ -2180,6 +2196,7 @@ export default function Demo() {
 | `loop` | `boolean` | `true` | Whether the arrow keys wrap from the last item to the first. Set it on the outermost group. |
 | `…rest` | `div attributes` | — | Passed to the group (`aria-label`, `className`…). |
 | `GlassButtonGroupItem asChild` | `boolean` | `false` | Render the item on its single child element (a router `<Link>`, which stays a link) instead of a `<button>`. Otherwise it takes button attributes (`onClick`, `disabled`…); a disabled item stays reachable with the arrow keys and does nothing when pressed. |
+| `GlassButtonGroupItem reveal` | `string` | — | The word of an item that is an icon: under the pointer or the keyboard's focus it comes in beside the icon, and goes again after; under a finger it stays a moment. It is the item's `aria-label` too, unless you give one. `--glass-open: 1` on the item keeps the word shown (`sm:[--glass-open:1]`). Not with `asChild`. |
 | `GlassButtonGroupSeparator` | `className` | — | A hairline between two items. It turns with the group. |
 | `GlassButtonGroupText` | `span attributes` | — | Text that is not a button. |
 
@@ -3005,10 +3022,13 @@ const fade = (col: number, row: number) => {
 
 // The actions of a message. Some share a body of glass, some stand apart: nested groups, with
 // the outer one only spacing them. The glass is white unless a group brings its own colour,
-// as the back button does. Snooze stands apart in clear glass (`material="clear"`): it bends the
-// grid, and its rim mirrors the white glass beside it. The three dots stand apart and are a
-// Menu: their glass grows down into the menu and the dots go, and it runs back the same way.
-// Where the row would not fit (a phone), the labels step aside and the icons carry it.
+// as the back button does. Back and Snooze are icons until the pointer, a finger or the
+// keyboard's focus is on them: then their word comes in beside the icon (`reveal`) and the
+// bodies beside them make room. Archive and Report have their word where the row fits
+// (`--glass-open`) and do the same where it does not (a phone). Snooze stands apart in clear
+// glass (`material="clear"`): it bends the grid, and its rim mirrors the white glass beside it.
+// The three dots stand apart and are a Menu: their glass grows down into the menu and the dots
+// go, and it runs back the same way.
 // Point at a body and it swells; press and it grows. Behind them, the Press demo's fine grid
 // on the page's own colour, centred on the glass: plain DOM, every cell draws its own top
 // and left line, fainter towards the edge.
@@ -3025,24 +3045,21 @@ export default function Demo() {
       </div>
       <GlassButtonGroup aria-label="Message">
         <GlassButtonGroup className="bg-neutral-900 text-white">
-          <GlassButtonGroupItem aria-label="Back" className="px-0">
+          <GlassButtonGroupItem reveal="Back">
             <HugeiconsIcon icon={ArrowLeft02Icon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup>
-          <GlassButtonGroupItem className="@max-[440px]:px-0">
+          <GlassButtonGroupItem reveal="Archive" className="@min-[440px]:[--glass-open:1]">
             <HugeiconsIcon icon={ArchiveIcon} />
-            <span className="@max-[440px]:sr-only">Archive</span>
           </GlassButtonGroupItem>
-          <GlassButtonGroupItem className="@max-[440px]:px-0">
+          <GlassButtonGroupItem reveal="Report" className="@min-[440px]:[--glass-open:1]">
             <HugeiconsIcon icon={Flag02Icon} />
-            <span className="@max-[440px]:sr-only">Report</span>
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup material="clear">
-          <GlassButtonGroupItem className="@max-[440px]:px-0">
+          <GlassButtonGroupItem reveal="Snooze">
             <HugeiconsIcon icon={Clock01Icon} />
-            <span className="@max-[440px]:sr-only">Snooze</span>
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassMenu>
