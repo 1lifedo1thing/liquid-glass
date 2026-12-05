@@ -312,7 +312,9 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
           return false
         }
         const moving = a || b || c || d || e || f || g
-        if (!moving && !pressed && !apart) stop()
+        // The lens has landed, and stays for as long as its light does: handed back to the flat
+        // highlight sooner, the rest of the light would go out in one frame.
+        if (!moving && !pressed && !apart && !engine.lit(view)) stop()
         return moving
       },
       lens: () => {

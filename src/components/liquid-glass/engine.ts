@@ -286,6 +286,12 @@ export type GlassEngine = {
    * surface's does (a thumb that has ended a slide: white glass shows a light only around itself).
    */
   light: (view: GlassView, how?: { on?: HTMLElement; press?: boolean }) => void
+  /**
+   * Whether a light is still on this glass (a press's, or one `light` gave it). Glass that is only
+   * drawn while it moves (a lens that has landed) stays until this is false: taken away sooner,
+   * what is left of the light would go out in one frame.
+   */
+  lit: (view: GlassView) => boolean
   /** Any CSS colour (oklch, var(), color-mix…) → 0..1 RGBA. */
   resolveColor: (css: string) => Rgba
 }
@@ -3158,6 +3164,7 @@ function createEngine(): GlassEngine | null {
       if (v.button === true || how?.press) flash(v, undefined, undefined, undefined, how?.on, how?.press === true && v.button !== true)
       else flash(v, undefined, undefined, how?.on ?? hostOf(v) ?? undefined)
     },
+    lit: (v) => (flashes.get(v)?.glow.x ?? 0) > 0.004 || (lights.get(v)?.glow.x ?? 0) > 0.004,
     drive: (step) => {
       drivers.add(step)
       if (dead) startCoast()
