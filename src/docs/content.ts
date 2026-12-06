@@ -2386,8 +2386,8 @@ import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-inp
       {
         type: 'p',
         text: t(
-          'Empty, the field is one body of glass. Type, and its clear button pinches off the field\'s end as a droplet, the body pulling back to make room, and its cross comes in out of a blur once the droplet is out. Press it and the text goes, the caret stays in the field, and the droplet melts back in. The field is a surface: it holds still under the pointer, a press lights it where it lands, and placing the caret melts nothing. Its glass is Search\'s field glass, frosted, with a hairline of dark on its very edge and Card\'s shadow, so a field and a search field side by side are one material. It is clear, so it needs something behind it to bend.',
-          'Boşken alan tek bir cam gövdedir. Yazınca temizle düğmesi alanın ucundan bir damla olarak kopar, gövde ona yer açmak için geri çekilir ve damla dışarı çıkınca çarpısı bulanıktan netleşerek gelir. Ona basınca yazı gider, imleç alanda kalır ve damla geri erir. Alan bir yüzeydir: imlecin altında kıpırdamaz, bir basış bastığı yeri aydınlatır ve imleci yerleştirmek hiçbir şeyi eritmez. Camı Search\'ün alan camıdır: buzlu, en dış kenarında çok ince koyu bir çizgi ve Card\'ın gölgesiyle; böylece yan yana bir alan ve bir arama alanı tek bir malzemedir. Cam berraktır, bu yüzden bükecek bir arka plana ihtiyaç duyar.',
+          'Empty, the field is one body of glass. Type, and its clear button pinches off the field\'s end as a droplet, the body pulling back to make room, and its cross comes in out of a blur once the droplet is out. Press it and the text goes, the caret stays in the field, and the droplet melts back in. The field is a surface: it holds still under the pointer, a press lights it where it lands, and placing the caret melts nothing. Its glass is Button\'s: clear and as full of light as a GlassButton beside it, so a field and its button are one material. It is clear, so it needs something behind it to bend.',
+          'Boşken alan tek bir cam gövdedir. Yazınca temizle düğmesi alanın ucundan bir damla olarak kopar, gövde ona yer açmak için geri çekilir ve damla dışarı çıkınca çarpısı bulanıktan netleşerek gelir. Ona basınca yazı gider, imleç alanda kalır ve damla geri erir. Alan bir yüzeydir: imlecin altında kıpırdamaz, bir basış bastığı yeri aydınlatır ve imleci yerleştirmek hiçbir şeyi eritmez. Camı Button\'ın camıdır: yanındaki bir GlassButton kadar berrak ve ışık dolu; böylece bir alan ve butonu tek bir malzemedir. Cam berraktır, bu yüzden bükecek bir arka plana ihtiyaç duyar.',
         ),
       },
       h('Validation', 'Doğrulama'),
@@ -2411,12 +2411,13 @@ import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-inp
           { name: 'value / defaultValue / onValueChange', type: 'UI SDK Input', description: t('As on UI SDK\'s Input: the value, for a controlled field, or the one it starts with; and the change, with its reason (`input-change`, `clear-press`, `reset`, `imperative`). `details.cancel()` keeps the text as it was.', 'UI SDK\'nın Input\'undaki gibi: kontrollü alan için değer ya da başladığı değer; ve değişiklik, nedeniyle birlikte (`input-change`, `clear-press`, `reset`, `imperative`). `details.cancel()` yazıyı olduğu gibi bırakır.') },
           { name: 'controller', type: 'InputController', description: t('From `createInputController()` of `@ui-sdk/react/input`: reads, writes, clears and focuses the field from anywhere.', '`@ui-sdk/react/input` içindeki `createInputController()` ile: alanı her yerden okur, yazar, temizler ve odaklar.') },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class.', 'Berrak cam arkasındakini buzlar ve büker; renkli cam kendi `bg-*` sınıfının rengini alır.') },
-          { name: 'tint', type: 'number', default: '0.74', description: t('Clear glass: how much tint covers the backdrop (0–1).', 'Berrak cam: arka planı ne kadar ton örter (0–1).') },
-          { name: 'blur', type: 'number', default: '3.5', description: t('Clear glass: how much the backdrop is frosted, in px.', 'Berrak cam: arka planın ne kadar buzlandığı, px.') },
+          { name: 'tint', type: 'number', default: '0.6', description: t('Clear glass: how much tint covers the backdrop (0–1), as on Button.', 'Berrak cam: arka planı ne kadar ton örter (0–1), Button\'daki gibi.') },
+          { name: 'blur', type: 'number', default: '0', description: t('Clear glass: how much the backdrop is frosted, in px; 0 leaves it clear, as on Button.', 'Berrak cam: arka planın ne kadar buzlandığı, px; 0 berrak bırakır, Button\'daki gibi.') },
           { name: 'className', type: 'string', description: t('On the glass: its width (18rem by default) and, for tinted glass, its `bg-*`.', 'Camın üzerinde: genişliği (varsayılan 18rem) ve renkli cam için `bg-*`\'ı.') },
           { name: 'inputClassName', type: 'string', description: t('On the native input inside.', 'İçerideki yerel input üzerinde.') },
           { name: 'GlassInputError match', type: "ValidityKey | boolean", description: t('When the message shows, as on UI SDK\'s FieldError: a validity flag (`\'valueMissing\'`, `\'typeMismatch\'`…), `true` for an error of your own, or left out for any problem.', 'Mesajın ne zaman göründüğü, UI SDK\'nın FieldError\'ındaki gibi: bir geçerlilik bayrağı (`\'valueMissing\'`, `\'typeMismatch\'`…), kendi hatan için `true` ya da her sorun için boş.') },
           { name: 'GlassInputError hideAfter', type: 'number', default: '2000', description: t('How long the pill stays before it goes up and out (ms); `0` keeps it while the value is wrong. The message stays for screen readers either way.', 'Hapın yukarı çıkıp gitmeden önce kaldığı süre (ms); `0`, değer yanlış kaldıkça tutar. Mesaj her iki durumda da ekran okuyucular için yerinde kalır.') },
+          { name: 'GlassInputError onShownChange', type: '(shown: boolean) => void', default: '—', description: t('Called with `true` as the pill comes in and `false` as it starts to go, on the same frame. The pill takes no room, so this is how what is below makes room for it: the example moves its button down on a phone.', 'Hap gelirken `true`, gitmeye başlarken `false` ile, aynı karede çağrılır. Hap yer kaplamaz; altındakinin ona yer açması bununla olur: örnek, telefonda butonunu aşağı kaydırır.') },
           { name: '…', type: 'input props', description: t('Every native input prop goes to the input: `type`, `name`, `placeholder`, `autoComplete`, `required`, `pattern`, `disabled`, `readOnly`…', 'Her yerel input prop\'u input\'a gider: `type`, `name`, `placeholder`, `autoComplete`, `required`, `pattern`, `disabled`, `readOnly`…') },
         ],
       },
@@ -3205,6 +3206,29 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 export const RELEASES: Release[] = [
+  {
+    version: '3.1.4',
+    date: '2026-12-06',
+    title: t('Input has Button\'s glass; its message tells you when it shows, and on a phone the example\'s button makes room for it.', 'Input, Button\'ın camını aldı; mesajı göründüğünü haber veriyor ve telefonda örneğin butonu ona yer açıyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'input',
+        text: t(
+          'The field is made of Button\'s glass now, as clear and as full of light as the GlassButton beside it (`tint` 0.6 and no frost by default, where it had Search\'s frosted field glass at 0.74 and 3.5 px), so a field and its button read as one material.',
+          'Alan artık Button\'ın camından: yanındaki GlassButton kadar berrak ve ışık dolu (varsayılan `tint` 0.6 ve buzlanma yok; önceden Search\'ün buzlu alan camıydı, 0.74 ve 3.5 px). Böylece bir alan ve butonu tek bir malzeme gibi görünüyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'input',
+        text: t(
+          'GlassInputError takes `onShownChange`: it is called with `true` as the pill comes in and `false` as it starts to go, on the same frame. The pill floats and takes no room, so this is how what is below it makes room. The first example uses it: on a phone its Subscribe button goes under the field, in the middle, and moves down out of the message\'s way while it shows, its glass going with it.',
+          'GlassInputError artık `onShownChange` alıyor: hap gelirken `true`, gitmeye başlarken `false` ile, aynı karede çağrılıyor. Hap süzülür ve yer kaplamaz; altındakinin ona yer açması bununla oluyor. İlk örnek bunu kullanıyor: telefonda Subscribe butonu alanın altına, ortaya iniyor ve mesaj görünürken onun yolundan aşağı kayıyor, camı da onunla birlikte.',
+        ),
+      },
+    ],
+  },
   {
     version: '3.1.3',
     date: '2026-12-06',
