@@ -3206,6 +3206,21 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '3.1.3',
+    date: '2026-12-06',
+    title: t('A toast that arrives in one place of the screen clears the toasts standing in another.', 'Ekranın bir yerine gelen toast, başka bir yerde duran toast\'ları kaldırıyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'toast',
+        text: t(
+          'With two toasters on the page in different places (one at the top, one at the bottom), a toast arriving in one left the other\'s toasts on the screen, and both stood there at once. Now the newest news wins: as a toast arrives, the toasters standing elsewhere with a queue of their own are cleared, and their toasts leave as they always do. A stack in the same place, the swipe and an update to a toast that is already showing are as they were.',
+          'Sayfada farklı yerlerde iki toaster varken (biri üstte, biri altta), birine gelen toast ötekinin toast\'larını ekranda bırakıyordu ve ikisi aynı anda duruyordu. Artık son gelen haber baskın: bir toast gelince başka yerde duran, kendi kuyruğu olan toaster\'lar temizleniyor ve toast\'ları her zamanki gibi gidiyor. Aynı yerdeki yığın, kaydırarak kapatma ve zaten görünen bir toast\'un güncellenmesi olduğu gibi.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.1.2',
     date: '2026-12-06',
     title: t('The light on a Tabs lens and a Slide to Confirm thumb peaks sooner and fades faster.', 'Tabs merceğindeki ve Slide to Confirm başparmağındaki ışık daha erken parlayıp daha çabuk sönüyor.'),
