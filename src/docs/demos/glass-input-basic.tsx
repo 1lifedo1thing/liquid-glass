@@ -17,10 +17,11 @@ const fade = (col: number, row: number) => {
 }
 
 // Press Subscribe with the field empty, or with "hollis": the Field shakes and the message rises
-// in under it, then goes up and out two seconds later. Type an address: the clear button pinches
-// off the field's end as a droplet; press it and the droplet melts back in.
+// in under it, then goes up and out two seconds later. The field has no clear button here
+// (`clearable={false}`): Subscribe beside it is the one thing to press.
 // On a phone the button goes under the field, in the middle and as wide as its word, and moves
 // down out of the message's way while it shows (`onShownChange`); the glass is told it moves (`followGlass`).
+// The button is tinted glass in Apple's system blue, the one colour on the page.
 // Behind it, only the Press demo's fine grid on the page's own colour, centred on the field (it
 // stays still while the Field shakes): plain DOM, every cell draws its own top and left line,
 // fainter towards the edge.
@@ -68,7 +69,7 @@ export default function Demo() {
               required
               autoComplete="email"
               placeholder="you@example.com"
-              clearLabel="Clear email"
+              clearable={false}
               start={<HugeiconsIcon icon={Mail01Icon} />}
               onValueChange={() => setSubscribed('')}
               className="w-full"
@@ -89,7 +90,7 @@ export default function Demo() {
           ref={slot}
           className={`max-sm:self-center transition-transform duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${room ? 'max-sm:translate-y-11' : ''}`}
         >
-          <GlassButton type="submit" size="lg">
+          <GlassButton type="submit" size="lg" material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
             {subscribed ? 'Subscribed' : 'Subscribe'}
           </GlassButton>
         </div>
