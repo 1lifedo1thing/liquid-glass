@@ -3359,10 +3359,11 @@ const fade = (col: number, row: number) => {
 }
 
 // Press Subscribe with the field empty, or with "hollis": the Field shakes and the message rises
-// in under it, then goes up and out two seconds later. Type an address: the clear button pinches
-// off the field's end as a droplet; press it and the droplet melts back in.
+// in under it, then goes up and out two seconds later. The field has no clear button here
+// (`clearable={false}`): Subscribe beside it is the one thing to press.
 // On a phone the button goes under the field, in the middle and as wide as its word, and moves
 // down out of the message's way while it shows (`onShownChange`); the glass is told it moves (`followGlass`).
+// The button is tinted glass in Apple's system blue, the one colour on the page.
 // Behind it, only the Press demo's fine grid on the page's own colour, centred on the field (it
 // stays still while the Field shakes): plain DOM, every cell draws its own top and left line,
 // fainter towards the edge.
@@ -3389,7 +3390,7 @@ export default function Demo() {
   }, [room])
   return (
     <div className="relative isolate flex h-[24rem] w-full max-w-xl items-center justify-center">
-      {/* The field and its button on one row, the same height (one under the other on a phone). The
+      {/* The field and its button on one row, the same height (both `lg`, 48 px) (one under the other on a phone). The
           label above the field and the message below it are placed off its edges, so the row is
           laid out by the two alone. */}
       <form
@@ -3405,11 +3406,12 @@ export default function Demo() {
           <Field name="email" className="relative">
             <FieldLabel className="absolute bottom-full mb-2 px-4 text-sm font-medium text-neutral-900 dark:text-white">Email</FieldLabel>
             <GlassInput
+              size="lg"
               type="email"
               required
               autoComplete="email"
               placeholder="you@example.com"
-              clearLabel="Clear email"
+              clearable={false}
               start={<HugeiconsIcon icon={Mail01Icon} />}
               onValueChange={() => setSubscribed('')}
               className="w-full"
@@ -3430,7 +3432,7 @@ export default function Demo() {
           ref={slot}
           className={`max-sm:self-center transition-transform duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${room ? 'max-sm:translate-y-11' : ''}`}
         >
-          <GlassButton type="submit">
+          <GlassButton type="submit" size="lg" material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
             {subscribed ? 'Subscribed' : 'Subscribe'}
           </GlassButton>
         </div>
@@ -3475,7 +3477,7 @@ import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-inp
 </form>
 ```
 
-Empty, the field is one body of glass. Type, and its clear button pinches off the field's end as a droplet, the body pulling back to make room, and its cross comes in out of a blur once the droplet is out. Press it and the text goes, the caret stays in the field, and the droplet melts back in. The field is a surface: it holds still under the pointer, a press lights it where it lands, and placing the caret melts nothing. Its glass is Button's: clear and as full of light as a GlassButton beside it, so a field and its button are one material. It is clear, so it needs something behind it to bend.
+Empty, the field is one body of glass. Type, and its clear button pinches off the field's end as a droplet, the body pulling back to make room, and its cross comes in out of a blur once the droplet is out. Press it and the text goes, the caret stays in the field, and the droplet melts back in. The field is a surface: it holds still under the pointer, a press lights it where it lands, and placing the caret melts nothing. Its glass is Search's field glass, frosted, with a hairline of dark on its very edge and Card's shadow, so a field and a search field side by side are one material. It is clear, so it needs something behind it to bend.
 
 ## Validation
 
@@ -3494,8 +3496,8 @@ Submit a form with a value that fails its check (`required`, `type="email"`, `pa
 | `value / defaultValue / onValueChange` | `UI SDK Input` | — | As on UI SDK's Input: the value, for a controlled field, or the one it starts with; and the change, with its reason (`input-change`, `clear-press`, `reset`, `imperative`). `details.cancel()` keeps the text as it was. |
 | `controller` | `InputController` | — | From `createInputController()` of `@ui-sdk/react/input`: reads, writes, clears and focuses the field from anywhere. |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class. |
-| `tint` | `number` | `0.6` | Clear glass: how much tint covers the backdrop (0–1), as on Button. |
-| `blur` | `number` | `0` | Clear glass: how much the backdrop is frosted, in px; 0 leaves it clear, as on Button. |
+| `tint` | `number` | `0.74` | Clear glass: how much tint covers the backdrop (0–1). |
+| `blur` | `number` | `3.5` | Clear glass: how much the backdrop is frosted, in px. |
 | `className` | `string` | — | On the glass: its width (18rem by default) and, for tinted glass, its `bg-*`. |
 | `inputClassName` | `string` | — | On the native input inside. |
 | `GlassInputError match` | `ValidityKey \| boolean` | — | When the message shows, as on UI SDK's FieldError: a validity flag (`'valueMissing'`, `'typeMismatch'`…), `true` for an error of your own, or left out for any problem. |

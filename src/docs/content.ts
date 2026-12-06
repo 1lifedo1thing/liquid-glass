@@ -2386,8 +2386,8 @@ import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-inp
       {
         type: 'p',
         text: t(
-          'Empty, the field is one body of glass. Type, and its clear button pinches off the field\'s end as a droplet, the body pulling back to make room, and its cross comes in out of a blur once the droplet is out. Press it and the text goes, the caret stays in the field, and the droplet melts back in. The field is a surface: it holds still under the pointer, a press lights it where it lands, and placing the caret melts nothing. Its glass is Button\'s: clear and as full of light as a GlassButton beside it, so a field and its button are one material. It is clear, so it needs something behind it to bend.',
-          'Boşken alan tek bir cam gövdedir. Yazınca temizle düğmesi alanın ucundan bir damla olarak kopar, gövde ona yer açmak için geri çekilir ve damla dışarı çıkınca çarpısı bulanıktan netleşerek gelir. Ona basınca yazı gider, imleç alanda kalır ve damla geri erir. Alan bir yüzeydir: imlecin altında kıpırdamaz, bir basış bastığı yeri aydınlatır ve imleci yerleştirmek hiçbir şeyi eritmez. Camı Button\'ın camıdır: yanındaki bir GlassButton kadar berrak ve ışık dolu; böylece bir alan ve butonu tek bir malzemedir. Cam berraktır, bu yüzden bükecek bir arka plana ihtiyaç duyar.',
+          'Empty, the field is one body of glass. Type, and its clear button pinches off the field\'s end as a droplet, the body pulling back to make room, and its cross comes in out of a blur once the droplet is out. Press it and the text goes, the caret stays in the field, and the droplet melts back in. The field is a surface: it holds still under the pointer, a press lights it where it lands, and placing the caret melts nothing. Its glass is Search\'s field glass, frosted, with a hairline of dark on its very edge and Card\'s shadow, so a field and a search field side by side are one material. It is clear, so it needs something behind it to bend.',
+          'Boşken alan tek bir cam gövdedir. Yazınca temizle düğmesi alanın ucundan bir damla olarak kopar, gövde ona yer açmak için geri çekilir ve damla dışarı çıkınca çarpısı bulanıktan netleşerek gelir. Ona basınca yazı gider, imleç alanda kalır ve damla geri erir. Alan bir yüzeydir: imlecin altında kıpırdamaz, bir basış bastığı yeri aydınlatır ve imleci yerleştirmek hiçbir şeyi eritmez. Camı Search\'ün alan camıdır: buzlu, en dış kenarında çok ince koyu bir çizgi ve Card\'ın gölgesiyle; böylece yan yana bir alan ve bir arama alanı tek bir malzemedir. Cam berraktır, bu yüzden bükecek bir arka plana ihtiyaç duyar.',
         ),
       },
       h('Validation', 'Doğrulama'),
@@ -2411,8 +2411,8 @@ import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-inp
           { name: 'value / defaultValue / onValueChange', type: 'UI SDK Input', description: t('As on UI SDK\'s Input: the value, for a controlled field, or the one it starts with; and the change, with its reason (`input-change`, `clear-press`, `reset`, `imperative`). `details.cancel()` keeps the text as it was.', 'UI SDK\'nın Input\'undaki gibi: kontrollü alan için değer ya da başladığı değer; ve değişiklik, nedeniyle birlikte (`input-change`, `clear-press`, `reset`, `imperative`). `details.cancel()` yazıyı olduğu gibi bırakır.') },
           { name: 'controller', type: 'InputController', description: t('From `createInputController()` of `@ui-sdk/react/input`: reads, writes, clears and focuses the field from anywhere.', '`@ui-sdk/react/input` içindeki `createInputController()` ile: alanı her yerden okur, yazar, temizler ve odaklar.') },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class.', 'Berrak cam arkasındakini buzlar ve büker; renkli cam kendi `bg-*` sınıfının rengini alır.') },
-          { name: 'tint', type: 'number', default: '0.6', description: t('Clear glass: how much tint covers the backdrop (0–1), as on Button.', 'Berrak cam: arka planı ne kadar ton örter (0–1), Button\'daki gibi.') },
-          { name: 'blur', type: 'number', default: '0', description: t('Clear glass: how much the backdrop is frosted, in px; 0 leaves it clear, as on Button.', 'Berrak cam: arka planın ne kadar buzlandığı, px; 0 berrak bırakır, Button\'daki gibi.') },
+          { name: 'tint', type: 'number', default: '0.74', description: t('Clear glass: how much tint covers the backdrop (0–1).', 'Berrak cam: arka planı ne kadar ton örter (0–1).') },
+          { name: 'blur', type: 'number', default: '3.5', description: t('Clear glass: how much the backdrop is frosted, in px.', 'Berrak cam: arka planın ne kadar buzlandığı, px.') },
           { name: 'className', type: 'string', description: t('On the glass: its width (18rem by default) and, for tinted glass, its `bg-*`.', 'Camın üzerinde: genişliği (varsayılan 18rem) ve renkli cam için `bg-*`\'ı.') },
           { name: 'inputClassName', type: 'string', description: t('On the native input inside.', 'İçerideki yerel input üzerinde.') },
           { name: 'GlassInputError match', type: "ValidityKey | boolean", description: t('When the message shows, as on UI SDK\'s FieldError: a validity flag (`\'valueMissing\'`, `\'typeMismatch\'`…), `true` for an error of your own, or left out for any problem.', 'Mesajın ne zaman göründüğü, UI SDK\'nın FieldError\'ındaki gibi: bir geçerlilik bayrağı (`\'valueMissing\'`, `\'typeMismatch\'`…), kendi hatan için `true` ya da her sorun için boş.') },
@@ -3206,6 +3206,29 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 export const RELEASES: Release[] = [
+  {
+    version: '3.1.5',
+    date: '2026-12-06',
+    title: t('Input is frosted again, in Search\'s field glass; its example\'s button is blue and its field has no clear button.', 'Input yeniden buzlu, Search\'ün alan camında; örneğinin butonu mavi ve alanında temizle düğmesi yok.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'input',
+        text: t(
+          'The field is made of Search\'s field glass again (`tint` 0.74, 3.5 px of frost, its hairline edge and Card\'s shadow by default): in Button\'s glass it was clear inside, and text read poorly on a busy backdrop.',
+          'Alan yeniden Search\'ün alan camından (varsayılan `tint` 0.74, 3.5 px buzlanma, ince kenar çizgisi ve Card\'ın gölgesi): Button\'ın camında içi saydamdı ve hareketli bir arka planda yazı zor okunuyordu.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'input',
+        text: t(
+          'The first example\'s Subscribe button is tinted glass in Apple\'s system blue, so the field\'s call to action stands out, and its field has no clear button (`clearable={false}`): Subscribe is the one thing beside it to press.',
+          'İlk örnekteki Subscribe butonu artık Apple\'ın sistem mavisinde renkli cam; böylece alanın eylem çağrısı öne çıkıyor. Alanında temizle düğmesi yok (`clearable={false}`): yanında basılacak tek şey Subscribe.',
+        ),
+      },
+    ],
+  },
   {
     version: '3.1.4',
     date: '2026-12-06',
