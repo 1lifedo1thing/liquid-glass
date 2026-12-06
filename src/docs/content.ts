@@ -3077,6 +3077,20 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '3.0.21',
+    date: '2026-12-06',
+    title: t('The first sponsor: ThriveOnDev, at Gold.', 'İlk sponsor: ThriveOnDev, Altın kademede.'),
+    changes: [
+      {
+        kind: 'new',
+        text: t(
+          'ThriveOnDev is Liquid Glass\'s first sponsor, at the Gold tier. Its logo now stands on the Sponsors page, in the sponsor panel beside every docs page on wide screens, at the end of a docs page where the panel is not shown, and in the README on GitHub. Thank you.',
+          'ThriveOnDev, Liquid Glass\'ın ilk sponsoru, Altın kademede. Logosu artık Sponsorlar sayfasında, geniş ekranlarda her doküman sayfasının yanındaki sponsor panelinde, panelin görünmediği yerde doküman sayfasının sonunda ve GitHub\'daki README\'de duruyor. Teşekkürler.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.0.20',
     date: '2026-12-05',
     title: t('An icon in a Button Group shows its word; the light on a Tabs lens fades all the way out.', 'Button Group\'taki bir ikon yazısını gösteriyor; Tabs merceğindeki ışık sonuna kadar sönüyor.'),
