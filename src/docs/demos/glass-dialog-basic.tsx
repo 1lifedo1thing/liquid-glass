@@ -16,6 +16,7 @@ const fade = (col: number, row: number) => {
 // Press it: the page dims and a pane of glass rises in the middle of the screen, a little past
 // its size, then settled. Focus lands in the field with the name selected; Enter saves, and
 // Escape, Cancel or a press outside closes it and gives focus back to the button.
+// The field is a capsule, in line with the buttons under it.
 // Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
 // plain DOM, every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
@@ -35,7 +36,7 @@ export default function Demo() {
           {name}
         </GlassDialogTrigger>
         <GlassDialogContent>
-          <GlassDialogTitle>Rename board</GlassDialogTitle>
+          <GlassDialogTitle>Rename Board</GlassDialogTitle>
           <GlassDialogDescription>Everyone on the team will see the new name.</GlassDialogDescription>
           {/* A form with method="dialog" closes the dialog when it is submitted, and only if it is valid. */}
           <form method="dialog" className="flex flex-col gap-4" onSubmit={(event) => setName(String(new FormData(event.currentTarget).get('name')).trim())}>
@@ -45,7 +46,7 @@ export default function Demo() {
               defaultValue={name}
               required
               autoComplete="off"
-              className="h-11 rounded-2xl bg-current/8 px-4 outline-none placeholder:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF]"
+              className="-mx-2 h-12 rounded-full bg-current/8 px-5 outline-none placeholder:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF]"
             />
             <GlassDialogFooter>
               <GlassDialogClose>Cancel</GlassDialogClose>

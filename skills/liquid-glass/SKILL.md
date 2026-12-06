@@ -73,7 +73,7 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassPopover` | `glass-popover` | `GlassPopoverTrigger`, `GlassPopoverContent` (`over`, `align`), `GlassPopoverTitle`, `GlassPopoverDescription`, `GlassPopoverClose` (`variant="solid"`, `onClick`) |
 | `GlassMenu` | `glass-menu` | `GlassMenuTrigger`, `GlassMenuContent` (`side`, `align`), `GlassMenuItem` (`onSelect`, `destructive`, `shortcut`), `GlassMenuCheckboxItem` (`value`, `checked`, `onCheckedChange`), `GlassMenuRadioGroup` + `GlassMenuRadioItem`, `GlassMenuGroup` + `GlassMenuLabel`, `GlassMenuShortcut`, `GlassMenuSeparator`, `GlassMenuSub` + `GlassMenuSubTrigger` + `GlassMenuSubContent` |
 | `GlassSearch` | `glass-search` | `label`, `layers` (`{ value, label, icon, items?, search? }[]`), `onAction(item, layer)`, `placeholder`, `layersAfter` |
-| `GlassDialog` | `glass-dialog` | `GlassDialogTrigger` (a `GlassButton`; `asChild`), `GlassDialogContent` (`dim`, `inline`), `GlassDialogTitle`, `GlassDialogDescription`, `GlassDialogFooter`, `GlassDialogClose` (`variant="solid"` or `"destructive"`, `onClick`, `type="submit"`); `alert`, `createDialogController()`, `createConfirm()` |
+| `GlassDialog` | `glass-dialog` | `GlassDialogTrigger` (a `GlassButton`; `asChild`), `GlassDialogContent` (`dim`, `inline`), `GlassDialogIcon`, `GlassDialogTitle`, `GlassDialogDescription`, `GlassDialogFooter` (`stack`), `GlassDialogClose` (`variant="solid"` or `"destructive"`, `value`, `onClick`, `type="submit"`); `alert`, `createDialogController()`, `createAlertDialogController()`, `createConfirm()` |
 | `GlassAccordion` | `glass-accordion` | `GlassAccordionList`, `GlassAccordionItem` (`value`), `GlassAccordionTrigger`, `GlassAccordionContent`, `GlassAccordionPrevious`, `GlassAccordionNext`, `GlassAccordionClose`; `variant`, `defaultValue` / `value` (lists), `multiple`, `collapsible`, `hiddenUntilFound` |
 | `GlassToaster` | `glass-toast` | `GlassToaster` once near the root (`side`, `align`, `maxVisible`, `gather`, `title`, `labels`, `expanded`, `toaster`), then `toast()`, `toast.success` / `.info` / `.warning` / `.error` / `.loading`, `toast.promise()`, `toast.update()`, `toast.dismiss()`; `createToaster()`; for a toast of your own: `GlassToast` (`icon`), `GlassToastTitle`, `GlassToastDescription`, `GlassToastAction`, `GlassToastClose` |
 | `sweepPage` | `glass-sweep` | A function: `sweepPage({ ...sweepFrom(control), work, change })` returns `false` when nothing can play (then call `change` yourself); `from` (`top`, `bottom`, `left`, `right`, `center`), `colors` (four hex from the back of the band's wake to its front: deep, vivid, light, pale; or `null`, the kit's palette); `pullPage(slider)` before a Slide to Confirm's sweep; defaults on `SWEEP` |
@@ -134,10 +134,37 @@ Always give `GlassDialogContent` a `GlassDialogTitle`. Long content scrolls in a
 
 - **A form.** `<form method="dialog">` with `<GlassDialogClose type="submit" variant="solid">`: it closes only when the form is valid.
 - **Inside a box.** `inline` on the content, with `modal="trap-focus"`, keeps it inside the nearest positioned box.
-- **A question before something is deleted.** Pass `alert`, put Cancel first and give the confirming part `variant="destructive"`.
-- **Asking from code.** `const ask = createConfirm()`, `controller={ask.controller}` on the dialog, `value="confirm"` on the confirming Close part, then `if (await ask()) …`. `createDialogController()` opens a dialog from anywhere.
+- **A question that must be answered.** Pass `alert`: a press outside does not close it, the pane is narrower (`20rem`) and focus starts on the first Close part, so put Cancel first.
+- **Asking from code.** `const ask = createConfirm()`, `controller={ask.controller}` on the dialog, `value="confirm"` on the confirming Close part, then `if (await ask()) …`. With more than two answers, `createAlertDialogController()` and read `returnValue` from `await controller.open()`. `createDialogController()` opens a dialog from anywhere.
 
 Content that belongs to one button and should leave the page usable is a `GlassPopover`, not a dialog.
+
+## Write the pane as Apple writes an alert
+
+The pane is laid out as the Alerts page of Apple's Human Interface Guidelines draws an alert, so write what goes in it by the same rules. The layout is the component's: never set padding, corners, gaps or button heights on the pane or its parts.
+
+- **Ask only when it matters.** A dialog is for what cannot be taken back. Something common and undoable (moving a file to the trash), news that asks nothing, or anything as the page loads is not a reason to stop the page: undo it, or say it with a `GlassToaster` toast.
+- **The title says what happened**, in two lines at most, never just "Error". A whole sentence ends in its mark (`Empty the trash?`); a fragment takes a capital on each word and no mark (`Rename Board`).
+- **The message only when it adds something**: short, whole sentences, never explaining the buttons.
+- **Three answers at most**, each a verb or two for what it does, in title case (`Empty Trash`, `Don't Save`, `Copy Link`). Never `Yes` / `No`; `OK` only when the pane only informs. The way out is always `Cancel`, and it is never `solid`.
+- **Write the answers in the order of a row: Cancel first, the main action (`solid`) last.** The footer places them: one or two share the row in one width, the main one trailing; three, or two that do not fit side by side, stack with the main action on top and Cancel at the bottom. Never reverse them yourself; `stack` forces a stack.
+- **`destructive` is for a destruction the visitor did not choose.** "Don't Save" when they only closed a draft is `destructive` (Apple's red words on the soft button). When they did choose it (Empty Trash, Delete), the answer that confirms it is `solid`, the main action in Apple's blue. Beside a destructive answer there is always a Cancel.
+- **An icon** (`GlassDialogIcon`) is your app's mark or a symbol of the subject. A caution sign only where something may be lost unexpectedly.
+- **An alert that comes back every time** may offer to stop asking: a `Checkbox` labelled `Don't ask again` above the footer, read once the answer is in.
+
+```tsx
+<GlassDialog alert controller={close}>
+  <GlassDialogContent>
+    <GlassDialogTitle>Save the changes to “Spring launch”?</GlassDialogTitle>
+    <GlassDialogDescription>If you don’t, they will be lost.</GlassDialogDescription>
+    <GlassDialogFooter>
+      <GlassDialogClose>Cancel</GlassDialogClose>
+      <GlassDialogClose variant="destructive" value="discard">Don’t Save</GlassDialogClose>
+      <GlassDialogClose variant="solid" value="save">Save</GlassDialogClose>
+    </GlassDialogFooter>
+  </GlassDialogContent>
+</GlassDialog>
+```
 
 ## The motion owns the accordion's size
 
@@ -214,6 +241,10 @@ Look for each of these in what you wrote.
 | A `GlassPopover` with no way to close | `GlassPopoverClose` | Its button is hidden while it is out |
 | A results list under `GlassSearch`, or `filter` / debounce around it | `layers` with `items` or `search` | The field grows into its own list |
 | `overflow-y-auto` on `GlassDialogContent`; no `GlassDialogTitle` | Scroll in a child with `min-h-0`; add the title | The pane never scrolls; a dialog needs a name |
+| `variant="destructive"` on Delete after the visitor pressed Delete | `variant="solid"` | Red is for a destruction they did not choose; what they chose is the main action |
+| `OK` / `Yes` / `No` as a dialog's answers, or four of them | One or two verbs each (`Empty Trash`, `Cancel`), three at most | The answers say what they do |
+| The main action first, or `flex-col-reverse` / `p-*` / `rounded-*` on the pane or footer | Cancel first, the main action last, no layout classes | The footer orders and stacks them as Apple does |
+| A dialog before an undoable action ("Move to Trash?") | Do it, with an Undo toast | Ask only before what cannot be taken back |
 | `rounded-*`, `my-*` or `h-*` on a `GlassAccordionItem` | Leave them off | The motion owns them |
 | `if (!webgl) …` or a `prefers-reduced-motion` branch around a component | Remove it | The component already falls back |
 | `<GlassButtonGroupItem>Undo</GlassButtonGroupItem>` | `<GlassButtonGroupItem aria-label="Undo"><HugeiconsIcon icon={Undo02Icon} /></GlassButtonGroupItem>` | Toolbar actions are icons; an icon alone needs a name |

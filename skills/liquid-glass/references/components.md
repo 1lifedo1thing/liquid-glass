@@ -3335,6 +3335,159 @@ const layers: GlassSearchLayer[] = [
 
 Source: https://liquidglass.onemorethink.dev/docs/search
 
+# GlassInput
+
+> A text field of frosted glass. Type in it and its clear button pinches off its end as a droplet; clear it and the droplet melts back in. A value that fails its check shakes the field, and its message rises in under it.
+
+```tsx
+import { Field, FieldLabel } from '@ui-sdk/react/field'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Mail01Icon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-input'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Press Subscribe with the field empty, or with "hollis": the Field shakes and the message rises
+// in under it, then goes up and out two seconds later. Type an address: the clear button pinches
+// off the field's end as a droplet; press it and the droplet melts back in.
+// Behind it, only the Press demo's fine grid on the page's own colour, centred on the field (it
+// stays still while the Field shakes): plain DOM, every cell draws its own top and left line,
+// fainter towards the edge.
+const Grid = () => (
+  <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+    {Array.from({ length: COLS * ROWS }, (_, i) => (
+      <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+        <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+        <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+      </span>
+    ))}
+  </div>
+)
+
+export default function Demo() {
+  const [subscribed, setSubscribed] = useState('')
+  return (
+    <div className="relative isolate flex h-[24rem] w-full max-w-xl items-center justify-center">
+      {/* The field and its button on one row, the same height. The label above the field and the
+          message below it are placed off its edges, so the row is laid out by the two alone. */}
+      <form
+        className="flex w-full max-w-md items-center gap-2"
+        onSubmit={(event) => {
+          event.preventDefault()
+          setSubscribed(String(new FormData(event.currentTarget).get('email')))
+        }}
+      >
+        <div className="relative min-w-0 flex-1">
+          <Grid />
+          {/* Relative: the label and the message are placed off the Field, which is what shakes. */}
+          <Field name="email" className="relative">
+            <FieldLabel className="absolute bottom-full mb-2 px-4 text-sm font-medium text-neutral-900 dark:text-white">Email</FieldLabel>
+            <GlassInput
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="you@example.com"
+              clearLabel="Clear email"
+              start={<HugeiconsIcon icon={Mail01Icon} />}
+              onValueChange={() => setSubscribed('')}
+              className="w-full"
+            />
+            <div className="absolute inset-x-0 top-full mt-2">
+              <GlassInputError match="valueMissing">Enter your email address.</GlassInputError>
+              <GlassInputError match="typeMismatch">Enter a valid email address.</GlassInputError>
+            </div>
+          </Field>
+        </div>
+        <GlassButton type="submit">{subscribed ? 'Subscribed' : 'Subscribe'}</GlassButton>
+      </form>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Short text in a form: a name, an email address, a website, a code.
+- A value someone types once and gets right: a username, a coupon, a reference number.
+- Text with fixed words around it (`https://`, `.com`, a unit) that are not part of the value.
+
+**Not for**
+
+- Looking in several kinds of things at once, with results: use Search.
+- Choosing from a known list: use Select.
+- Long text over several lines: a textarea.
+
+```bash
+npx shadcn@latest add https://liquidglass.onemorethink.dev/r/input.json
+```
+
+> The behaviour (the native field, the form it is in, UI SDK's Field and its label and errors, and the reason each change is made) comes from UI SDK's Input, so Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { Field, FieldLabel } from '@ui-sdk/react/field'
+import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-input'
+
+<form onSubmit={subscribe}>
+  <Field name="email">
+    <FieldLabel>Email</FieldLabel>
+    <GlassInput type="email" required autoComplete="email" placeholder="you@example.com" clearLabel="Clear email" />
+    <GlassInputError match="valueMissing">Enter your email address.</GlassInputError>
+    <GlassInputError match="typeMismatch">Enter a valid email address.</GlassInputError>
+  </Field>
+  <GlassButton type="submit">Subscribe</GlassButton>
+</form>
+```
+
+Empty, the field is one body of glass. Type, and its clear button pinches off the field's end as a droplet, the body pulling back to make room, and its cross comes in out of a blur once the droplet is out. Press it and the text goes, the caret stays in the field, and the droplet melts back in. The field is a surface: it holds still under the pointer, a press lights it where it lands, and placing the caret melts nothing. Its glass is Search's field glass, frosted, with a hairline of dark on its very edge and Card's shadow, so a field and a search field side by side are one material. It is clear, so it needs something behind it to bend.
+
+## Validation
+
+Submit a form with a value that fails its check (`required`, `type="email"`, `pattern`…) and the field shakes from side to side, two pixels each way in 200 ms (inside a Field the whole Field does, its label with it), while its message rises in under it as a pill: from a little below, a little small and blurred, on a spring that just passes its place. Two seconds later the pill goes up, grows and blurs away; submit again and a new one comes in as the old one leaves. The field also shakes when your code marks it invalid (the Field's `invalid`). `GlassInputError` is UI SDK's FieldError: put it right after the GlassInput inside the Field, one per message, with the same `match`. It takes no room of its own (the pill floats over what is below it), and the message stays for screen readers after the pill has gone; `hideAfter={0}` keeps the pill too. The shake and the pill are Lué Studio's contact form (lue.studio/contact), taken from its code and checked frame by frame against a recording of it.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 40 or 48 px tall. |
+| `start` | `ReactNode` | — | Inside the glass, before the text: an icon, or text such as `https://`. Not part of the value. |
+| `end` | `ReactNode` | — | Inside the glass, after the text and before the droplet. |
+| `clearable` | `boolean` | `true` | A clear button that pinches off the field's end as a droplet while there is text. |
+| `clearLabel` | `string` | `'Clear'` | The clear button's accessible name. Write it in the page's language. |
+| `shake` | `boolean` | `true` | Shake from side to side when the value fails its check: on a submit, and when the Field marks it invalid. Inside a Field the whole Field shakes, its label and its message too. |
+| `value / defaultValue / onValueChange` | `UI SDK Input` | — | As on UI SDK's Input: the value, for a controlled field, or the one it starts with; and the change, with its reason (`input-change`, `clear-press`, `reset`, `imperative`). `details.cancel()` keeps the text as it was. |
+| `controller` | `InputController` | — | From `createInputController()` of `@ui-sdk/react/input`: reads, writes, clears and focuses the field from anywhere. |
+| `material` | `'clear' \| 'tinted'` | `'clear'` | Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class. |
+| `tint` | `number` | `0.74` | Clear glass: how much tint covers the backdrop (0–1). |
+| `blur` | `number` | `3.5` | Clear glass: how much the backdrop is frosted, in px. |
+| `className` | `string` | — | On the glass: its width (18rem by default) and, for tinted glass, its `bg-*`. |
+| `inputClassName` | `string` | — | On the native input inside. |
+| `GlassInputError match` | `ValidityKey \| boolean` | — | When the message shows, as on UI SDK's FieldError: a validity flag (`'valueMissing'`, `'typeMismatch'`…), `true` for an error of your own, or left out for any problem. |
+| `GlassInputError hideAfter` | `number` | `2000` | How long the pill stays before it goes up and out (ms); `0` keeps it while the value is wrong. The message stays for screen readers either way. |
+| `…` | `input props` | — | Every native input prop goes to the input: `type`, `name`, `placeholder`, `autoComplete`, `required`, `pattern`, `disabled`, `readOnly`… |
+
+## Accessibility
+
+- A native `<input>`: text editing, selection, autocomplete and the form behave as they always do. Name it with a Field's label or `aria-label`.
+- The clear button is a button named by `clearLabel`. It is in the tab order only while there is text; pressing it empties the field, reports `clear-press` and puts the caret back.
+- Inside a Field, an invalid value marks the input `aria-invalid` and the Field's errors describe it.
+- A failed check marks the input `aria-invalid`, describes it with the message (UI SDK's FieldError) and moves the focus to it. The pill is a picture of that message, hidden from screen readers, and the message stays after the pill has gone.
+- With reduced motion the cross and the pill fade in and out, and the field does not shake; the droplet's own motion is the engine's, which reduced motion stills.
+- Without WebGL2 it is a plain frosted field with a clear button at its end.
+
+Source: https://liquidglass.onemorethink.dev/docs/input
+
 # GlassDialog
 
 > A pane of glass that rises over the whole page: the page dims and waits, the pane comes up in the middle of the screen in Card's frosted glass, a little past its size, then settled, and keeps the focus until it is closed.
@@ -3358,6 +3511,7 @@ const fade = (col: number, row: number) => {
 // Press it: the page dims and a pane of glass rises in the middle of the screen, a little past
 // its size, then settled. Focus lands in the field with the name selected; Enter saves, and
 // Escape, Cancel or a press outside closes it and gives focus back to the button.
+// The field is a capsule, in line with the buttons under it.
 // Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
 // plain DOM, every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
@@ -3377,7 +3531,7 @@ export default function Demo() {
           {name}
         </GlassDialogTrigger>
         <GlassDialogContent>
-          <GlassDialogTitle>Rename board</GlassDialogTitle>
+          <GlassDialogTitle>Rename Board</GlassDialogTitle>
           <GlassDialogDescription>Everyone on the team will see the new name.</GlassDialogDescription>
           {/* A form with method="dialog" closes the dialog when it is submitted, and only if it is valid. */}
           <form method="dialog" className="flex flex-col gap-4" onSubmit={(event) => setName(String(new FormData(event.currentTarget).get('name')).trim())}>
@@ -3387,7 +3541,7 @@ export default function Demo() {
               defaultValue={name}
               required
               autoComplete="off"
-              className="h-11 rounded-2xl bg-current/8 px-4 outline-none placeholder:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF]"
+              className="-mx-2 h-12 rounded-full bg-current/8 px-5 outline-none placeholder:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF]"
             />
             <GlassDialogFooter>
               <GlassDialogClose>Cancel</GlassDialogClose>
@@ -3413,6 +3567,7 @@ export default function Demo() {
 - A little more about one control: use Popover, which comes out of its button and leaves the page usable.
 - A list of actions: use Menu or Dropdown Menu. Picking a value: use Select.
 - News that asks nothing of the visitor (saved, copied): do not take the page away for it.
+- Asking before something common that can be undone (moving a file to the trash), or anything as the page loads: ask only before what cannot be taken back.
 
 ```bash
 npx shadcn@latest add https://liquidglass.onemorethink.dev/r/dialog.json
@@ -3448,13 +3603,97 @@ import {
 
 The page dims and stops answering, and the pane comes up in the middle of the screen: it fades up as it grows from a little under its size, lands a little past it and settles. It wears the glass of every surface that opens over the page (a Popover, a Menu, the list of a Select), tuned so that what is on the pane reads over a page of text: a 60% tint (white, or black on a dark page), a 10 px frost in place of Card's 3, and a rim that bends the page it covers, close to the edge. It takes Card's `tint`, `blur` and `optics`, and its text follows the tone of the glass. It only fades and grows about its own middle and never slides, so the page the glass shows is the page behind it at every moment. Closing is quicker than opening: the pane sinks a little and goes, and the dim lifts with it. A press on a Close part lights the pane where it lands. The trigger is a GlassButton and takes its props (`material`, `size`, `icon`); `asChild` puts it on an element of your own.
 
+## Inside the pane
+
+The pane is laid out as Apple lays out an alert in its Human Interface Guidelines. The title and the message lead, 22 px in from the edge; the buttons sit closer to it, 14 px, as capsules a finger can find (48 px). One or two buttons share the row in one width, the main action trailing; three, or two whose words do not fit side by side, stack, the main action on top and Cancel at the bottom. Write them in the order of a row, Cancel first: the footer turns them over when it stacks (`stack` stacks them always). The pane's corners are the buttons' corners grown by the space around them (14 + 24 = 38 px), so the two curves run together. An alert is narrower than a dialog: 20rem, the width of an alert on a phone, where a dialog keeps 28rem for a form. `GlassDialogIcon` puts an icon over the title, as a Mac shows the app's icon in an alert. The main action is Apple's blue and a destructive answer Apple's red, each with its dark-mode value. Command-Period closes the pane, as Escape does.
+
+- The title says what happened, in two lines at most, never just "Error". A whole sentence ends in its mark ("Empty the trash?"); a fragment takes a capital on each word and no mark ("Rename Board").
+- The message is there only when it adds something: short, in whole sentences. It does not explain the buttons; their words should.
+- Three answers at most, each a verb or two for what it does ("Empty Trash", "Save"), never "Yes" or "No", and "OK" only when the pane only informs. The way out is always called "Cancel", and it is never the main action.
+- `variant="destructive"` is for an answer that destroys what the visitor did not set out to destroy ("Don't Save" when they only closed a draft). When they chose it (Empty Trash), the answer that confirms it is the main action, `solid`, and Cancel is always there beside a destructive one.
+- An alert that comes back every time can offer to stop asking: a checkbox ("Don't ask again") above the buttons.
+
+### Three answers, stacked
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Cancel01Icon, FileEditIcon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { createAlertDialogController, GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+const SAID = { save: 'Saved and closed', discard: 'Closed without saving' } as const
+
+// Three answers, so they stack: the main one (Save) on top, Cancel at the bottom, and between
+// them the one that throws the changes away. Closing was what the visitor chose, not losing
+// their work, so that answer is the destructive one: red words, never the main action.
+// They are written in the order of a row, Cancel first; the footer turns them over as it stacks.
+// The answer comes back as the `returnValue` of the controller's Promise.
+// Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [close] = useState(() => createAlertDialogController())
+  const [said, setSaid] = useState<keyof typeof SAID | null>(null)
+  const ask = async () => {
+    const { returnValue } = await close.open()
+    if (returnValue === 'save' || returnValue === 'discard') setSaid(returnValue)
+  }
+  return (
+    <div className="relative isolate flex h-[22rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      {said ? (
+        <GlassButton size="lg" icon={<HugeiconsIcon icon={FileEditIcon} />} iconPosition="start" onClick={() => setSaid(null)}>
+          {SAID[said]}
+        </GlassButton>
+      ) : (
+        <GlassButton size="lg" icon={<HugeiconsIcon icon={Cancel01Icon} />} iconPosition="start" onClick={() => void ask()}>
+          Close Draft
+        </GlassButton>
+      )}
+      <GlassDialog alert controller={close}>
+        <GlassDialogContent>
+          <GlassDialogTitle>Save the changes to “Spring launch”?</GlassDialogTitle>
+          <GlassDialogDescription>If you don’t, they will be lost.</GlassDialogDescription>
+          <GlassDialogFooter>
+            <GlassDialogClose>Cancel</GlassDialogClose>
+            <GlassDialogClose variant="destructive" value="discard">
+              Don’t Save
+            </GlassDialogClose>
+            <GlassDialogClose variant="solid" value="save">
+              Save
+            </GlassDialogClose>
+          </GlassDialogFooter>
+        </GlassDialogContent>
+      </GlassDialog>
+    </div>
+  )
+}
+```
+
 ## Forms
 
 Put a `<form method="dialog">` in the pane and give the main action `type="submit"`: the form closes the dialog when it is submitted, and only once it is valid, so Enter in a field saves. The submit button's `value` comes back as `details.returnValue` in `onOpenChange`. Focus starts in the first field with its text selected; `initialFocus` on the content picks another place. The example at the top of the page is such a form.
 
 ```tsx
 <GlassDialogContent>
-  <GlassDialogTitle>Rename board</GlassDialogTitle>
+  <GlassDialogTitle>Rename Board</GlassDialogTitle>
   <form method="dialog" onSubmit={(event) => rename(new FormData(event.currentTarget))}>
     <input name="name" required defaultValue={name} />
     <GlassDialogFooter>
@@ -3488,17 +3727,18 @@ const [rename] = useState(() => createDialogController())
 
 ## A question that must be answered
 
-`alert` on `GlassDialog` makes it an alert dialog, for a question the visitor has to answer before anything happens: deleting something, leaving unsaved work. It is the same pane in the same glass. What changes is how it is left: a press outside does not close it, focus starts on the first Close part, so put the answer that loses nothing first, and screen readers hear it as an `alertdialog`. Escape still closes it, as that first answer would. `variant="destructive"` paints the Close part that deletes red.
+`alert` on `GlassDialog` makes it an alert dialog, for a question the visitor has to answer before anything happens: deleting something, leaving unsaved work. It is the same pane in the same glass. What changes is how it is left: a press outside does not close it, focus starts on the first Close part, so put the answer that loses nothing first, and screen readers hear it as an `alertdialog`. Escape still closes it, as that first answer would. `variant="destructive"` writes the Close part that destroys something in red.
 
 ### Empty the trash?
 
 ```tsx
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Delete02Icon, RotateCcwIcon } from '@hugeicons/core-free-icons'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass'
-import { createConfirm, GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+import { Checkbox } from '@/components/liquid-glass/controls/Checkbox'
+import { createConfirm, GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogIcon, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
 
 const COLS = 13
 const ROWS = 7
@@ -3513,13 +3753,25 @@ const fade = (col: number, row: number) => {
 // alert dialog: a press outside does not close it, and focus starts on Cancel, the answer that
 // loses nothing. It is asked from code: `ask()` opens the dialog below and resolves `true` only
 // when the Close part with `value="confirm"` closed it; Cancel and Escape resolve `false`.
+// Written as Apple's guidelines ask: the title says what will happen, the message only what it
+// cannot, and the answers are verbs. Emptying the trash is what the visitor set out to do, so the
+// answer that does it is the main action, not a red one. An alert that comes back every time
+// offers to stop asking: once ticked, the next press empties the trash at once.
 // Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
 // plain DOM, every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
   const [ask] = useState(() => createConfirm())
   const [emptied, setEmptied] = useState(false)
+  const [suppress, setSuppress] = useState(false)
+  // Read once the answer is in: the box is ticked while the question is open.
+  const suppressed = useRef(false)
+  suppressed.current = suppress
+  const [asking, setAsking] = useState(true)
   const empty = async () => {
-    if (await ask()) setEmptied(true)
+    if (!asking) return setEmptied(true)
+    if (!(await ask())) return
+    setEmptied(true)
+    if (suppressed.current) setAsking(false)
   }
   return (
     <div className="relative isolate flex h-[22rem] w-full max-w-xl items-center justify-center">
@@ -3537,17 +3789,24 @@ export default function Demo() {
         </GlassButton>
       ) : (
         <GlassButton size="lg" icon={<HugeiconsIcon icon={Delete02Icon} />} iconPosition="start" onClick={() => void empty()}>
-          Empty trash
+          Empty Trash
         </GlassButton>
       )}
       <GlassDialog alert controller={ask.controller}>
         <GlassDialogContent>
+          <GlassDialogIcon>
+            <HugeiconsIcon icon={Delete02Icon} />
+          </GlassDialogIcon>
           <GlassDialogTitle>Empty the trash?</GlassDialogTitle>
-          <GlassDialogDescription>Three boards will be deleted for good. This cannot be undone.</GlassDialogDescription>
+          <GlassDialogDescription>Three boards will be deleted for good. You can’t undo this.</GlassDialogDescription>
+          {/* The box sits on the label's line and close to it: 2 px down, 8 px from the words. */}
+          <div className="flex [&>div]:gap-2 [&_[role=checkbox]]:translate-y-0.5">
+            <Checkbox label="Don’t ask again" size="sm" checked={suppress} onChange={setSuppress} />
+          </div>
           <GlassDialogFooter>
             <GlassDialogClose>Cancel</GlassDialogClose>
-            <GlassDialogClose variant="destructive" value="confirm">
-              Empty trash
+            <GlassDialogClose variant="solid" value="confirm">
+              Empty Trash
             </GlassDialogClose>
           </GlassDialogFooter>
         </GlassDialogContent>
@@ -3619,12 +3878,12 @@ export default function Demo() {
           {copied ? 'Link copied' : 'Share album'}
         </GlassDialogTrigger>
         <GlassDialogContent inline>
-          <GlassDialogTitle>Share this album</GlassDialogTitle>
+          <GlassDialogTitle>Share This Album</GlassDialogTitle>
           <GlassDialogDescription>Anyone with the link can see all 8 photos. You can turn it off at any time.</GlassDialogDescription>
           <GlassDialogFooter>
-            <GlassDialogClose>Not now</GlassDialogClose>
+            <GlassDialogClose>Not Now</GlassDialogClose>
             <GlassDialogClose variant="solid" onClick={() => setCopied(true)}>
-              Copy link
+              Copy Link
             </GlassDialogClose>
           </GlassDialogFooter>
         </GlassDialogContent>
@@ -3654,10 +3913,11 @@ The pane is never a scroll box itself: the glass is drawn a little past its edge
 | `GlassDialogContent tint / blur / optics` | `number / number / GlassOptics` | `0.6 / 10.25` | The pane's glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning. |
 | `GlassDialogContent inline` | `boolean` | `false` | Keep the pane and its dim inside the positioned box around the dialog instead of over the page. |
 | `GlassDialogContent initialFocus / finalFocus` | `string \| Element \| () => Element` | — | Where focus goes as it opens (default: the first focusable element) and after it closes (default: where it was). |
-| `GlassDialogContent className` | `string` | — | Classes for the pane: `w-[min(28rem,calc(100%-2rem))]`, `rounded-[28px]`, `p-6`, `gap-4` by default. |
+| `GlassDialogContent className` | `string` | — | Classes for the pane: `w-[min(28rem,calc(100%-2rem))]` (`20rem` for an alert), `rounded-[38px]`, `px-[22px] pt-[23px] pb-3.5`, `gap-4` by default. |
+| `GlassDialogIcon` | `className` | — | An icon over the title, at its leading edge: your app's mark or a symbol of what the pane is about. |
 | `GlassDialogTitle / GlassDialogDescription` | `className` | — | Name the dialog and say what it is for. |
-| `GlassDialogFooter` | `className` | — | The row of actions: side by side from the right, stacked on a phone. |
-| `GlassDialogClose variant` | `'quiet' \| 'solid' \| 'destructive'` | `'quiet'` | A soft button in the pane's own tone, the main action, or the main action in red when it deletes. It closes the dialog; `onClick` runs as it does. |
+| `GlassDialogFooter stack` | `boolean` | — | The answers, written Cancel first. One or two share the row in one width; three, or two that do not fit, stack with the main action on top. `true` stacks them always, `false` keeps three in a row. |
+| `GlassDialogClose variant` | `'quiet' \| 'solid' \| 'destructive'` | `'quiet'` | A soft button in the pane's own tone (Cancel and every other answer), the main action in Apple's blue (systemBlue), or Apple's red (systemRed) in words on the soft button for an answer that destroys what the visitor did not set out to destroy. It closes the dialog; `onClick` runs as it does. |
 | `GlassDialogClose type / value / action` | `'submit' / string / () => unknown` | — | `type="submit"` submits the `<form method="dialog">` around it. `value` is reported as the `returnValue`. An `action` that returns a Promise keeps the dialog open, and the button pending, until it settles. |
 
 ## Accessibility

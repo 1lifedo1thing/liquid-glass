@@ -31,12 +31,12 @@ export default function Demo() {
           {copied ? 'Link copied' : 'Share album'}
         </GlassDialogTrigger>
         <GlassDialogContent inline>
-          <GlassDialogTitle>Share this album</GlassDialogTitle>
+          <GlassDialogTitle>Share This Album</GlassDialogTitle>
           <GlassDialogDescription>Anyone with the link can see all 8 photos. You can turn it off at any time.</GlassDialogDescription>
           <GlassDialogFooter>
-            <GlassDialogClose>Not now</GlassDialogClose>
+            <GlassDialogClose>Not Now</GlassDialogClose>
             <GlassDialogClose variant="solid" onClick={() => setCopied(true)}>
-              Copy link
+              Copy Link
             </GlassDialogClose>
           </GlassDialogFooter>
         </GlassDialogContent>
