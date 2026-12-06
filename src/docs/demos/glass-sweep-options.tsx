@@ -2,9 +2,9 @@ import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 import { GlassButton, GlassTabs } from '@/components/liquid-glass'
-import { sweepFrom, sweepPage, type SweepFrom, type SweepLook } from '@/components/liquid-glass/glass-sweep'
+import { sweepFrom, sweepPage, type SweepFrom } from '@/components/liquid-glass/glass-sweep'
 
-// Sets of four to start from, each read from the back of the band's wake to its front.
+// Sets of four to start from, each read from the back of the wave to its front.
 // `null` is the kit's own palette.
 const SETS: { name: string; colors: string[] | null }[] = [
   { name: 'Kit', colors: null },
@@ -27,19 +27,17 @@ const fade = (col: number, row: number) => {
   return Math.min(1, Math.max(0, (1 - distance) / 0.45))
 }
 
-// Choose what crosses the screen, where it comes from and what it is coloured with, then play it:
-// what you see is what `look`, `from` and `colors` give you. Wave bends and blurs the page as it
-// passes and leaves its colour on the edges; Band is the band of colour that came before it. A side of the screen sends a band across it; Button
-// (`center`) opens a ring from under the button, and the page leans in towards the same place the
-// band comes from. A set fills the four colours, and each of the
-// four can be changed: a band given colours is a front with a wake, and reads them from the back
-// of the wake to its front (deep, vivid, light, pale). Kit is the kit's own palette
-// (`colors: null`), a crest with no wake.
+// Choose where the wave comes from and what it is coloured with, then play it: what you see is
+// what `from` and `colors` give you. The wave bends and blurs the page as it passes and leaves its
+// colour on the edges. A side of the screen sends a front across it; Button (`center`) opens a
+// ring from under the button, and the page leans in towards the same place the wave comes from.
+// A set fills the four colours, and each of the four can be changed: they are read from the back
+// of the wave to its front (deep, vivid, light, pale). Kit is the kit's own palette
+// (`colors: null`).
 // The line under the button is the call as it stands, ready to copy.
 // Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
 // plain DOM, every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
-  const [look, setLook] = useState<SweepLook>('wave')
   const [from, setFrom] = useState<SweepFrom>('top')
   const [colors, setColors] = useState(SETS[2].colors)
   const [turned, setTurned] = useState(false)
@@ -53,7 +51,7 @@ export default function Demo() {
       turning.current = false
       flushSync(() => setTurned((was) => !was))
     }
-    if (!sweepPage({ ...sweepFrom(button, from), look, colors, work, change })) work.then(change)
+    if (!sweepPage({ ...sweepFrom(button, from), colors, work, change })) work.then(change)
   }
 
   return (
@@ -69,17 +67,7 @@ export default function Demo() {
       </div>
       <div className="flex flex-col items-center justify-end gap-3 pb-6">
         <GlassTabs
-          aria-label="What crosses the screen"
-          size="sm"
-          value={look}
-          onValueChange={setLook}
-          options={[
-            { value: 'wave', label: 'Wave' },
-            { value: 'band', label: 'Band' },
-          ]}
-        />
-        <GlassTabs
-          aria-label="Where the band comes from"
+          aria-label="Where the wave comes from"
           size="sm"
           value={from}
           onValueChange={setFrom}
@@ -107,7 +95,7 @@ export default function Demo() {
             )
           })}
         </div>
-        {/* The four colours of the band, from the back of its wake to its front. Each can be changed. */}
+        {/* The four colours of the wave, from its back to its front. Each can be changed. */}
         <div className="flex h-9 items-center gap-2">
           {(colors ?? KIT).map((color, i) => (
             <input
@@ -127,7 +115,7 @@ export default function Demo() {
       <div className="flex flex-col items-center gap-3 px-4 pt-6 text-center">
         <p className="text-sm font-medium">{turned ? 'Page two' : 'Page one'}</p>
         <code className="max-w-full font-mono text-xs break-words text-neutral-600 dark:text-neutral-400">
-          sweepPage({'{'} ...sweepFrom(button, '{from}'), look: '{look}', colors: {colors ? `['${colors.join("', '")}']` : 'null'}, work, change {'}'})
+          sweepPage({'{'} ...sweepFrom(button, '{from}'), colors: {colors ? `['${colors.join("', '")}']` : 'null'}, work, change {'}'})
         </code>
       </div>
     </div>

@@ -177,9 +177,12 @@ export function SiteFooter({ locale }: { locale: Locale }) {
   const link = 'text-ui text-muted-foreground transition-colors duration-150 hover:text-foreground'
   return (
     <footer className="w-full border-t border-rail">
-      <div className={`${column} grid gap-10 px-6 pt-14 pb-10 sm:grid-cols-2 sm:px-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]`}>
+      {/* Below lg the name runs across the top, and the short lists (Docs, Resources) share a row
+          above the long one: Resources sits beside Docs, not under Components with nothing next to it.
+          On lg the four are columns, Components before Resources. */}
+      <div className={`${column} grid grid-cols-2 gap-10 px-6 pt-14 pb-10 sm:px-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]`}>
         <Rivets />
-        <div className="flex flex-col items-start gap-4">
+        <div className="col-span-2 flex flex-col items-start gap-4 lg:col-span-1">
           <Link to="/{-$locale}" params={p} activeOptions={exactActive} aria-label="Liquid Glass UI" className="flex items-center text-foreground">
             <Logo className="h-14 w-auto" />
           </Link>
@@ -203,15 +206,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             </DocLink>
           ))}
         </nav>
-        <nav aria-label={t.nav.components} className="flex flex-col gap-2">
-          <p className={head}>{t.nav.components}</p>
-          {CATALOG.map((x) => (
-            <DocLink key={x.slug} page={x} locale={locale} className={link}>
-              {x.title[locale]}
-            </DocLink>
-          ))}
-        </nav>
-        <nav aria-label={t.docs.resources} className="flex flex-col gap-2">
+        <nav aria-label={t.docs.resources} className="flex flex-col gap-2 lg:col-start-4 lg:row-start-1">
           <p className={head}>{t.docs.resources}</p>
           <Link to="/{-$locale}/changelog" params={p} activeOptions={exactActive} className={link}>
             {t.changelog.title}
@@ -225,6 +220,14 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <a href={REPO_URL} target="_blank" rel="noreferrer" className={link}>
             GitHub
           </a>
+        </nav>
+        <nav aria-label={t.nav.components} className="flex flex-col gap-2 lg:col-start-3 lg:row-start-1">
+          <p className={head}>{t.nav.components}</p>
+          {CATALOG.map((x) => (
+            <DocLink key={x.slug} page={x} locale={locale} className={link}>
+              {x.title[locale]}
+            </DocLink>
+          ))}
         </nav>
       </div>
       <div className="border-t border-rail">
