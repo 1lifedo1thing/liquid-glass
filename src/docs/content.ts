@@ -3299,13 +3299,20 @@ export const RELEASES: Release[] = [
   {
     version: '3.2.1',
     date: '2026-12-08',
-    title: t('Components in the header is a link to the docs index, and the README and the skill list Input and Date Reel.', 'Header\'daki Bileşenler doküman girişine giden bir bağlantı; README ve skill Input ile Date Reel\'i de sayıyor.'),
+    title: t('Components in the header is a link to the docs index, the footer logo goes to onemorethink.dev, and the README and the skill list Input and Date Reel.', 'Header\'daki Bileşenler doküman girişine giden bir bağlantı, alt bilgideki logo onemorethink.dev\'e gidiyor; README ve skill Input ile Date Reel\'i de sayıyor.'),
     changes: [
       {
         kind: 'improved',
         text: t(
           'Components in the header no longer opens a panel: the set has outgrown it. It is a link to the docs index, whose grid shows every component live. The list stays in the sidebar and in the phone menu.',
           'Header\'daki Bileşenler artık bir panel açmıyor: set ona sığmaz oldu. Her bileşeni canlı gösteren ızgaranın bulunduğu doküman girişine giden bir bağlantı. Liste yan menüde ve telefon menüsünde duruyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'The OneMoreThink logo in the footer goes to onemorethink.dev, the studio\'s own site, instead of this site\'s home page.',
+          'Alt bilgideki OneMoreThink logosu bu sitenin ana sayfası yerine stüdyonun kendi sitesine, onemorethink.dev\'e gidiyor.',
         ),
       },
       {

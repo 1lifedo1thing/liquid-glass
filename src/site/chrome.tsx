@@ -183,9 +183,10 @@ export function SiteFooter({ locale }: { locale: Locale }) {
       <div className={`${column} grid grid-cols-2 gap-10 px-6 pt-14 pb-10 sm:px-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]`}>
         <Rivets />
         <div className="col-span-2 flex flex-col items-start gap-4 lg:col-span-1">
-          <Link to="/{-$locale}" params={p} activeOptions={exactActive} aria-label="Liquid Glass UI" className="flex items-center text-foreground">
+          {/* The logo is OneMoreThink's, the studio behind the kit: it goes to its site. */}
+          <a href="https://onemorethink.dev/" aria-label="OneMoreThink" className="flex items-center text-foreground">
             <Logo className="h-14 w-auto" />
-          </Link>
+          </a>
           <p className="max-w-[30ch] text-ui leading-relaxed text-muted-foreground">{t.hero.subtitle}</p>
           <Badge asChild size="lg" className="press h-7 gap-2 pr-3 pl-2.5 text-caption">
             <Link to="/{-$locale}/changelog" params={p} activeOptions={exactActive}>
