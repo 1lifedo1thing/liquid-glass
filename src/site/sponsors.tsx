@@ -58,7 +58,7 @@ export const SPONSORS: Sponsor[] = [
 ]
 
 /** People who sponsor without a logo: their GitHub user names. */
-export const BACKERS: string[] = []
+export const BACKERS: string[] = ['f']
 
 /** Gold and Platinum stand in the panel beside the page; Silver closes the page. */
 const inRail = (s: Sponsor) => s.tier !== 'silver'
@@ -78,6 +78,27 @@ function SponsorLink({ sponsor, className, logo }: { sponsor: Sponsor; className
     <a href={outbound(sponsor.url)} target="_blank" rel="noopener sponsored" aria-label={sponsor.name} className={cn(cell, className)}>
       <sponsor.logo aria-hidden className={cn('w-full shrink-0', logo)} />
     </a>
+  )
+}
+
+/** A person's GitHub picture; empty alt, the name beside it says who. Straight from GitHub's
+ * avatar host, with CORS: the theme switch draws a picture of the page, which leaves out any image
+ * it cannot read, and github.com/<name>.png gets there through a redirect that allows no CORS. */
+function Face({ name, className }: { name: string; className?: string }) {
+  return <img src={`https://avatars.githubusercontent.com/${name}?s=64`} crossOrigin="anonymous" alt="" width={28} height={28} loading="lazy" decoding="async" className={cn('shrink-0 rounded-full bg-muted', className)} />
+}
+
+/** Individual sponsors on a docs page: picture and name, as many to a row as fit. */
+function BackerFaces() {
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-1 p-2">
+      {BACKERS.map((name) => (
+        <a key={name} href={`https://github.com/${name}`} target="_blank" rel="noreferrer" className="flex h-9 items-center gap-2 rounded-md px-2 font-mono text-caption text-muted-foreground transition-colors duration-150 hover:bg-muted/60 hover:text-foreground">
+          <Face name={name} className="size-6" />
+          <span className="truncate">@{name}</span>
+        </a>
+      ))}
+    </div>
   )
 }
 
@@ -159,8 +180,9 @@ export function SponsorsPage({ locale }: { locale: Locale }) {
               <ul className={cn(cells, GRID[3])}>
                 {BACKERS.map((name) => (
                   <li key={name} className={line}>
-                    <a href={`https://github.com/${name}`} target="_blank" rel="noreferrer" className={cn(cell, 'h-12 font-mono text-caption text-muted-foreground hover:text-foreground')}>
-                      <span className="truncate">{name}</span>
+                    <a href={`https://github.com/${name}`} target="_blank" rel="noreferrer" className={cn(cell, 'h-16 gap-2.5 font-mono text-caption text-muted-foreground hover:text-foreground')}>
+                      <Face name={name} className="size-7" />
+                      <span className="truncate">@{name}</span>
                     </a>
                   </li>
                 ))}
@@ -175,50 +197,60 @@ export function SponsorsPage({ locale }: { locale: Locale }) {
 
 // ── On a docs page ──
 
-/** The heading of a sponsor box: it is the way to /sponsors. */
-function BoxHead({ locale, id }: { locale: Locale; id: string }) {
+/** The heading of a sponsor box: it is the way to /sponsors (to its Individual sponsors with `backers`). */
+function BoxHead({ locale, id, backers }: { locale: Locale; id: string; backers?: boolean }) {
   return (
     <h2 id={id} className="border-b border-border text-caption font-medium text-muted-foreground">
       <Link
         to="/{-$locale}/sponsors"
         params={{ locale: localeParam(locale) }}
+        hash={backers ? 'backers' : undefined}
         activeOptions={exactActive}
         className="group flex h-8 items-center justify-between pr-2.5 pl-3 transition-colors duration-150 hover:bg-muted/60 hover:text-foreground focus-visible:outline-offset-[-2px]"
       >
-        {UI[locale].sponsors.title}
+        {backers ? UI[locale].sponsors.backers : UI[locale].sponsors.title}
         <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden className="size-3.5 text-faint group-hover:text-foreground motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5" />
       </Link>
     </h2>
   )
 }
 
-/** Beside the page, under "On this page" (wide screens): Platinum, then Gold. Until someone
- * holds the place, it says the place is there. */
+/** Beside the page, under "On this page" (wide screens): Platinum, then Gold, and individual
+ * sponsors in a box of their own under it. Until someone holds the place, it says the place is there. */
 export function SponsorRail({ locale }: { locale: Locale }) {
   const rail = byTier(SPONSORS.filter(inRail))
   return (
-    <section aria-labelledby="sponsor-rail" className="mt-8 overflow-hidden rounded-xl border border-border">
-      <BoxHead locale={locale} id="sponsor-rail" />
-      <ul className="flex flex-col divide-y divide-border">
-        {rail.map((s) => (
-          <li key={s.name}>
-            <SponsorLink sponsor={s} className={s.tier === 'platinum' ? 'h-[72px] px-3' : 'h-14 px-3'} logo={s.tier === 'platinum' ? undefined : 'max-w-[150px]'} />
-          </li>
-        ))}
-        {rail.length === 0 && (
-          <li>
-            <Link to="/{-$locale}/sponsors" params={{ locale: localeParam(locale) }} activeOptions={exactActive} className={cn(cell, 'h-14 text-caption text-faint hover:text-foreground')}>
-              {UI[locale].sponsors.slot}
-            </Link>
-          </li>
-        )}
-      </ul>
-    </section>
+    <>
+      <section aria-labelledby="sponsor-rail" className="mt-8 overflow-hidden rounded-xl border border-border">
+        <BoxHead locale={locale} id="sponsor-rail" />
+        <ul className="flex flex-col divide-y divide-border">
+          {rail.map((s) => (
+            <li key={s.name}>
+              <SponsorLink sponsor={s} className={s.tier === 'platinum' ? 'h-[72px] px-3' : 'h-14 px-3'} logo={s.tier === 'platinum' ? undefined : 'max-w-[150px]'} />
+            </li>
+          ))}
+          {rail.length === 0 && (
+            <li>
+              <Link to="/{-$locale}/sponsors" params={{ locale: localeParam(locale) }} activeOptions={exactActive} className={cn(cell, 'h-14 text-caption text-faint hover:text-foreground')}>
+                {UI[locale].sponsors.slot}
+              </Link>
+            </li>
+          )}
+        </ul>
+      </section>
+      {BACKERS.length > 0 && (
+        <section aria-labelledby="backer-rail" className="mt-3 overflow-hidden rounded-xl border border-border">
+          <BoxHead locale={locale} id="backer-rail" backers />
+          <BackerFaces />
+        </section>
+      )}
+    </>
   )
 }
 
 /** The end of a docs page: every sponsor's logo where the panel is not shown, Silver alone
- * where it is, and one line on who makes this. */
+ * where it is; individual sponsors in a box of their own where the panel is not shown; and one
+ * line on who makes this. */
 export function DocSponsors({ locale }: { locale: Locale }) {
   const t = UI[locale].sponsors
   const list = byTier(SPONSORS)
@@ -234,6 +266,12 @@ export function DocSponsors({ locale }: { locale: Locale }) {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+      {BACKERS.length > 0 && (
+        <section aria-labelledby="doc-backers" className={cn(table, 'xl:hidden')}>
+          <BoxHead locale={locale} id="doc-backers" backers />
+          <BackerFaces />
         </section>
       )}
       <p className="border-l-2 border-border-strong pl-4 text-ui leading-relaxed text-muted-foreground">

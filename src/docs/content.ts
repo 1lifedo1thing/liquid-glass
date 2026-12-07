@@ -3207,6 +3207,20 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '3.1.6',
+    date: '2026-12-07',
+    title: t('A new sponsor: Fatih Kadir Akın.', 'Yeni bir sponsor: Fatih Kadir Akın.'),
+    changes: [
+      {
+        kind: 'new',
+        text: t(
+          'Fatih Kadir Akın (@f) now sponsors Liquid Glass, shown by GitHub picture and name: under Individual sponsors on the Sponsors page, in the sponsor panel beside every docs page on wide screens, at the end of a docs page where the panel is not shown, and in the README on GitHub. Thank you.',
+          'Fatih Kadir Akın (@f) artık Liquid Glass\'ın sponsoru. GitHub profil resmi ve adı Sponsorlar sayfasında Bireysel sponsorlar altında, geniş ekranlarda her doküman sayfasının yanındaki sponsor panelinde, panelin görünmediği yerde doküman sayfasının sonunda ve GitHub\'daki README\'de duruyor. Teşekkürler.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.1.5',
     date: '2026-12-06',
     title: t('Input is frosted again, in Search\'s field glass; its example\'s button is blue and its field has no clear button.', 'Input yeniden buzlu, Search\'ün alan camında; örneğinin butonu mavi ve alanında temizle düğmesi yok.'),

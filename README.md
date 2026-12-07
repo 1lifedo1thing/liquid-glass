@@ -78,6 +78,10 @@ Liquid Glass is free and MIT licensed, built and maintained by one person. Spons
 
 <a href="https://thriveondev.com/?utm_source=github.com/bilalgursen/liquid-glass"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/sponsors/thriveondev-dark.svg"><img src=".github/sponsors/thriveondev.svg" alt="ThriveOnDev" width="240" height="72"></picture></a>
 
+**Individual sponsors**
+
+<a href="https://github.com/f"><img src="https://github.com/f.png?size=96" alt="@f" width="48" height="48"></a>
+
 [Become a sponsor](https://github.com/sponsors/bilalgursen) · [Where your logo appears](https://liquidglass.onemorethink.dev/sponsors)
 
 ## License
