@@ -13,9 +13,9 @@ Writing a shader, restyling the glass or changing how a component moves is not t
 
 ## Hard rules
 
-1. **Install, never re-implement.** Use the shadcn command below, or copy the files from https://github.com/bilalgursen/liquid-glass/tree/main/src/components byte for byte. Do not write your own shader, port the engine to another library, "simplify" it or translate identifiers.
+1. **Install, never re-implement.** Use the shadcn command below, or copy the files from https://github.com/bilalgursen/liquid-glass/tree/main/src/components/liquid-glass byte for byte. Do not write your own shader, port the engine to another library, "simplify" it or translate identifiers.
 2. **Do not edit files in `components/liquid-glass/`.** Customise only through documented props, `className` (`bg-*`, `text-*`, sizes, position) and the `--glass-tint` CSS variable.
-3. **Copy the examples as they are.** The code in `references/components.md` is the exact source of each live demo.
+3. **Copy how the examples call a component, not what they say.** The code in `references/components.md` is the exact source of each live demo: keep its imports, props and composition. Its headings, labels, sample data and links are placeholders: write the user's own, and never carry a demo's URL into their app.
 4. **Check the stack first.** React 19, Tailwind CSS v4 and an `@/` import alias to the source folder. The files already start with `"use client"`.
 
 ## Pick by the verb
@@ -48,8 +48,10 @@ One need, one component. They never overlap.
 ## Install
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/<item>.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/<item>.json
 ```
+
+Keep the CLI's version as written here, never `@latest`.
 
 Everything except `GlassActionButton`, `GlassBadge`, `GlassSlideToConfirm` and `GlassCard` takes its behaviour from UI SDK and needs `@ui-sdk/core` and `@ui-sdk/react`. UI SDK is in beta: keep the exact versions the install adds. Those four have no npm dependencies.
 
@@ -261,5 +263,5 @@ Look for each of these in what you wrote.
 ## Reference
 
 - `references/layout.md` — building a whole screen: the rules above with their recipes, a toolbar done well and done badly, and an editor shell.
-- `references/components.md` — every component page: live example source, props table.
+- `references/components.md` — every component page: live example source (how to call each component; its copy is placeholder), props table.
 - Turkish docs: https://liquidglass.onemorethink.dev/tr/docs

@@ -507,8 +507,8 @@ function Stage({ tone, tuning }: { tone: Tone; tuning: Tuning }) {
         </div>
         <ul className="flex flex-col gap-2">
           {[
-            { title: 'Visit my GitHub', note: 'github.com/bilalgursen', colour: '#0a84ff' },
-            { title: 'Star liquid-glass', note: 'Leave a star on the repo', colour: '#ff6b3d' },
+            { title: 'Design review', note: '10:00 · Studio', colour: '#0a84ff' },
+            { title: 'Team standup', note: '14:30 · Room 4', colour: '#ff6b3d' },
           ].map((e) => (
             <li key={e.title} className="flex items-stretch gap-2.5">
               <span className="w-1 shrink-0 rounded-full" style={{ background: e.colour }} />

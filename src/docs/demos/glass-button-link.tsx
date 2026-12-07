@@ -1,5 +1,5 @@
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons'
+import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
 
 import { GlassButton } from '@/components/liquid-glass'
 
@@ -9,13 +9,11 @@ export default function Demo() {
   return (
     <div className="flex flex-col items-center gap-6 text-center">
       <div>
-        <p className="text-3xl font-semibold tracking-tight text-neutral-900 dark:text-white">Free and open source</p>
-        <p className="mt-2 text-base text-neutral-600 dark:text-neutral-400">MIT licensed. Copy the files, they are yours.</p>
+        <p className="text-3xl font-semibold tracking-tight text-neutral-900 dark:text-white">Start building</p>
+        <p className="mt-2 text-base text-neutral-600 dark:text-neutral-400">Everything you need is in the docs.</p>
       </div>
-      <GlassButton asChild material="tinted" size="lg" icon={<HugeiconsIcon icon={ArrowUpRight01Icon} />} className="bg-violet-600 text-white">
-        <a href="https://github.com/bilalgursen/liquid-glass" target="_blank" rel="noreferrer">
-          Star on GitHub
-        </a>
+      <GlassButton asChild material="tinted" size="lg" icon={<HugeiconsIcon icon={ArrowRight02Icon} />} className="bg-violet-600 text-white">
+        <a href="/docs">Read the docs</a>
       </GlassButton>
     </div>
   )
