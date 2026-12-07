@@ -168,6 +168,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'date-reel',
+    title: 'GlassDateReel',
+    description: 'Spin: a date and time picker of wheels that glide on when flicked and land on an entry, each wheel a segment of UI SDK\'s Date Input, so the keyboard, typing and the form are its. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-date-reel.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
     name: 'sweep',
     title: 'sweepPage',
     description: 'Turn: a page that turns behind a wave of colour that bends and blurs it as it crosses the screen, from the side you choose and in your colours, while the page leans in towards where the wave will come from and is struck as it leaves (the page\'s gather and the wave\'s two files included). No packages.',
@@ -3002,6 +3009,89 @@ page?.end()`,
     ],
   },
   {
+    slug: 'date-reel',
+    group: 'components',
+    title: t('Date Reel', 'Date Reel'),
+    name: 'GlassDateReel',
+    description: t(
+      'A date and time picker of wheels that turn like a drum. Flick one and it glides on and lands on an entry; drag one past its end and it stretches and comes back. Every wheel is a segment of UI SDK\'s Date Input, so the keyboard, typing and the form work as in any date field.',
+      'Bir tambur gibi dönen makaralardan bir tarih ve saat seçici. Birini savur, süzülür ve bir girdiye iner; birini sonunun ötesine sürükle, esner ve geri gelir. Her makara UI SDK\'nın Date Input\'unun bir segmentidir; klavye, yazma ve form her tarih alanındaki gibi çalışır.',
+    ),
+    verb: t('Spin', 'Çevir'),
+    signature: t('Flick a wheel of dates: it glides on and lands on an entry.', 'Bir tarih makarasını savur: süzülür ve bir girdiye iner.'),
+    hero: 'glass-date-reel-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A time that is near and roughly known: sending later, a reminder, a booking in the next weeks.', 'Yakın ve aşağı yukarı bilinen bir zaman: sonra göndermek, bir hatırlatma, önümüzdeki haftalarda bir rezervasyon.'),
+          t('A time alone (`mode="time"`), with a minute step that matches what can be booked (`minuteStep`).', 'Yalnız bir saat (`mode="time"`), rezerve edilebilene uyan bir dakika adımıyla (`minuteStep`).'),
+          t('A touch screen, where turning a wheel is quicker than typing digits.', 'Bir makarayı çevirmenin rakam yazmaktan daha hızlı olduğu dokunmatik ekran.'),
+        ],
+        avoid: [
+          t('A date people know by heart (a birthday) or one far off: typing it is quicker. Use UI SDK\'s Date Input.', 'İnsanların ezbere bildiği (bir doğum günü) ya da çok uzak bir tarih: yazmak daha hızlıdır. UI SDK\'nın Date Input\'unu kullan.'),
+          t('Choosing a day by where it falls in the week or month: a calendar shows that, a wheel does not.', 'Bir günü haftada ya da ayda nereye düştüğüne bakarak seçmek: bunu bir takvim gösterir, makara göstermez.'),
+        ],
+      },
+      { type: 'install', item: 'date-reel' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the segments in the locale\'s order, the arrow keys, typing digits, AM and PM, min and max, unavailable dates, the hidden input the form submits, the Field it is in) comes from UI SDK\'s Date Input (Time Input with `mode="time"`), so Date Reel needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (yerel ayarın sırasıyla segmentler, ok tuşları, rakam yazmak, AM ve PM, min ve max, seçilemeyen tarihler, formun gönderdiği gizli input, içinde durduğu Field) UI SDK\'nın Date Input\'undan (`mode="time"` ile Time Input) gelir; bu yüzden Date Reel `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassDateReel } from '@/components/liquid-glass/glass-date-reel'
+
+<GlassDateReel aria-label="Send at" defaultValue="2026-12-10T09:00" minuteStep={5} onValueChange={(value) => schedule(value)} />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The value is UI SDK\'s: an ISO string, `"2026-12-10T09:00"` (`"2026-12-10"` with `mode="date"`, `"09:00"` with `mode="time"`), and `onValueChange` runs once a wheel has come to rest, not while it turns. The month, the day, the hour and the minute go round; the year and AM/PM end. A tap on an entry above or below the band turns it in, and the mouse wheel turns a wheel too. To set the value from elsewhere (a button for tomorrow at nine), pass UI SDK\'s controller (`createDateInputController()`): the wheels turn to it one after another.',
+          'Değer UI SDK\'nındır: bir ISO metni, `"2026-12-10T09:00"` (`mode="date"` ile `"2026-12-10"`, `mode="time"` ile `"09:00"`); `onValueChange` makara dönerken değil, durduğunda bir kez çalışır. Ay, gün, saat ve dakika döner durur; yıl ve AM/PM biter. Şeridin üstündeki ya da altındaki bir girdiye dokunmak onu şeride çevirir; fare tekerleği de makarayı çevirir. Değeri başka bir yerden ayarlamak için (yarın dokuz için bir buton) UI SDK\'nın controller\'ını ver (`createDateInputController()`): makaralar ona sırayla döner.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'The motion was measured frame by frame on Arc UI\'s Date reel and rebuilt on the kit\'s own code (`DATE_REEL`): a row turns the drum 20° and narrows as it turns away, under the finger the drum\'s face moves with it, a flick slows by friction and is reshaped a little so that it lands on an entry exactly, and a wheel let go settles on a spring that does not bounce. The band across the wheels is a flat fill, not glass, and a sharp copy of the wheels above it shows what it holds.',
+          'Hareket, Arc UI\'ın Date reel\'inde kare kare ölçüldü ve kitin kendi kodunda yeniden kuruldu (`DATE_REEL`): bir satır tamburu 20° döndürür ve uzaklaştıkça daralır, parmağın altında tamburun yüzü onunla birlikte gider, bir savurma sürtünmeyle yavaşlar ve bir girdiye tam inmesi için biraz yeniden biçimlenir, bırakılan makara sekmeyen bir yayla yerine oturur. Makaraların ortasından geçen şerit cam değil, düz bir dolgudur; üstündeki makaraların keskin bir kopyası, şeridin tuttuğunu gösterir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'mode', type: "'datetime' | 'date' | 'time'", default: "'datetime'", description: t('Which wheels: the date and the time, the date alone, or the time alone (on UI SDK\'s Time Input).', 'Hangi makaralar: tarih ve saat, yalnız tarih ya da yalnız saat (UI SDK\'nın Time Input\'u üzerinde).') },
+          { name: 'value / defaultValue / onValueChange', type: 'string | null', description: t('As on UI SDK\'s Date Input, with the reason for each change. Left out, the wheels start at now.', 'UI SDK\'nın Date Input\'undaki gibi, her değişikliğin nedeniyle. Verilmezse makaralar şimdiden başlar.') },
+          { name: 'min / max', type: 'string', description: t('The earliest and latest value (ISO); outside them the value is invalid and the text on the band turns red. They also bound the year wheel (100 years back and 20 ahead by default).', 'En erken ve en geç değer (ISO); dışında kalan değer geçersizdir ve şeritteki yazı kırmızıya döner. Yıl makarasının sınırları da bunlardır (varsayılan: 100 yıl geri, 20 yıl ileri).') },
+          { name: 'minuteStep', type: '1 | 5 | 10 | 15 | 30', default: '1', description: t('Minutes between two entries of the minute wheel. The arrow keys go from entry to entry, and a typed minute between two is taken to the nearer one.', 'Dakika makarasının iki girdisi arasındaki dakika. Ok tuşları girdiden girdiye gider; iki girdi arasına yazılan dakika yakın olanına alınır.') },
+          { name: 'hourCycle', type: '12 | 24', description: t('A 12 or 24 hour clock. Defaults to the locale\'s.', '12 ya da 24 saatlik düzen. Varsayılan, yerel ayarınki.') },
+          { name: 'locale', type: 'string', description: t('The order of the wheels, the month names and AM/PM. Defaults to the page\'s language.', 'Makaraların sırası, ay adları ve AM/PM. Varsayılan, sayfanın dili.') },
+          { name: 'unavailable', type: 'DateMatchers', description: t('Dates that can\'t be chosen, as in UI SDK\'s Calendar.', 'Seçilemeyen tarihler, UI SDK\'nın Calendar\'ındaki gibi.') },
+          { name: 'intro', type: 'boolean', default: 'true', description: t('The wheels turn in one after another the first time the picker is seen.', 'Seçici ilk görüldüğünde makaralar birbiri ardına dönerek gelir.') },
+          { name: 'controller', type: 'DateInputController', description: t('UI SDK\'s controller, to set, clear or focus it from elsewhere: the wheels turn to a value set this way.', 'Onu başka yerden ayarlamak, temizlemek ya da odaklamak için UI SDK\'nın controller\'ı: böyle ayarlanan değere makaralar döner.') },
+          { name: 'name / form / required / disabled / readOnly', type: 'UI SDK Date Input', description: t('As on UI SDK\'s Date Input: the form submits the ISO value under `name`.', 'UI SDK\'nın Date Input\'undaki gibi: form ISO değeri `name` altında gönderir.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('It is UI SDK\'s group of spinbuttons, named by its Field\'s label or `aria-label`: each wheel is the input of its segment, named by its unit and read with its value.', 'UI SDK\'nın spinbutton grubudur; Field\'ının etiketiyle ya da `aria-label` ile adlandırılır: her makara kendi segmentinin input\'udur, birimiyle adlandırılır ve değeriyle okunur.'),
+          t('Tab moves from wheel to wheel; the arrow keys, Page Up and Page Down, Home and End and digits change the focused one, and the wheel turns to what they set.', 'Tab makaradan makaraya geçer; ok tuşları, Page Up ve Page Down, Home ve End ile rakamlar odaktakini değiştirir, makara da onların ayarladığına döner.'),
+          t('On a phone a press turns the wheel and brings up no keyboard.', 'Telefonda bir basış makarayı çevirir ve klavye açmaz.'),
+          t('With reduced motion the wheels go to their entry at once and only fade in.', 'Hareketi azalt açıksa makaralar girdilerine hemen gider ve yalnızca belirerek gelir.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'sweep',
     group: 'components',
     title: t('Sweep', 'Sweep'),
@@ -3206,6 +3296,21 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 export const RELEASES: Release[] = [
+  {
+    version: '3.2.0',
+    date: '2026-12-08',
+    title: t('Date Reel: a date and time picker of wheels that glide on when flicked and land on an entry.', 'Date Reel: savrulunca süzülen ve bir girdiye inen makaralardan bir tarih ve saat seçici.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'date-reel',
+        text: t(
+          'Date Reel is a date and time picker on UI SDK\'s Date Input: every segment is a wheel, and its input lies over it, so the keyboard, typing and the form are UI SDK\'s. Flick a wheel and it glides on and lands on an entry; drag it past its end and it stretches and comes back; tap an entry to turn it in. The band across the wheels is a flat fill, not glass. Its motion was measured frame by frame on Arc UI\'s Date reel (`DATE_REEL`).',
+          'Date Reel, UI SDK\'nın Date Input\'u üzerinde bir tarih ve saat seçici: her segment bir makara ve input\'u onun üstünde duruyor; böylece klavye, yazma ve form UI SDK\'nın. Bir makarayı savur, süzülür ve bir girdiye iner; sonunun ötesine sürükle, esner ve geri gelir; bir girdiye dokun, şeride döner. Makaraların ortasından geçen şerit cam değil, düz bir dolgu. Hareketi Arc UI\'ın Date reel\'inde kare kare ölçüldü (`DATE_REEL`).',
+        ),
+      },
+    ],
+  },
   {
     version: '3.1.7',
     date: '2026-12-07',
