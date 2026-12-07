@@ -7,7 +7,7 @@ Glass components for React, drawn in WebGL2, with behaviour from UI SDK. Each is
 ## Install
 
 ```sh
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/liquid-glass.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/liquid-glass.json
 ```
 
 or copy `src/components/liquid-glass/` into your project as `components/liquid-glass/`. Requirements: React 19, Tailwind CSS v4, an `@/` alias.
@@ -56,7 +56,7 @@ Point your assistant at `llms.txt`, or install the skill:
 npx skills add bilalgursen/liquid-glass
 ```
 
-The skill (`skills/liquid-glass/`) tells agents which component to use, how to install it, and to copy files verbatim instead of re-implementing the glass.
+The skill (`skills/liquid-glass/`) tells agents which component to use, how to install it, and to copy the component files verbatim instead of re-implementing the glass. The examples show how to call them; their text, data and links are samples to replace.
 
 ## Develop
 

@@ -553,8 +553,8 @@ export function Toolbar() {
       {
         type: 'p',
         text: t(
-          'The skill teaches an agent which component fits which need, the install command, the props, and the rule that matters most: copy the files verbatim and customise only through props and classes.',
-          'Skill, ajana hangi bileşenin hangi ihtiyaca uyduğunu, kurulum komutunu, prop\'ları ve en önemli kuralı öğretir: dosyaları birebir kopyala, yalnız prop ve sınıflarla özelleştir.',
+          'The skill teaches an agent which component fits which need, the install command, the props, and the rule that matters most: copy the files verbatim and customise only through props and classes. From an example it takes how a component is called; the example\'s text, data and links are placeholders it replaces with yours.',
+          'Skill, ajana hangi bileşenin hangi ihtiyaca uyduğunu, kurulum komutunu, prop\'ları ve en önemli kuralı öğretir: dosyaları birebir kopyala, yalnız prop ve sınıflarla özelleştir. Bir örnekten bileşenin nasıl çağrıldığını alır; örneğin metni, verisi ve bağlantıları yer tutucudur, onları seninkilerle değiştirir.',
         ),
       },
       h('A prompt that works', 'İşe yarayan bir istem'),
@@ -3206,6 +3206,30 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 export const RELEASES: Release[] = [
+  {
+    version: '3.1.7',
+    date: '2026-12-07',
+    title: t('Install commands pin the shadcn CLI, and agents take only how an example calls a component.', 'Kurulum komutları shadcn CLI sürümünü sabitliyor; ajanlar bir örnekten yalnız bileşenin nasıl çağrıldığını alıyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'ai',
+        text: t(
+          'Every install command runs `shadcn@4.24.1` instead of `shadcn@latest`, so the CLI an agent runs is one that was checked. The skill, llms.txt and the registry tell agents to copy an example\'s imports, props and composition, and to replace its text, data and links with the user\'s own. Thanks to 2KU77B0N3S, who reported both from a security scan of the skill.',
+          'Her kurulum komutu `shadcn@latest` yerine `shadcn@4.24.1` çalıştırıyor; böylece ajanın çalıştırdığı CLI denetlenmiş bir sürüm. Skill, llms.txt ve registry ajanlara bir örneğin içe aktarmalarını, prop\'larını ve yapısını kopyalamasını, metnini, verisini ve bağlantılarını ise kullanıcınınkilerle değiştirmesini söylüyor. İkisini de skill\'in bir güvenlik taramasından bildiren 2KU77B0N3S\'e teşekkürler.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'card',
+        also: ['button'],
+        text: t(
+          'The examples no longer link to the project: Card\'s calendar shows two ordinary events, and Button\'s `asChild` example is a link to the docs.',
+          'Örnekler artık projeye bağlantı vermiyor: Card\'ın takviminde iki sıradan etkinlik var, Button\'ın `asChild` örneği belgelere giden bir bağlantı.',
+        ),
+      },
+    ],
+  },
   {
     version: '3.1.6',
     date: '2026-12-07',
