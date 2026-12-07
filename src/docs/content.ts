@@ -3297,6 +3297,28 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '3.2.1',
+    date: '2026-12-08',
+    title: t('Components in the header is a link to the docs index, and the README and the skill list Input and Date Reel.', 'Header\'daki Bileşenler doküman girişine giden bir bağlantı; README ve skill Input ile Date Reel\'i de sayıyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'Components in the header no longer opens a panel: the set has outgrown it. It is a link to the docs index, whose grid shows every component live. The list stays in the sidebar and in the phone menu.',
+          'Header\'daki Bileşenler artık bir panel açmıyor: set ona sığmaz oldu. Her bileşeni canlı gösteren ızgaranın bulunduğu doküman girişine giden bir bağlantı. Liste yan menüde ve telefon menüsünde duruyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'ai',
+        text: t(
+          'Input and Date Reel were missing from the table of the set in the README and from the skill\'s tables (which component for which need, and where to import it from). Both are there now.',
+          'Input ile Date Reel, README\'deki setin tablosunda ve skill\'in tablolarında (hangi ihtiyaca hangi bileşen, nereden içe aktarılır) yoktu. İkisi de artık orada.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.2.0',
     date: '2026-12-08',
     title: t('Date Reel: a date and time picker of wheels that glide on when flicked and land on an entry.', 'Date Reel: savrulunca süzülen ve bir girdiye inen makaralardan bir tarih ve saat seçici.'),
