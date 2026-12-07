@@ -1,6 +1,6 @@
 import { Link, useLocation } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowRight02Icon, MenuIcon, MoonStarIcon, Sun01Icon, XIcon } from '@hugeicons/core-free-icons'
+import { MenuIcon, MoonStarIcon, Sun01Icon, XIcon } from '@hugeicons/core-free-icons'
 import { useCallback, useEffect, useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -14,7 +14,7 @@ import {
   navigationMenuTriggerStyle,
 } from '@/components/ui/navigation-menu'
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { CATALOG, FEATURED, PAGES, VERSION, minorOf } from '@/docs/content'
+import { CATALOG, PAGES, VERSION } from '@/docs/content'
 import { cn } from '@/lib/utils'
 
 import { GitHubMark, Rivets, Wordmark, column } from './chrome'
@@ -23,12 +23,11 @@ import { DocLink, exactActive } from './links'
 import { turnTheme, useTheme, warmTheme } from './theme'
 import { UI } from './ui'
 
-// The header: logo, a dock in the middle (Docs ▾, Components ▾, Changelog, For AI) with one
-// highlight that slides between items, and one shared panel that morphs between menus. The
-// dock is shadcn's NavigationMenu (Radix), the phone menu shadcn's Sheet. Plain CSS (blur, no
+// The header: logo, a dock in the middle (Docs ▾, Components, Changelog, For AI) with one
+// highlight that slides between items, and the Docs panel under it. The dock is shadcn's NavigationMenu (Radix), the phone menu shadcn's Sheet. Plain CSS (blur, no
 // WebGL): the glass belongs to the components, not the frame.
 
-type MenuId = 'docs' | 'components'
+type MenuId = 'docs'
 
 function ThemeToggle({ locale }: { locale: Locale }) {
   const [theme] = useTheme()
@@ -108,49 +107,6 @@ function GitHubButton({ locale }: { locale: Locale }) {
 // ── Panel contents ──
 
 const item = 'group flex rounded-lg transition-colors duration-100 hover:bg-muted hover:duration-0'
-
-function ComponentsPanel({ locale }: { locale: Locale }) {
-  const t = UI[locale]
-  return (
-    <div className="flex w-[min(640px,calc(100vw-2rem))] flex-col gap-1 p-2">
-      <ul className="grid grid-cols-2 gap-1">
-        {CATALOG.map((p, i) => (
-          <li key={p.slug} className={i === 0 || (CATALOG.length % 2 === 0 && i === CATALOG.length - 1) ? 'col-span-2' : ''}>
-            <NavigationMenuLink asChild>
-              <DocLink page={p} locale={locale} className={`${item} items-center gap-3.5 p-2.5`}>
-                <span className="flex min-w-0 flex-col gap-1">
-                  <span className="text-ui leading-none font-medium text-foreground">{p.title[locale]}</span>
-                  <span className="line-clamp-2 text-ui leading-snug text-muted-foreground">{p.signature?.[locale]}</span>
-                </span>
-              </DocLink>
-            </NavigationMenuLink>
-          </li>
-        ))}
-      </ul>
-      <WhatsNewRow locale={locale} label={t.nav.whatsNew} />
-    </div>
-  )
-}
-
-function WhatsNewRow({ locale, label }: { locale: Locale; label: string }) {
-  return (
-    <NavigationMenuLink asChild>
-      <Link
-        to="/{-$locale}/changelog"
-        params={{ locale: localeParam(locale) }}
-        activeOptions={exactActive}
-        className={`${item} items-center gap-3 border-t border-border px-3 pt-3 pb-2.5 hover:rounded-lg`}
-      >
-        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-kind-new" />
-        <span className="shrink-0 text-ui font-medium text-foreground">{label}</span>
-        {/* The news is the last version that added a component, not the last patch. */}
-        <span className="shrink-0 font-mono text-micro text-faint">v{minorOf(FEATURED.version)}</span>
-        <span className="min-w-0 flex-1 truncate text-ui text-muted-foreground">{FEATURED.title[locale]}</span>
-        <HugeiconsIcon icon={ArrowRight02Icon} className="size-3.5 shrink-0 text-faint group-hover:text-foreground motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5" />
-      </Link>
-    </NavigationMenuLink>
-  )
-}
 
 function DocsPanel({ locale }: { locale: Locale }) {
   const t = UI[locale]
@@ -239,7 +195,9 @@ function Dock({ locale, section }: { locale: Locale; section: string | null }) {
       >
         {label}
       </NavigationMenuTrigger>
-      <NavigationMenuContent>{id === 'docs' ? <DocsPanel locale={locale} /> : <ComponentsPanel locale={locale} />}</NavigationMenuContent>
+      <NavigationMenuContent>
+        <DocsPanel locale={locale} />
+      </NavigationMenuContent>
     </NavigationMenuItem>
   )
 
@@ -273,7 +231,14 @@ function Dock({ locale, section }: { locale: Locale; section: string | null }) {
           style={{ translate: `${hl?.x ?? 0}px 0`, width: hl?.w ?? 0, opacity: shown ? 1 : 0 }}
         />
         {trigger('docs', t.docs)}
-        {trigger('components', t.components)}
+        {/* A link, not a menu: the set has outgrown a panel. It opens the docs index, whose grid shows them all. */}
+        <NavigationMenuItem>
+          <NavigationMenuLink asChild>
+            <Link to="/{-$locale}/docs" params={p} activeOptions={exactActive} {...follow} className={cn(navigationMenuTriggerStyle(), section === 'components' && 'font-medium text-foreground')}>
+              {t.components}
+            </Link>
+          </NavigationMenuLink>
+        </NavigationMenuItem>
         <NavigationMenuItem>
           <NavigationMenuLink asChild>
             <Link
