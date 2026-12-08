@@ -3297,6 +3297,21 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '3.2.4',
+    date: '2026-12-08',
+    title: t('Date Reel: the Monday button of the example is purple.', 'Date Reel: örnekteki Pazartesi butonu mor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'date-reel',
+        text: t(
+          'In Date Reel\'s example, the tinted Monday, 9:00 button is purple instead of green.',
+          'Date Reel örneğinde renkli Pazartesi, 09:00 butonu yeşil yerine mor.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.2.3',
     date: '2026-12-08',
     title: t('Date Reel: no dark box in the band on iPhone, and it follows a change of language without a reload.', 'Date Reel: iPhone\'da bantta koyu bir kare yok ve dil değişince sayfa yenilenmeden ona uyuyor.'),
