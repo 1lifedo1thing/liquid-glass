@@ -3299,8 +3299,16 @@ export const RELEASES: Release[] = [
   {
     version: '3.2.3',
     date: '2026-12-08',
-    title: t('Date Reel on iPhone: no dark box in the band while a reel turns.', 'iPhone\'da Date Reel: makara dönerken bantta koyu bir kare yok.'),
+    title: t('Date Reel: no dark box in the band on iPhone, and it follows a change of language without a reload.', 'Date Reel: iPhone\'da bantta koyu bir kare yok ve dil değişince sayfa yenilenmeden ona uyuyor.'),
     changes: [
+      {
+        kind: 'fixed',
+        page: 'date-reel',
+        text: t(
+          'Date Reel read the page\'s language once, when it mounted: switched without a reload (the language switch in the footer), it kept the old month names and its AM/PM reel, or the lack of one, until the page was reloaded. It now follows `<html lang>` and hands the language to UI SDK, so the months, the clock and the AM/PM reel change with it, and the value stays.',
+          'Date Reel sayfanın dilini bir kez, ilk kurulduğunda okuyordu: dil sayfa yenilenmeden değişince (alt bilgideki dil seçimi) ay adları ve ÖÖ/ÖS makarası (ya da makaranın olmaması) sayfa yenilenene kadar eski dilde kalıyordu. Artık `<html lang>`\'ı izliyor ve dili UI SDK\'ya da veriyor; aylar, saat düzeni ve ÖÖ/ÖS makarası onunla birlikte değişiyor, seçili değer korunuyor.',
+        ),
+      },
       {
         kind: 'fixed',
         page: 'date-reel',

@@ -115,7 +115,12 @@ export const DATE_REEL = {
 const SIDE = 5
 const NODES = SIDE * 2 + 1
 
-const noop = () => () => {}
+/** Calls `change` whenever the page's language (`<html lang>`) changes: a site that switches language without a reload. */
+const onPageLang = (change: () => void) => {
+  const watch = new MutationObserver(change)
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] })
+  return () => watch.disconnect()
+}
 /** The fade of a reel on its way in, after the reels before it. */
 const fade = (order: number) => `opacity ${DATE_REEL.reveal.duration}s ${DATE_REEL.reveal.ease} ${order * DATE_REEL.stagger}s`
 const mod = (a: number, n: number) => ((a % n) + n) % n
@@ -378,8 +383,10 @@ export function GlassDateReel({
   const ctl = controller ?? own
   const reels = useMemo(() => new Reels(), [])
   // Month names and AM/PM in the page's language; English on the server and while hydrating, as UI SDK's segments are.
+  // Followed while the picker is on the page, and handed to UI SDK too: it reads the page's language once, when the
+  // picker mounts, and its hour cycle (whether there is an AM/PM reel) comes from it.
   const names = useSyncExternalStore(
-    noop,
+    onPageLang,
     () => locale ?? (document.documentElement.lang || navigator.language),
     () => locale ?? 'en-US',
   )
@@ -446,7 +453,7 @@ export function GlassDateReel({
     min,
     max,
     hourCycle,
-    locale,
+    locale: names,
     controller: ctl,
     className: 'relative isolate flex',
     ...rest,
