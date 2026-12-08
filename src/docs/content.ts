@@ -3038,7 +3038,7 @@ page?.end()`,
         type: 'note',
         text: t(
           'The behaviour (the segments in the locale\'s order, the arrow keys, typing digits, AM and PM, min and max, unavailable dates, the hidden input the form submits, the Field it is in) comes from UI SDK\'s Date Input (Time Input with `mode="time"`), so Date Reel needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
-          'Davranış (yerel ayarın sırasıyla segmentler, ok tuşları, rakam yazmak, AM ve PM, min ve max, seçilemeyen tarihler, formun gönderdiği gizli input, içinde durduğu Field) UI SDK\'nın Date Input\'undan (`mode="time"` ile Time Input) gelir; bu yüzden Date Reel `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+          'Davranış (yerel ayarın sırasıyla segmentler, ok tuşları, rakam yazmak, 12 saatlik düzende ÖÖ ve ÖS, min ve max, seçilemeyen tarihler, formun gönderdiği gizli input, içinde durduğu Field) UI SDK\'nın Date Input\'undan (`mode="time"` ile Time Input) gelir; bu yüzden Date Reel `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
         ),
       },
       h('Usage', 'Kullanım'),
@@ -3052,8 +3052,8 @@ page?.end()`,
       {
         type: 'p',
         text: t(
-          'The value is UI SDK\'s: an ISO string, `"2026-12-10T09:00"` (`"2026-12-10"` with `mode="date"`, `"09:00"` with `mode="time"`), and `onValueChange` runs once a wheel has come to rest, not while it turns. The month, the day, the hour and the minute go round; the year and AM/PM end. A tap on an entry above or below the band turns it in, and the mouse wheel turns a wheel too. To set the value from elsewhere (a button for tomorrow at nine), pass UI SDK\'s controller (`createDateInputController()`): the wheels turn to it one after another.',
-          'Değer UI SDK\'nındır: bir ISO metni, `"2026-12-10T09:00"` (`mode="date"` ile `"2026-12-10"`, `mode="time"` ile `"09:00"`); `onValueChange` makara dönerken değil, durduğunda bir kez çalışır. Ay, gün, saat ve dakika döner durur; yıl ve AM/PM biter. Şeridin üstündeki ya da altındaki bir girdiye dokunmak onu şeride çevirir; fare tekerleği de makarayı çevirir. Değeri başka bir yerden ayarlamak için (yarın dokuz için bir buton) UI SDK\'nın controller\'ını ver (`createDateInputController()`): makaralar ona sırayla döner.',
+          'The value is UI SDK\'s: an ISO string, `"2026-12-10T09:00"` (`"2026-12-10"` with `mode="date"`, `"09:00"` with `mode="time"`), and `onValueChange` runs once a wheel has come to rest, not while it turns. The month, the day, the hour and the minute go round; the year ends. The clock is the page language\'s: 24 hours in Turkish, with no AM/PM wheel; in a 12 hour language (English) that wheel ends too. A tap on an entry above or below the band turns it in, and the mouse wheel turns a wheel too. To set the value from elsewhere (a button for tomorrow at nine), pass UI SDK\'s controller (`createDateInputController()`): the wheels turn to it one after another.',
+          'Değer UI SDK\'nındır: bir ISO metni, `"2026-12-10T09:00"` (`mode="date"` ile `"2026-12-10"`, `mode="time"` ile `"09:00"`); `onValueChange` makara dönerken değil, durduğunda bir kez çalışır. Ay, gün, saat ve dakika döner durur; yıl biter. Saat sayfanın dilinin düzenindedir: Türkçede 24 saattir, ÖÖ/ÖS makarası çıkmaz; 12 saatlik bir dilde (İngilizcede AM/PM) o makara da biter. Şeridin üstündeki ya da altındaki bir girdiye dokunmak onu şeride çevirir; fare tekerleği de makarayı çevirir. Değeri başka bir yerden ayarlamak için (yarın dokuz için bir buton) UI SDK\'nın controller\'ını ver (`createDateInputController()`): makaralar ona sırayla döner.',
         ),
       },
       {
@@ -3071,8 +3071,8 @@ page?.end()`,
           { name: 'value / defaultValue / onValueChange', type: 'string | null', description: t('As on UI SDK\'s Date Input, with the reason for each change. Left out, the wheels start at now.', 'UI SDK\'nın Date Input\'undaki gibi, her değişikliğin nedeniyle. Verilmezse makaralar şimdiden başlar.') },
           { name: 'min / max', type: 'string', description: t('The earliest and latest value (ISO); outside them the value is invalid and the text on the band turns red. They also bound the year wheel (100 years back and 20 ahead by default).', 'En erken ve en geç değer (ISO); dışında kalan değer geçersizdir ve şeritteki yazı kırmızıya döner. Yıl makarasının sınırları da bunlardır (varsayılan: 100 yıl geri, 20 yıl ileri).') },
           { name: 'minuteStep', type: '1 | 5 | 10 | 15 | 30', default: '1', description: t('Minutes between two entries of the minute wheel. The arrow keys go from entry to entry, and a typed minute between two is taken to the nearer one.', 'Dakika makarasının iki girdisi arasındaki dakika. Ok tuşları girdiden girdiye gider; iki girdi arasına yazılan dakika yakın olanına alınır.') },
-          { name: 'hourCycle', type: '12 | 24', description: t('A 12 or 24 hour clock. Defaults to the locale\'s.', '12 ya da 24 saatlik düzen. Varsayılan, yerel ayarınki.') },
-          { name: 'locale', type: 'string', description: t('The order of the wheels, the month names and AM/PM. Defaults to the page\'s language.', 'Makaraların sırası, ay adları ve AM/PM. Varsayılan, sayfanın dili.') },
+          { name: 'hourCycle', type: '12 | 24', description: t('A 12 or 24 hour clock. Defaults to the locale\'s: 12 in American English, 24 in Turkish.', '12 ya da 24 saatlik düzen. Varsayılan, yerel ayarınki: Amerikan İngilizcesinde 12, Türkçede 24.') },
+          { name: 'locale', type: 'string', description: t('The order of the wheels, the month names and the clock (AM/PM only where the language uses a 12 hour clock). Defaults to the page\'s language.', 'Makaraların sırası, ay adları ve saat düzeni (ÖÖ/ÖS yalnızca 12 saat kullanan dillerde; Türkçede yok). Varsayılan, sayfanın dili.') },
           { name: 'unavailable', type: 'DateMatchers', description: t('Dates that can\'t be chosen, as in UI SDK\'s Calendar.', 'Seçilemeyen tarihler, UI SDK\'nın Calendar\'ındaki gibi.') },
           { name: 'intro', type: 'boolean', default: 'true', description: t('The wheels turn in one after another the first time the picker is seen.', 'Seçici ilk görüldüğünde makaralar birbiri ardına dönerek gelir.') },
           { name: 'controller', type: 'DateInputController', description: t('UI SDK\'s controller, to set, clear or focus it from elsewhere: the wheels turn to a value set this way.', 'Onu başka yerden ayarlamak, temizlemek ya da odaklamak için UI SDK\'nın controller\'ı: böyle ayarlanan değere makaralar döner.') },
@@ -3296,6 +3296,21 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 export const RELEASES: Release[] = [
+  {
+    version: '3.2.2',
+    date: '2026-12-08',
+    title: t('Date Reel\'s page says what its clock is in each language: 24 hours in Turkish, with no AM/PM.', 'Date Reel\'in sayfası saatin her dilde ne olduğunu söylüyor: Türkçede 24 saat, ÖÖ/ÖS yok.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'date-reel',
+        text: t(
+          'Date Reel\'s page spoke of an AM/PM wheel as if every language had one. The wheels follow the page language\'s clock: in Turkish it is 24 hours and there is no AM/PM wheel, as there never was on the Turkish pages; AM/PM is only for a language with a 12 hour clock, such as English. The text of `hourCycle` and `locale` says so too.',
+          'Date Reel\'in sayfası ÖÖ/ÖS (AM/PM) makarasından her dilde varmış gibi söz ediyordu. Makaralar sayfanın dilinin saat düzenine uyar: Türkçede saat 24\'lüktür ve ÖÖ/ÖS makarası yoktur, Türkçe sayfalarda da hiç olmadı; AM/PM yalnızca İngilizce gibi 12 saat kullanan bir dilde çıkar. `hourCycle` ve `locale` açıklamaları da bunu söylüyor.',
+        ),
+      },
+    ],
+  },
   {
     version: '3.2.1',
     date: '2026-12-08',
