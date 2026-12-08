@@ -813,13 +813,17 @@ function ReelColumn({
         ))}
       </span>
       {/* UI SDK's segment: the spinbutton the keyboard, the form and assistive technology use, over the
-          whole reel, its text out of sight. No on-screen keyboard: on a phone the reel is turned. */}
+          whole reel, its text out of sight. No on-screen keyboard: on a phone the reel is turned.
+          UI SDK selects the segment's text whenever its value changes while it has focus. iOS draws
+          that selection itself, over the page, and ignores ::selection on a field: a dark box at the
+          start of the reel, in the band, all the while it turns. It leaves out the selection of a
+          field that is fully transparent, so a field focused by a press is (`data-pressed`). */}
       <Segment
         mode={mode}
         segment={segment}
         inputMode="none"
         onBlur={onBlur}
-        className="absolute inset-0 z-[3] size-full cursor-[inherit] appearance-none rounded-xl bg-transparent text-transparent caret-transparent outline-none! selection:bg-transparent focus-visible:not-data-pressed:ring-2 focus-visible:not-data-pressed:ring-[#3291FF]"
+        className="absolute inset-0 z-[3] size-full cursor-[inherit] appearance-none rounded-xl bg-transparent text-transparent caret-transparent outline-none! selection:bg-transparent data-pressed:opacity-0 focus-visible:not-data-pressed:ring-2 focus-visible:not-data-pressed:ring-[#3291FF]"
       />
     </div>
   )
