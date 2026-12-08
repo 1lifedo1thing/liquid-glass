@@ -894,6 +894,14 @@ const [view, setView] = useState('week')
       },
       h('Examples', 'Örnekler'),
       { type: 'demo', id: 'glass-tabs-icons', title: t('With icons', 'İkonlarla') },
+      { type: 'demo', id: 'glass-tabs-vertical', title: t('Vertical', 'Dikey') },
+      {
+        type: 'p',
+        text: t(
+          '`orientation="vertical"` stacks the segments and turns the lens to drag up and down (`ArrowUp` / `ArrowDown` move between them). `GlassLens` also follows `aria-orientation="vertical"` or a vertical column of options on its own.',
+          '`orientation="vertical"` bölümleri üst üste dizer ve merceği yukarı aşağı sürüklenecek biçimde döndürür (`ArrowUp` / `ArrowDown` aralarında gezer). `GlassLens` kendi başına `aria-orientation="vertical"` ya da dikey dizilmiş seçenekleri de izler.',
+        ),
+      },
       {
         type: 'p',
         text: t(
@@ -936,8 +944,10 @@ const [view, setView] = useState('week')
           { name: 'aria-label', type: 'string', description: t('Required: names the group for screen readers.', 'Zorunlu: grubu ekran okuyuculara adlandırır.') },
           { name: 'name', type: 'string', description: t('Submits the selected value under this name with the form around it.', 'Seçili değeri, çevresindeki formla bu adla gönderir.') },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Segment height 28, 32 or 40 px.', 'Bölüm yüksekliği 28, 32 ya da 40 px.') },
+          { name: 'orientation', type: "'horizontal' | 'vertical'", default: "'horizontal'", description: t('Side by side or stacked.', 'Yan yana ya da üst üste.') },
           { name: 'highlightClassName', type: 'string', default: "'bg-white dark:bg-neutral-700'", description: t('Classes of the resting pill; its background is the lens colour.', 'Duran hapın sınıfları; arka planı merceğin rengidir.') },
           { name: 'GlassLens value', type: 'string | number | null', description: t('Your own markup: the selected value; any change moves the lens.', 'Kendi işaretlemen: seçili değer; her değişiklik merceği taşır.') },
+          { name: 'GlassLens orientation', type: "'horizontal' | 'vertical'", description: t("Drag axis. Omit to follow `aria-orientation` or the options' layout.", 'Sürükleme ekseni. Verilmezse `aria-orientation` ya da seçeneklerin düzenini izler.') },
           { name: 'GlassLens disabled', type: 'boolean', default: 'false', description: t('No lens; the highlight simply jumps.', 'Mercek yok; vurgu doğrudan yer değiştirir.') },
         ],
       },
@@ -3296,6 +3306,21 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 export const RELEASES: Release[] = [
+  {
+    version: '3.2.5',
+    date: '2026-12-08',
+    title: t('Tabs and GlassLens support dragging in a vertical list.', 'Tabs ve GlassLens dikey listede sürüklemeyi destekliyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'tabs',
+        text: t(
+          '`GlassLens` now follows vertical tab lists when given `orientation="vertical"`, when its container carries `aria-orientation="vertical"` or `data-orientation="vertical"`, or when its options stack in a column: dragging tracks the vertical axis, `touch-action` switches to `pan-x`, and native link drags on `<a role="tab">` items no longer cancel a drag. `GlassTabs` adds `orientation="vertical"` with stacked concentric corners and `ArrowUp` / `ArrowDown` support.',
+          '`GlassLens` artık `orientation="vertical"` verildiğinde, kabı `aria-orientation="vertical"` ya da `data-orientation="vertical"` taşıdığında veya seçenekleri bir sütunda dizildiğinde dikey listeleri izliyor: sürükleme dikey ekseni takip ediyor, `touch-action` `pan-x` oluyor ve `<a role="tab">` öğelerindeki tarayıcı bağlantı sürüklemesi artık sürüklemeyi iptal etmiyor. `GlassTabs`, eş merkezli köşeler ve `ArrowUp` / `ArrowDown` desteğiyle `orientation="vertical"` ekliyor.',
+        ),
+      },
+    ],
+  },
   {
     version: '3.2.4',
     date: '2026-12-08',
