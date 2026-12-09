@@ -23,7 +23,7 @@ import { DocLink, exactActive } from './links'
 import { turnTheme, useTheme, warmTheme } from './theme'
 import { UI } from './ui'
 
-// The header: logo, a dock in the middle (Docs ▾, Components, Changelog, For AI) with one
+// The header: logo, a dock in the middle (Docs ▾, Components, For AI) with one
 // highlight that slides between items, and the Docs panel under it. The dock is shadcn's NavigationMenu (Radix), the phone menu shadcn's Sheet. Plain CSS (blur, no
 // WebGL): the glass belongs to the components, not the frame.
 
@@ -236,19 +236,6 @@ function Dock({ locale, section }: { locale: Locale; section: string | null }) {
           <NavigationMenuLink asChild>
             <Link to="/{-$locale}/docs" params={p} activeOptions={exactActive} {...follow} className={cn(navigationMenuTriggerStyle(), section === 'components' && 'font-medium text-foreground')}>
               {t.components}
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-        <NavigationMenuItem>
-          <NavigationMenuLink asChild>
-            <Link
-              to="/{-$locale}/changelog"
-              params={p}
-              activeOptions={exactActive}
-              {...follow}
-              className={cn(navigationMenuTriggerStyle(), section === 'changelog' && 'font-medium text-foreground')}
-            >
-              {t.changelog}
             </Link>
           </NavigationMenuLink>
         </NavigationMenuItem>

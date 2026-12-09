@@ -3307,6 +3307,20 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '3.2.10',
+    date: '2026-12-09',
+    title: t('The header no longer carries a Changelog link.', 'Header\'da artık Sürüm notları bağlantısı yok.'),
+    changes: [
+      {
+        kind: 'removed',
+        text: t(
+          'Changelog is gone from the row of links in the header. It is still in the Docs panel, the phone menu, the sidebar of the docs and the footer.',
+          'Sürüm notları header\'daki bağlantı sırasından kaldırıldı. Doküman panelinde, telefon menüsünde, dokümanın yan menüsünde ve alt bilgide duruyor.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.2.9',
     date: '2026-12-09',
     title: t('Slider: lensScale makes the held lens smaller.', 'Slider: lensScale basılı merceği küçültüyor.'),
