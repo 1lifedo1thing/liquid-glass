@@ -933,7 +933,6 @@ const [view, setView] = useState('week')
           ),
         ],
       },
-      { type: 'demo', id: 'glass-tabs-custom', title: t('A billing switch with GlassLens', 'GlassLens ile bir ödeme seçici') },
       h('API reference', 'API referansı'),
       {
         type: 'props',
@@ -3306,6 +3305,29 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 export const RELEASES: Release[] = [
+  {
+    version: '3.2.7',
+    date: '2026-12-09',
+    title: t('Tabs: the vertical example is on the page, and the billing switch example is gone.', 'Tabs: dikey örnek sayfada, ödeme seçici örneği kaldırıldı.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'tabs',
+        text: t(
+          'The Tabs page shows the vertical example under Examples: a list of tools whose lens is dragged up and down.',
+          'Tabs sayfası dikey örneği Örnekler başlığı altında gösteriyor: merceği yukarı aşağı sürüklenen bir araç listesi.',
+        ),
+      },
+      {
+        kind: 'removed',
+        page: 'tabs',
+        text: t(
+          'The billing switch example under "Your own markup" is removed from the Tabs page. `GlassLens` itself is unchanged, and the steps for putting it on your own markup stay.',
+          '"Kendi işaretlemen" başlığı altındaki ödeme seçici örneği Tabs sayfasından kaldırıldı. `GlassLens` aynı duruyor; onu kendi işaretlemene koymanın adımları yerinde.',
+        ),
+      },
+    ],
+  },
   {
     version: '3.2.6',
     date: '2026-12-09',
