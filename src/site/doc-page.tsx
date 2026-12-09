@@ -324,6 +324,7 @@ function BlockView({ block, locale }: { block: Block; locale: Locale }) {
 const EXAMPLES_HIDDEN = true
 const EXAMPLES_SHOWN: Record<string, 'all' | string[]> = {
   'slide-to-confirm': 'all',
+  tabs: ['glass-tabs-vertical'],
   button: ['glass-button-props'],
 }
 
