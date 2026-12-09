@@ -3306,6 +3306,21 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '3.2.8',
+    date: '2026-12-09',
+    title: t('Tabs: the vertical example speaks Turkish on the Turkish page.', 'Tabs: dikey örnek Türkçe sayfada Türkçe.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'tabs',
+        text: t(
+          'The vertical example on the Tabs page had its tool names and their descriptions in English on the Turkish page too. They follow the page\'s language now.',
+          'Tabs sayfasındaki dikey örnekte araç adları ve açıklamaları Türkçe sayfada da İngilizceydi. Artık sayfanın dilini izliyorlar.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.2.7',
     date: '2026-12-09',
     title: t('Tabs: the vertical example is on the page, and the billing switch example is gone.', 'Tabs: dikey örnek sayfada, ödeme seçici örneği kaldırıldı.'),
