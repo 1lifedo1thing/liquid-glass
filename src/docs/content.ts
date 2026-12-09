@@ -3307,6 +3307,21 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '3.2.11',
+    date: '2026-12-09',
+    title: t('Button Group: an item with `reveal` no longer opens and shuts by itself as the page loads.', 'Button Group: `reveal` verilen öğe sayfa yüklenirken artık kendiliğinden açılıp kapanmıyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'button-group',
+        text: t(
+          'On a page that sets `interpolate-size: allow-keywords` (this site does), an item with `reveal` opened to its word and shut again by itself as the page loaded, pushing the groups beside it: once the word was measured its width went from `auto` to a number, and with that setting the change is a transition. The word now keeps `interpolate-size: numeric-only` for itself, so a closed item stays closed from the first paint.',
+          '`interpolate-size: allow-keywords` kullanan bir sayfada (bu site kullanıyor) `reveal` verilen bir öğe sayfa yüklenirken kendiliğinden kelimesine açılıp kapanıyor, yanındaki grupları da itiyordu: kelime ölçülünce genişliği `auto`dan bir sayıya geçiyor, o ayarla bu değişim bir geçiş oluyordu. Kelime artık kendi içinde `interpolate-size: numeric-only` tutuyor; kapalı bir öğe ilk çizimden itibaren kapalı kalıyor.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.2.10',
     date: '2026-12-09',
     title: t('The header no longer carries a Changelog link.', 'Header\'da artık Sürüm notları bağlantısı yok.'),
