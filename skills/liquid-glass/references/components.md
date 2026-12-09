@@ -4596,7 +4596,7 @@ export default function Demo() {
         <GlassButton size="sm" onClick={() => send.setValue(at(1))}>
           <Say en="Tomorrow, 9:00" tr="Yarın, 09:00" />
         </GlassButton>
-        <GlassButton size="sm" material="tinted" className="bg-green-600 text-white" onClick={() => send.setValue(at(nextMonday()))}>
+        <GlassButton size="sm" material="tinted" className="bg-purple-600 text-white" onClick={() => send.setValue(at(nextMonday()))}>
           <Say en="Monday, 9:00" tr="Pazartesi, 09:00" />
         </GlassButton>
       </div>

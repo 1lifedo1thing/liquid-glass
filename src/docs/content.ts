@@ -3297,6 +3297,20 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '3.2.5',
+    date: '2026-12-09',
+    title: t('Glass no longer shows what a closed details element hides.', 'Cam, kapalı bir details öğesinin gizlediğini artık göstermiyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        text: t(
+          'The picture the glass takes of the page included what a closed `<details>` holds, and anything inside an element with `content-visibility: hidden`: the browser keeps boxes for them, but none of it is on screen. Glass over such a place, and a page that leans or turns, showed content the page did not. Of a closed `<details>` only its summary is drawn now, and an element with `content-visibility: hidden` is drawn without what is inside it.',
+          'Camın sayfadan aldığı resim, kapalı bir `<details>`\'in içindekileri ve `content-visibility: hidden` olan bir öğenin içindeki her şeyi de içeriyordu: tarayıcı bunların kutularını tutuyor ama hiçbiri ekranda değil. Böyle bir yerin üzerindeki cam, bir de eğilen ya da dönen sayfa, sayfada olmayan içeriği gösteriyordu. Artık kapalı bir `<details>`\'in yalnızca özeti çiziliyor; `content-visibility: hidden` olan bir öğe de içindekiler olmadan çiziliyor.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.2.4',
     date: '2026-12-08',
     title: t('Date Reel: the Monday button of the example is purple.', 'Date Reel: örnekteki Pazartesi butonu mor.'),
