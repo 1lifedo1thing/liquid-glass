@@ -4747,7 +4747,7 @@ const SLIDES: { scene: ReactNode; name: ReactNode; detail: ReactNode; price: str
 export default function Demo() {
   return (
     <div className="flex w-full max-w-xl items-center justify-center py-6">
-      <GlassCarousel aria-label="New in the shop" interval={5000} defaultPage={2} slideSize="min(72cqw, 256px)">
+      <GlassCarousel aria-label="New in the shop" interval={5000} defaultPage={2} slideSize="min(72cqw, 208px)">
         <GlassCarouselSlides bend>
           {SLIDES.map((slide, i) => (
             <GlassCarouselItem key={i}>
