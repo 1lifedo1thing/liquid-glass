@@ -3444,6 +3444,14 @@ export const RELEASES: Release[] = [
           'Carousel; sürükleyerek, savurarak, izleme dörtgeninde kaydırarak, ok tuşlarıyla ya da bir komşuya dokunarak gezilen bir slayt sırası. Geçerli slayt ortada durur; komşuları yanlarda, uzaklaştıkça daha küçük ve daha soluk bekler. Altlarında, geçerli olanı bir çubuk olan bir nokta hapı ve önceki ile sonraki için yuvarlak cam butonlar, kitin kendi Button\'ı; bir `interval` verilirse bir oynat butonu da gelir ve çubuk her slaytın süresi boyunca dolar. İki uçta slaytlar bir progressive blur\'un altında bulanıklaşıp söner. Görünüm Arc UI Carousel\'inin, noktalar Chánh Đại\'nin Apple Carousel\'inindir (ikisi de MIT); davranış UI SDK\'nın Carousel\'inden gelir.',
         ),
       },
+      {
+        kind: 'new',
+        page: 'carousel',
+        text: t(
+          'With `bend` on `GlassCarouselSlides` the two ends are thick glass as well: a slide that passes under an edge is pushed towards the middle and its colours part, like through the rim of a lens, under the same blur and fade. The law of the bend is that of HorizonX\'s Glass Edge Slider, read off its running preview; the numbers are the kit\'s own (`CAROUSEL.bend`), and an object in place of `true` changes some of them.',
+          '`GlassCarouselSlides` üzerindeki `bend` ile iki uç ayrıca kalın cam olur: bir kenarın altından geçen slayt ortaya doğru itilir ve bir merceğin kenarından bakılıyormuş gibi renkleri ayrışır, aynı bulanıklığın ve sönmenin altında. Kırılmanın kuralı, çalışan önizlemesinden okunan HorizonX Glass Edge Slider\'ınkidir; sayılar kitin kendisinindir (`CAROUSEL.bend`) ve `true` yerine verilen bir nesne bunların bazılarını değiştirir.',
+        ),
+      },
     ],
   },
   {

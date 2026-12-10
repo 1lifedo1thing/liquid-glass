@@ -109,7 +109,7 @@ export const CAROUSEL = {
    * colours, as a share of the push (red is pushed that much more, blue that much less; 0: not at
    * all). Tuned in /carousel-lab.
    */
-  bend: { push: 2, reach: 2, swell: 0.04, swellReach: 1.915, bow: 4, depth: 5.95, split: 0.5 },
+  bend: { push: 2, reach: 2, swell: 0.04, swellReach: 1.915, bow: 4, depth: 4.55, split: 0.89 },
   /** How long the slides go on being read after the last time they were seen to move (ms): a spring's slow end falls within it. */
   watch: 240,
 }
