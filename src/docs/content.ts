@@ -177,7 +177,7 @@ const ITEMS: RegistryItem[] = [
   {
     name: 'carousel',
     title: 'GlassCarousel',
-    description: 'Browse: a row of slides with the current one in the middle and its neighbours at the sides, smaller and dimmer; dragged, flicked or stepped through with round glass buttons, over a pill of dots whose current one is a bar that fills while it rotates (GlassButton included). Needs @ui-sdk/core and @ui-sdk/react.',
+    description: 'Browse: a row of slides (or a column, `orientation="vertical"`) with the current one in the middle and its neighbours at the sides, smaller and dimmer; dragged, flicked or stepped through with round glass buttons, over a pill of dots whose current one is a bar that fills while it rotates (GlassButton included). Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-carousel.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
@@ -3148,7 +3148,7 @@ page?.end()`,
         title: 'app.tsx',
         code: `import { GlassCarousel, GlassCarouselControls, GlassCarouselItem, GlassCarouselSlides } from '@/components/liquid-glass/glass-carousel'
 
-<GlassCarousel aria-label="Harbour suites" interval={5000}>
+<GlassCarousel aria-label="Harbour suites" interval={3000}>
   <GlassCarouselSlides>
     <GlassCarouselItem><img src="/suite-1.jpg" alt="Sea view suite" className="rounded-[20px]" /></GlassCarouselItem>
     <GlassCarouselItem><img src="/suite-2.jpg" alt="Garden suite" className="rounded-[20px]" /></GlassCarouselItem>
@@ -3167,8 +3167,8 @@ page?.end()`,
       {
         type: 'p',
         text: t(
-          '`GlassCarouselControls` with nothing in it is the row under the slides, as wide as the slide in the middle: the dots, then previous and next at its end, and a play button at its start when the carousel has an `interval`. Where they need more room than the slide is wide (many dots under a narrow slide), the row is as wide as they are, the same way out on both sides. The buttons are the kit\'s own Button, `lg`, as 48 px discs (32 px in a carousel narrower than 420 px, where the row would not fit): clear glass unless you colour them (`material="tinted"` and a `bg-*` class). To leave some out or to order them yourself, write its children: `GlassCarouselPlay`, `GlassCarouselIndicators`, `GlassCarouselPrevious`, `GlassCarouselNext`.',
-          'İçi boş bir `GlassCarouselControls`, slaytların altındaki, ortadaki slayt kadar geniş satırdır: noktalar, sonunda önceki ve sonraki, carousel\'in bir `interval`\'ı varsa başında bir oynat butonu. Slaydın genişliğinden daha çok yere ihtiyaçları olduğunda (dar bir slaydın altında çok nokta) satır onlar kadar geniş olur, iki yana eşit taşarak. Butonlar kitin kendi Button\'ıdır, `lg` boyunda, 48 px\'lik diskler olarak (satırın sığmayacağı, 420 px\'ten dar bir carousel\'de 32 px): sen renklendirmedikçe saydam cam (`material="tinted"` ve bir `bg-*` sınıfı). Bazılarını çıkarmak ya da sırayı kendin kurmak için çocuklarını yaz: `GlassCarouselPlay`, `GlassCarouselIndicators`, `GlassCarouselPrevious`, `GlassCarouselNext`.',
+          '`GlassCarouselControls` with nothing in it is the row under the slides, as wide as the slide in the middle: the dots, then previous and next at its end, and a play button at its start when the carousel has an `interval`. Where they need more room than the slide is wide (many dots under a narrow slide), the row is as wide as they are, the same way out on both sides. The buttons are the kit\'s own Button, `lg`, as 48 px discs (32 px in a carousel narrower than 420 px, where the row would not fit): clear glass unless you colour them (`material="tinted"` and a `bg-*` class). To leave some out or to order them yourself, write its children: `GlassCarouselPlay`, `GlassCarouselIndicators`, `GlassCarouselPrevious`, `GlassCarouselNext`. The first time the controls are seen they come up from below, and where a play button stands right before the dots the two come as one body of glass: the pill\'s end then draws back, and the button swells where it belongs and pinches off, as a layer buds off Search\'s field. Previous and next, in the row the kit fills, arrive the same way: one body that the first of them buds off. With reduced motion they only fade in. Like every Button, each of them can be held and dragged: it follows the pointer a little way and swings back.',
+          'İçi boş bir `GlassCarouselControls`, slaytların altındaki, ortadaki slayt kadar geniş satırdır: noktalar, sonunda önceki ve sonraki, carousel\'in bir `interval`\'ı varsa başında bir oynat butonu. Slaydın genişliğinden daha çok yere ihtiyaçları olduğunda (dar bir slaydın altında çok nokta) satır onlar kadar geniş olur, iki yana eşit taşarak. Butonlar kitin kendi Button\'ıdır, `lg` boyunda, 48 px\'lik diskler olarak (satırın sığmayacağı, 420 px\'ten dar bir carousel\'de 32 px): sen renklendirmedikçe saydam cam (`material="tinted"` ve bir `bg-*` sınıfı). Bazılarını çıkarmak ya da sırayı kendin kurmak için çocuklarını yaz: `GlassCarouselPlay`, `GlassCarouselIndicators`, `GlassCarouselPrevious`, `GlassCarouselNext`. Kontroller ilk görüldüklerinde aşağıdan gelir; oynat butonu noktaların hemen önündeyse ikisi tek bir cam gövde olarak gelir: sonra hapın ucu geri çekilir, buton yerinde büyür ve boyundan ayrılır, Search\'ün alanından bir katmanın kopması gibi. Kitin doldurduğu satırda önceki ve sonraki de aynı şekilde gelir: tek gövde, ilki ondan kopar. Hareketi azalt açıksa yalnızca belirirler. Her Button gibi bunlar da basılı tutulup sürüklenebilir: imlecin peşinden biraz gelir, bırakınca yerine yaylanır.',
         ),
       },
       {
@@ -3192,12 +3192,23 @@ page?.end()`,
           '`GlassCarouselSlides` üzerindeki `bend` ile uçlar, yukarıdaki örnekte olduğu gibi, ayrıca kalın cam olur: bir kenarın altındaki şey ortaya doğru itilir, slaytların orta çizgisinde üstlerinden ve altlarından daha çok, ve bir merceğin kenarından bakılıyormuş gibi renkleri ayrışır. Bu kırılmanın kuralı (her kenardan üstel olarak azalan bir itme ve bir şişme), çalışan önizlemesinden okunan HorizonX Glass Edge Slider\'ınkidir; sayılar kitin kendisinindir (`CAROUSEL.bend`). Slaytlar DOM olarak kalır: her birinin bir kez resmi alınır, her ucun üstündeki küçük bir WebGL2 tuvali bu resimleri slaytların hareket ettiği karede kırarak çizer ve kırılma camın iç ucunda, sayfayla buluştuğu yerde tam olarak sıfırdır. Bulanıklık ve sönme camın üstünde durur; kırılan slaytlar da düz olanlar gibi bulanıklaşıp söner, kırılmanın ve renklerin bir kısmını da yanlarında götürür: daha dar ve daha az bulanık bir uç (`fade={{ edge: \'3rem\', blur: 6 }}`) camın daha çoğunu gösterir, `fade={false}` ise camı tek başına bırakır. WebGL2 yoksa ve tarayıcı camın bağlamını geri aldığı sürece (tarayıcı onu geri verince cam yeniden kurulup çizilir) uçlar yalnızca bulanıklaşıp söner. Bir slaydın resmi; boyutu, metni ya da tema değiştiğinde ve içindeki bir görsel geldiğinde yeniden alınır; içinde başka türlü değişenler (bir hover durumu, bir video) camın altında görünmez.',
         ),
       },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-carousel-vertical', title: t('Vertical', 'Dikey') },
+      {
+        type: 'p',
+        text: t(
+          '`orientation="vertical"` stands the carousel up: a column of slides that scrolls up and down, the neighbours above and below, and the ends that blur, fade and bend at the top and the bottom. A column has no height of its own, so the carousel is as tall as `height` says (`32rem` unless you say; `100%` fills what you put it in), `slideSize` is a slide\'s height (`min(60cqh, 308px)`: `cqh` is a share of the carousel\'s height) and a slide is as wide as the column, so the carousel\'s own width is what you set (`max-w-*`). `GlassCarouselControls` becomes two columns at the middle of the carousel\'s height, what is in one as near the next as in the row under a horizontal carousel: play over the dots (one under the other, with a bar that fills downwards) at the slides\' start, and up over down at their end (the buttons are 32 px in a carousel under 420 px tall). They arrive as the row does: one body of glass from below, the play button then budding off the pill\'s top and the up button off the down one\'s. The glass above casts its shadow on the one below. Write its children and it is one such column, on the side you write it on: before `GlassCarouselSlides` at their start, after them at their end. Up and Down move a slide. On a touch screen a vertical carousel takes the swipe that would scroll the page, so leave room beside it to scroll the page by.',
+          '`orientation="vertical"` carousel\'i ayağa kaldırır: yukarı aşağı kayan bir slayt sütunu, üstte ve altta bekleyen komşular, bulanıklaşan, sönen ve kırılan uçlar da üstte ve altta. Bir sütunun kendi yüksekliği yoktur; bu yüzden carousel `height` ne diyorsa o kadar uzundur (sen söylemezsen `32rem`; `100%` içine konduğu yeri doldurur), `slideSize` bir slaydın yüksekliğidir (`min(60cqh, 308px)`: `cqh` carousel\'in yüksekliğinin bir payıdır) ve slayt sütun kadar geniştir, yani carousel\'in genişliğini sen verirsin (`max-w-*`). `GlassCarouselControls` carousel\'in yüksekliğinin ortasında duran iki sütun olur, içindekiler yatay carousel\'in altındaki satırdaki kadar yakın: slaytların başında oynat ve altında noktalar (alt alta, çubuğu aşağı doğru dolar), sonunda yukarı ve altında aşağı (butonlar 420 px\'ten kısa bir carousel\'de 32 px\'tir). Satırdaki gibi gelirler: aşağıdan tek bir cam gövde, sonra oynat butonu hapın tepesinden, yukarı butonu da aşağı butonunun tepesinden kopar. Üstteki camın gölgesi alttakinin üstüne düşer. Çocuklarını kendin yazarsan böyle tek bir sütun olur, yazdığın tarafta: `GlassCarouselSlides`\'tan önce yazılırsa başında, sonra yazılırsa sonunda. Yukarı ve Aşağı tuşları bir slayt ilerletir. Dokunmatik ekranda dikey bir carousel sayfayı kaydıracak hareketi kendine alır; yanında sayfayı tutacak yer bırak.',
+        ),
+      },
       h('API reference', 'API referansı'),
       {
         type: 'props',
         rows: [
           { name: 'aria-label', type: 'string', description: t('Names the carousel for screen readers. Required unless something labels it.', 'Carousel\'i ekran okuyucular için adlandırır. Başka bir şey etiketlemiyorsa zorunlu.') },
-          { name: 'slideSize', type: 'string', default: "'min(72cqw, 308px)'", description: t('A slide\'s width, as a CSS length. `cqw` is a share of the carousel\'s width.', 'Bir slaytın genişliği, CSS uzunluğu olarak. `cqw` carousel\'in genişliğinin bir payıdır.') },
+          { name: 'orientation', type: "'horizontal' | 'vertical'", default: "'horizontal'", description: t('A row of slides, or a column that scrolls up and down with its controls on its two sides.', 'Bir slayt sırası ya da kontrolleri iki yanında duran, yukarı aşağı kayan bir sütun.') },
+          { name: 'slideSize', type: 'string', default: "'min(72cqw, 308px)'", description: t('A slide\'s width, as a CSS length. `cqw` is a share of the carousel\'s width. In a vertical carousel it is a slide\'s height, `min(60cqh, 308px)` by default: `cqh` is a share of the carousel\'s height.', 'Bir slaytın genişliği, CSS uzunluğu olarak. `cqw` carousel\'in genişliğinin bir payıdır. Dikey carousel\'de slaytın yüksekliğidir, varsayılanı `min(60cqh, 308px)`: `cqh` carousel\'in yüksekliğinin bir payıdır.') },
+          { name: 'height', type: 'string', default: "'32rem'", description: t('How tall a vertical carousel is, as a CSS length. `100%` fills what it is in. A horizontal one is as tall as its slides.', 'Dikey bir carousel\'in yüksekliği, CSS uzunluğu olarak. `100%` içine konduğu yeri doldurur. Yatay olan slaytları kadar uzundur.') },
           { name: 'page / defaultPage / onPageChange', type: 'number', default: '1', description: t('The current slide, from 1, as on UI SDK\'s Carousel, with the reason for each change. `onPageChangeComplete` runs once the slides have come to rest.', 'Geçerli slayt, 1\'den başlayarak; UI SDK\'nın Carousel\'indeki gibi, her değişikliğin nedeniyle. `onPageChangeComplete` slaytlar durduğunda çalışır.') },
           { name: 'interval', type: 'number', description: t('Milliseconds a slide is shown while the carousel turns by itself. Adds the play button to the controls.', 'Carousel kendi kendine dönerken bir slaytın gösterildiği süre, milisaniye. Kontrollere oynat butonunu ekler.') },
           { name: 'playing / defaultPlaying / onPlayingChange', type: 'boolean', default: 'false', description: t('Whether it turns by itself. It does not start by itself under reduced motion; the pointer over it, keyboard focus in it, a hidden tab and being out of view hold it.', 'Kendi kendine dönüp dönmediği. Hareketi azalt açıkken kendiliğinden başlamaz; üstündeki imleç, içindeki klavye odağı, gizli sekme ve görüş dışında olmak onu bekletir.') },
@@ -3218,7 +3229,7 @@ page?.end()`,
         type: 'list',
         items: [
           t('It is UI SDK\'s carousel: a region with `aria-roledescription="carousel"`, slides labelled "1 of 5", and the dots a tablist with one tab stop. A change of slide is announced politely, and not while it turns by itself.', 'UI SDK\'nın carousel\'idir: `aria-roledescription="carousel"` taşıyan bir bölge, "1 of 5" diye etiketlenen slaytlar ve tek sekme durağı olan bir tablist olarak noktalar. Slayt değişimi kibarca duyurulur; kendi kendine dönerken duyurulmaz.'),
-          t('Left and Right move a slide, Home and End go to the ends; on the dots the arrows move between them.', 'Sol ve Sağ bir slayt ilerletir, Home ve End uçlara gider; noktaların üstünde oklar aralarında gezdirir.'),
+          t('Left and Right move a slide (Up and Down in a vertical carousel), Home and End go to the ends; on the dots the arrows move between them.', 'Sol ve Sağ bir slayt ilerletir (dikey carousel\'de Yukarı ve Aşağı), Home ve End uçlara gider; noktaların üstünde oklar aralarında gezdirir.'),
           t('Slides out of the middle are `inert`: their links take no focus. Previous and next stay focusable at the ends (`aria-disabled`), so focus is not dropped.', 'Ortada olmayan slaytlar `inert`\'tir: bağlantıları odak almaz. Önceki ve sonraki uçlarda odaklanabilir kalır (`aria-disabled`); odak düşmez.'),
           t('Rotation never starts unasked under reduced motion, stops when keyboard focus enters or the user pages, and always has a pause button in sight.', 'Hareketi azalt açıkken dönme kendiliğinden başlamaz; klavye odağı içeri girince ya da kullanıcı slayt değiştirince durur ve her zaman görünür bir duraklatma butonu vardır.'),
           t('With reduced motion the slides jump to their place and the bar does not fill.', 'Hareketi azalt açıksa slaytlar yerlerine sıçrar ve çubuk dolmaz.'),
@@ -3311,8 +3322,8 @@ SWEEP.colors = GREEN`,
       {
         type: 'p',
         text: t(
-          'A Slide to Confirm is pulled before it is confirmed, and the page can lean in with the pull: `pullPage(slider)` draws the page in a little as the thumb goes, and takes it back with the thumb when it is let go early. The `sweepPage` that the slide\'s `onConfirm` calls carries on from where the slide left the page. Give it the slide itself, the element with `role="slider"`. A box around the slide marked `data-sweep-keep` is what the page leans in around, instead of the track alone: a held thumb\'s shadow falls outside the track, and the picture of the page would cut it off there. Something above the control that moves by itself (a marquee) is marked `data-sweep-above`, and the lean stops short of it.',
-          'Bir Slide to Confirm onaylanmadan önce çekilir ve sayfa bu çekişle birlikte bükülebilir: `pullPage(slider)`, topuz ilerledikçe sayfayı biraz içe çeker, topuz erken bırakılırsa onunla birlikte geri verir. Kaydırmanın `onConfirm`\'ünde çağrılan `sweepPage`, sayfayı kaydırmanın bıraktığı yerden devralır. Ona kaydırmanın kendisini ver: `role="slider"` taşıyan elemanı. Kaydırmanın çevresinde `data-sweep-keep` ile işaretli bir kutu varsa sayfa yalnızca rayın değil o kutunun etrafında bükülür: tutulan topuzun gölgesi rayın dışına düşer ve sayfanın resmi onu orada keserdi. Kontrolün üstünde kendi kendine hareket eden bir şey (kayan bir yazı) `data-sweep-above` ile işaretlenir; bükülme ona varmadan durur.',
+          'A Slide to Confirm is pulled before it is confirmed, and the page can lean in with the pull: `pullPage(slider)` draws the page in a little as the thumb goes, and takes it back with the thumb when it is let go early. The `sweepPage` that the slide\'s `onConfirm` calls carries on from where the slide left the page. Give it the slide itself, the element with `role="slider"`. A box around the slide marked `data-sweep-keep` is what the page leans in around, instead of the track alone: a held thumb\'s shadow falls outside the track, and the picture of the page would cut it off there. The picture fades out over the box\'s padding, from its edge inwards (over the narrowest of the four), so what the glass casts into that room, the light of a thumb that ended in success too, fades with it and is never cut on a line. Something above the control that moves by itself (a marquee) is marked `data-sweep-above`, and the lean stops short of it.',
+          'Bir Slide to Confirm onaylanmadan önce çekilir ve sayfa bu çekişle birlikte bükülebilir: `pullPage(slider)`, topuz ilerledikçe sayfayı biraz içe çeker, topuz erken bırakılırsa onunla birlikte geri verir. Kaydırmanın `onConfirm`\'ünde çağrılan `sweepPage`, sayfayı kaydırmanın bıraktığı yerden devralır. Ona kaydırmanın kendisini ver: `role="slider"` taşıyan elemanı. Kaydırmanın çevresinde `data-sweep-keep` ile işaretli bir kutu varsa sayfa yalnızca rayın değil o kutunun etrafında bükülür: tutulan topuzun gölgesi rayın dışına düşer ve sayfanın resmi onu orada keserdi. Resim, kutunun iç boşluğu boyunca (dördünün en darı kadar) kenardan içeri doğru söner; böylece camın o boşluğa düşürdüğü şey, başarıyla biten topuzun ışığı da, onunla birlikte söner ve hiçbir zaman bir çizgide kesilmez. Kontrolün üstünde kendi kendine hareket eden bir şey (kayan bir yazı) `data-sweep-above` ile işaretlenir; bükülme ona varmadan durur.',
         ),
       },
       {
@@ -3440,8 +3451,8 @@ export const RELEASES: Release[] = [
         kind: 'new',
         page: 'carousel',
         text: t(
-          'Carousel is a row of slides you browse by dragging, flicking, a trackpad swipe, the arrow keys or a tap on a neighbour. The current slide sits in the middle and its neighbours wait at the sides, smaller and dimmer the further they are. Under them a pill of dots whose current one is a bar, and round glass buttons, the kit\'s own Button, for previous and next; with an `interval` there is a play button too, and the bar fills as each slide\'s time runs. At the two ends the slides go out of focus and fade away, under a progressive blur. The look is that of Arc UI\'s Carousel and the dots are those of Chánh Đại\'s Apple Carousel (both MIT); the behaviour is UI SDK\'s Carousel.',
-          'Carousel; sürükleyerek, savurarak, izleme dörtgeninde kaydırarak, ok tuşlarıyla ya da bir komşuya dokunarak gezilen bir slayt sırası. Geçerli slayt ortada durur; komşuları yanlarda, uzaklaştıkça daha küçük ve daha soluk bekler. Altlarında, geçerli olanı bir çubuk olan bir nokta hapı ve önceki ile sonraki için yuvarlak cam butonlar, kitin kendi Button\'ı; bir `interval` verilirse bir oynat butonu da gelir ve çubuk her slaytın süresi boyunca dolar. İki uçta slaytlar bir progressive blur\'un altında bulanıklaşıp söner. Görünüm Arc UI Carousel\'inin, noktalar Chánh Đại\'nin Apple Carousel\'inindir (ikisi de MIT); davranış UI SDK\'nın Carousel\'inden gelir.',
+          'Carousel is a row of slides you browse by dragging, flicking, a trackpad swipe, the arrow keys or a tap on a neighbour. The current slide sits in the middle and its neighbours wait at the sides, smaller and dimmer the further they are. Under them a pill of dots whose current one is a bar, and round glass buttons, the kit\'s own Button, for previous and next; with an `interval` there is a play button too, and the bar fills as each slide\'s time runs. At the two ends the slides go out of focus and fade away, under a progressive blur. The first time its controls are seen, the play button and the dots come up from below as one body of glass, and the button buds off the pill as a layer buds off Search\'s field; previous and next arrive the same way. The look is that of Arc UI\'s Carousel and the dots are those of Chánh Đại\'s Apple Carousel (both MIT); the behaviour is UI SDK\'s Carousel.',
+          'Carousel; sürükleyerek, savurarak, izleme dörtgeninde kaydırarak, ok tuşlarıyla ya da bir komşuya dokunarak gezilen bir slayt sırası. Geçerli slayt ortada durur; komşuları yanlarda, uzaklaştıkça daha küçük ve daha soluk bekler. Altlarında, geçerli olanı bir çubuk olan bir nokta hapı ve önceki ile sonraki için yuvarlak cam butonlar, kitin kendi Button\'ı; bir `interval` verilirse bir oynat butonu da gelir ve çubuk her slaytın süresi boyunca dolar. İki uçta slaytlar bir progressive blur\'un altında bulanıklaşıp söner. Kontrolleri ilk görüldüğünde oynat butonu ile noktalar aşağıdan tek bir cam gövde olarak gelir ve buton, Search\'ün alanından bir katman kopar gibi haptan kopar; önceki ve sonraki de aynı şekilde gelir. Görünüm Arc UI Carousel\'inin, noktalar Chánh Đại\'nin Apple Carousel\'inindir (ikisi de MIT); davranış UI SDK\'nın Carousel\'inden gelir.',
         ),
       },
       {
@@ -3461,10 +3472,57 @@ export const RELEASES: Release[] = [
         ),
       },
       {
+        kind: 'new',
+        page: 'carousel',
+        text: t(
+          '`orientation="vertical"` stands it up: a column of slides that scrolls up and down, as tall as `height` says, with the ends that blur, fade and bend at the top and the bottom. The controls stand beside it, at the middle of its height: play and the dots (one under the other, with a bar that fills downwards) at its start, up and down at its end. They arrive as the row\'s do, the play button budding off the pill\'s top. The page has the example.',
+          '`orientation="vertical"` onu ayağa kaldırır: `height` kadar uzun, yukarı aşağı kayan bir slayt sütunu; bulanıklaşan, sönen ve kırılan uçlar üstte ve altta. Kontroller yanında, yüksekliğinin ortasında durur: başında oynat ve noktalar (alt alta, çubuğu aşağı doğru dolar), sonunda yukarı ve aşağı. Satırdakiler gibi gelirler; oynat butonu hapın tepesinden kopar. Örneği sayfada.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'sweep',
+        text: t(
+          'A Slide to Confirm that ends in a sweep: the light its thumb takes as it succeeds was cut off on a straight line a little above the thumb, at the edge of the box marked `data-sweep-keep`, and it showed on a dark page. The picture of the leaning page now fades out over that box\'s padding, so the light fades with it. A control with no box around it is drawn as it was.',
+          'Sweep ile biten bir Slide to Confirm: topuzun başarıda aldığı ışık, topuzun biraz üstünde, `data-sweep-keep` ile işaretli kutunun kenarında düz bir çizgide kesiliyordu; koyu sayfada belli oluyordu. Bükülen sayfanın resmi artık o kutunun iç boşluğu boyunca sönüyor, ışık da onunla birlikte. Çevresinde kutu olmayan bir kontrol eskisi gibi çiziliyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'button',
+        text: t(
+          'Two glass buttons one over the other, near enough to melt into one body (a press or a pull brings them there): the upper one\'s shadow stopped at a straight line between the two. Each now casts its shadow whole, on both sides of that line. Buttons side by side draw as they did.',
+          'Üst üste duran, tek gövdeye eriyecek kadar yakın iki cam buton (bir basış ya da çekiş onları oraya getirir): üsttekinin gölgesi ikisinin arasındaki düz bir çizgide kesiliyordu. Artık her biri gölgesini o çizginin iki yanına da bütün olarak düşürüyor. Yan yana duran butonlar eskisi gibi çiziliyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'button',
+        text: t(
+          'Clear glass mirrors the page around it on its rim. When a neighbour took another colour, the rim took the new colours whole, on a single frame. It now goes over to them in about half a second, slowly out of the old colours and slowly into the new ones, as a breath (`MIRROR.fade` in `engine.ts`, in milliseconds; 0 is at once, as before). The two small pictures are mixed on the GPU apart from the glass, so the glass itself reads no more than it did, and a picture that shows nothing new starts nothing.',
+          'Saydam cam, çevresindeki sayfayı kenarında yansıtır. Bir komşu başka renge geçtiğinde kenar yeni renkleri tek karede, bir anda alıyordu. Artık onlara yaklaşık yarım saniyede geçiyor: eski renklerden yavaşça çıkıp yenilerine yavaşça giriyor, bir nefes gibi (`engine.ts` içinde `MIRROR.fade`, milisaniye; 0 eskisi gibi bir anda). İki küçük resim GPU\'da camdan ayrı karıştırılır; camın kendisi eskisinden fazlasını okumaz, yeni bir şey göstermeyen resim de hiçbir şey başlatmaz.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'button',
+        text: t(
+          'Glass beside a box that scrolls (a button next to a list, or next to a column of slides) went on mirroring what stood there before the scroll, until it was hovered or pressed: of several such buttons one showed the new colours and the others waited. The engine now listens for every glass that mirrors, whatever it is made of (a button, a Select or a menu\'s control, a Search field, a badge, a lens): each takes its picture of the surroundings again once the box has come to rest, none while it scrolls, and they all go over to the new colours together.',
+          'Kayan bir kutunun yanındaki cam (bir listenin ya da bir slayt sütununun yanındaki buton), üzerine gelinene ya da basılana kadar kaydırmadan önce orada duranı yansıtmayı sürdürüyordu: böyle birkaç butondan biri yeni renkleri gösterirken diğerleri bekliyordu. Artık motor, neyden yapılmış olursa olsun yansıtan her camı dinliyor (bir buton, bir Select ya da menü kontrolü, bir Search alanı, bir rozet, bir mercek): her biri çevresinin resmini kutu durduğunda yeniden alıyor, kayarken almıyor; hepsi yeni renklere birlikte geçiyor.',
+        ),
+      },
+      {
         kind: 'fixed',
         text: t(
           'The picture of the page that glass bends, and that a page leans in with before a Sweep, now rounds each corner of a box as the page does and sees a mask that is one gradient. A shape rounded on one side only (a dome, a bowl) no longer turns into a pill or a square while the page leans, and a progressive blur keeps its bands in place of one blurred box: both showed on a Carousel when the theme was switched. Boxes whose four corners are alike and given in px, and pages without such masks, are pictured pixel for pixel as before.',
           'Camın büktüğü ve bir Sweep öncesinde sayfanın eğilirken kullandığı sayfa resmi artık bir kutunun her köşesini sayfanın yuvarladığı gibi yuvarlıyor ve tek bir gradyandan oluşan maskeyi görüyor. Yalnızca bir yanı yuvarlak bir şekil (bir kubbe, bir kâse) sayfa eğilirken hapa ya da kareye dönmüyor; kademeli bir bulanıklık da tek bir bulanık kutu yerine kendi bantlarını koruyor: ikisi de tema değiştirilirken bir Carousel üzerinde görünüyordu. Dört köşesi aynı olan ve px ile verilmiş kutular ve böyle maskesi olmayan sayfalar önceki gibi, piksel piksel aynı resmediliyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'The site\'s Docs panel: the line above llms.txt bent at both ends, because it was the top border of the rounded link under it. It is a straight line now.',
+          'Sitenin Doküman paneli: llms.txt üstündeki çizgi iki ucunda kıvrılıyordu, çünkü altındaki yuvarlak köşeli bağlantının üst kenarıydı. Artık düz bir çizgi.',
         ),
       },
     ],

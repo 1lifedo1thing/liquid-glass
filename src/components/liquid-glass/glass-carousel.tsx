@@ -7,6 +7,22 @@
 // GlassButton, for previous and next (and for play and pause, when the carousel turns by itself:
 // then the bar fills as the slide's time runs).
 //
+// `orientation="vertical"` turns all of it: a column of slides that scrolls up and down, its
+// neighbours above and below, and the controls in two columns as tall as the slide in the middle:
+// play and the dots (one under the other, with a bar that fills downwards) at the slides' start,
+// up and down at their end. A column has no height of its own, so
+// the carousel is `height` tall (`32rem` unless you say), `slideSize` is a slide's height there
+// (`min(60cqh, 308px)`: `cqh` is a share of the carousel's height) and a slide is as wide as the
+// column. The ends that blur, fade and bend are then the top and the bottom, and the controls are
+// 32 px in a carousel under 420 px tall, not wide.
+//
+// The first time a carousel is seen, its play button and its pill of dots come up from below as
+// one body of glass, and the button then buds off the pill's end (its top, in a vertical
+// carousel) exactly as a layer buds off GlassSearch's field: the pill's glass draws it as its own
+// droplet (GlassLayer's `data-glass-drop="beside"` and `"above"`, on the engine's BUD and its bud
+// springs), and once the droplet has come to rest the button's own glass takes its place
+// (CAROUSEL.arrive; GlassCarouselControls).
+//
 //   <GlassCarousel aria-label="New in the shop">
 //     <GlassCarouselSlides>
 //       <GlassCarouselItem>…</GlassCarouselItem>
@@ -76,11 +92,12 @@ import {
   type CarouselController,
   type CarouselItemState,
 } from '@ui-sdk/react/carousel'
-import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ComponentProps, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ComponentProps, type ReactNode } from 'react'
 
 import { drawDom } from './dom-snapshot'
+import { BUD, SPRINGS, getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassButton } from './glass-button'
-import { GlassLayer, type GlassMaterial } from './glass-layer'
+import { GlassLayer, followGlass, type GlassDroplet, type GlassMaterial } from './glass-layer'
 
 export { createCarouselController }
 
@@ -106,7 +123,7 @@ export const CAROUSEL = {
    * The glass on the ends (`bend`), in shares of a slide's width. The law is that of HorizonX's
    * Glass Edge Slider; the numbers are ours, set in /carousel-lab on 2026-12-10 (theirs: push
    * 0.38, reach 0.132, swell 0.31, swellReach 0.157, bow 0.04, and no split): a long, soft push,
-   * a little stronger along the middle line, a lighter swell over a longer way, and the colours parted as wide as the push twice over.
+   * a little stronger along the middle line, a lighter swell over a longer way, and the colours parted a quarter wider than the push.
    * How far the edge pushes what is under it towards the middle (`push`) and over what length that
    * falls to 1/e (`reach`); how much taller a slide is at the very edge (`swell`) and that one's
    * length (`swellReach`); how much stronger the push is along the middle line than at the slides'
@@ -116,7 +133,7 @@ export const CAROUSEL = {
    * colours, as a share of the push (red is pushed that much more, blue that much less; 0: not at
    * all). Tuned in /carousel-lab.
    */
-  bend: { push: 2, reach: 2, swell: 0.175, swellReach: 0.89, bow: 0.31, depth: 3.15, split: 2 },
+  bend: { push: 2, reach: 2, swell: 0.095, swellReach: 0.89, bow: 0.31, depth: 3.15, split: 1.255 },
   /** How long the slides go on being read after the last time they were seen to move (ms): a spring's slow end falls within it. */
   watch: 240,
   /**
@@ -128,14 +145,29 @@ export const CAROUSEL = {
    * A drag let go keeps UI SDK's spring.
    */
   glide: 5,
+  /**
+   * How the play button and the pill of dots arrive, the first time the carousel is seen: one
+   * body, from `rise` px below, on `spring`; once that has `part` of its way left (0–1), the
+   * button buds off the pill's end. That part is GlassSearch's, to the number: the
+   * engine's BUD and SPRINGS.bud*, and how the icon comes with the droplet (`icon`: it begins
+   * when the droplet is `from` of the way out and is all there at `to`, fading up, growing from
+   * `scale` × its size and clearing out of `blur` px).
+   */
+  arrive: { rise: 40, spring: { omega: 10, zeta: 0.8 }, part: 0.15, icon: { from: 0.7, to: 0.99, scale: 0.4, blur: 7 } },
 }
 
 export type GlassCarouselProps = {
   children?: ReactNode
   className?: string
-  /** A slide's width, as a CSS length (default `min(72cqw, 308px)`; `cqw` is a share of the carousel's width). */
+  /**
+   * A slide's width, as a CSS length (default `min(72cqw, 308px)`; `cqw` is a share of the
+   * carousel's width). In a vertical carousel it is a slide's height (default `min(60cqh, 308px)`;
+   * `cqh` is a share of the carousel's height).
+   */
   slideSize?: string
-} & Omit<ComponentProps<typeof Carousel>, 'children' | 'className' | 'render' | 'align' | 'slidesPerPage' | 'orientation'>
+  /** How tall a vertical carousel is, as a CSS length (default `32rem`; `100%` fills what it is in). A horizontal one is as tall as its slides. */
+  height?: string
+} & Omit<ComponentProps<typeof Carousel>, 'children' | 'className' | 'render' | 'align' | 'slidesPerPage'>
 
 export type GlassCarouselSlidesProps = {
   children?: ReactNode
@@ -193,10 +225,31 @@ export type GlassCarouselPlayProps = Disc & {
 } & Omit<ComponentProps<typeof CarouselPlayToggle>, 'children' | 'className' | 'render'>
 
 /** What the parts under a carousel need of it. */
-const Shared = createContext<{ controller: CarouselController; rotates: boolean }>({ controller: null as unknown as CarouselController, rotates: false })
+/** What the pill of dots does with the play button over it while the two arrive (GlassCarouselControls): nothing, one body with it, or letting it go. */
+const Arrival = createContext<GlassDroplet>('none')
+const Shared = createContext<{ controller: CarouselController; rotates: boolean; vertical: boolean }>({ controller: null as unknown as CarouselController, rotates: false, vertical: false })
 
-/** The window fades to nothing over each end, `edge` wide. */
-const fadeOf = (edge: string) => `linear-gradient(to right, transparent, black ${edge}, black calc(100% - ${edge}), transparent)`
+/** The window fades to nothing over each end, `edge` wide (the top and the bottom of a vertical one). */
+const fadeOf = (edge: string, vertical: boolean) => `linear-gradient(to ${vertical ? 'bottom' : 'right'}, transparent, black ${edge}, black calc(100% - ${edge}), transparent)`
+
+// A vertical carousel (UI SDK's data-orientation on the carousel and its window): the same rules
+// turned. The window is cut for the glass from its top and bottom, a dot grows into its bar
+// downwards, the fill runs down the bar, and the small dots are for a carousel short of height. (They come after the rules they turn, and name the
+// carousel, so they win where both apply.)
+const UPRIGHT = '[data-glass-carousel][data-orientation=vertical]'
+const UPRIGHT_CSS = `[data-glass-carousel-bent]>[data-glass-carousel-window][data-orientation=vertical]{-webkit-mask-image:linear-gradient(to bottom,transparent var(--b),black var(--m),black calc(100% - var(--m)),transparent calc(100% - var(--b)));mask-image:linear-gradient(to bottom,transparent var(--b),black var(--m),black calc(100% - var(--m)),transparent calc(100% - var(--b)))}
+${UPRIGHT} [data-glass-carousel-dot]>span{width:${CAROUSEL.dot}px;height:${CAROUSEL.dot}px;transition-property:height,background-color}
+${UPRIGHT} [data-glass-carousel-dot][data-selected]>span{width:${CAROUSEL.dot}px;height:${CAROUSEL.bar}px}
+@container (max-height:${CAROUSEL.narrow}px){${UPRIGHT} [data-glass-carousel-dot]>span{width:${CAROUSEL.small.dot}px;height:${CAROUSEL.small.dot}px}${UPRIGHT} [data-glass-carousel-dot][data-selected]>span{width:${CAROUSEL.small.dot}px;height:${CAROUSEL.small.bar}px}}
+${UPRIGHT} [data-glass-carousel-fill]{transform:scaleY(0);transform-origin:50% 0}
+${UPRIGHT} [data-glass-carousel-dot][data-selected] [data-glass-carousel-fill]{transform:scaleY(1)}
+@keyframes glass-carousel-fill-down{from{transform:scaleY(0)}}
+${UPRIGHT}[data-playing] [data-glass-carousel-dot][data-selected] [data-glass-carousel-fill]{animation-name:glass-carousel-fill-down}
+[data-glass-carousel-arriving]{opacity:0}
+[data-glass-carousel-buds=dots] [data-glass-carousel-play],[data-glass-carousel-buds=steps] [data-glass-carousel-step]{opacity:0}
+[data-glass-carousel]:not([data-playing]) [data-glass-carousel-bud-pause],[data-glass-carousel][data-playing] [data-glass-carousel-bud-play]{display:none}
+@media (prefers-reduced-motion:reduce){${UPRIGHT} [data-glass-carousel-dot]>span{transition-property:background-color}}
+`
 
 // The current dot is a bar, and its fill runs along it from its start while the carousel turns by
 // itself, over the time a slide is shown (UI SDK's --carousel-interval on the carousel); it waits
@@ -220,15 +273,18 @@ const CAROUSEL_CSS = `
 [data-glass-carousel][data-playing] [data-glass-carousel-dot][data-selected] [data-glass-carousel-fill]{animation:glass-carousel-fill var(--carousel-interval,5000ms) linear both}
 [data-glass-carousel][data-paused] [data-glass-carousel-fill]{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){[data-glass-carousel-fill]{animation:none!important}[data-glass-carousel-dot]>span{transition:background-color 150ms ease}}
-`
+${UPRIGHT_CSS}`
 
 /** The side room that puts a slide in the middle of the carousel; the controls line up with that slide's edges. */
 const ROOM = 'px-[calc((100cqw-var(--glass-carousel-slide))/2)]'
+/** The same above and below, in a vertical carousel. */
+const ROOM_UPRIGHT = 'py-[calc((100cqh-var(--glass-carousel-slide))/2)]'
 
-export function GlassCarousel({ children, className = '', slideSize = 'min(72cqw, 308px)', controller, style, ...rest }: GlassCarouselProps) {
+export function GlassCarousel({ children, className = '', orientation = 'horizontal', slideSize, height = '32rem', controller, style, ...rest }: GlassCarouselProps) {
   // (A controller of its own unless you bring one: a tap on a neighbour goes through it.)
   const [own] = useState(createCarouselController)
-  const shared = { controller: controller ?? own, rotates: rest.interval !== undefined || rest.playing !== undefined || !!rest.defaultPlaying }
+  const vertical = orientation === 'vertical'
+  const shared = { controller: controller ?? own, rotates: rest.interval !== undefined || rest.playing !== undefined || !!rest.defaultPlaying, vertical }
   return (
     <Shared.Provider value={shared}>
       <style href="liquid-glass-carousel" precedence="default">
@@ -237,9 +293,12 @@ export function GlassCarousel({ children, className = '', slideSize = 'min(72cqw
       <Carousel
         data-glass-carousel=""
         align="center"
+        orientation={orientation}
         controller={shared.controller}
-        className={`@container grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-4 ${className}`}
-        style={{ ...(style as CSSProperties), ['--glass-carousel-slide' as string]: slideSize }}
+        // A vertical one is a row: the column of slides, and the controls beside it. Its height is
+        // said (a column has none of its own), which is also what `cqh` is a share of.
+        className={vertical ? `flex w-full min-w-0 gap-4 [container-type:size] ${className}` : `@container grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-4 ${className}`}
+        style={{ ...(vertical ? { height } : null), ...(style as CSSProperties), ['--glass-carousel-slide' as string]: slideSize ?? (vertical ? 'min(60cqh, 308px)' : 'min(72cqw, 308px)') }}
         {...rest}
       >
         {children}
@@ -253,9 +312,10 @@ export function GlassCarousel({ children, className = '', slideSize = 'min(72cqw
  * move and writes each one's size and dimness from that.
  */
 /** One end's blur: every layer shows in its own band, and blurs twice as much as the one inside it. */
-function Blur({ side, edge, blur }: { side: 'left' | 'right'; edge: string; blur: number }) {
+function Blur({ side, edge, blur }: { side: 'left' | 'right' | 'top' | 'bottom'; edge: string; blur: number }) {
+  const upright = side === 'top' || side === 'bottom'
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-y-0 hidden select-none sm:block" style={{ [side]: 0, width: edge }}>
+    <div aria-hidden className={`pointer-events-none absolute ${upright ? 'inset-x-0' : 'inset-y-0'} hidden select-none sm:block`} style={{ [side]: 0, [upright ? 'height' : 'width']: edge }}>
       {Array.from({ length: CAROUSEL.layers }, (_, i) => {
         const mask = `linear-gradient(to ${side}, transparent ${(i / CAROUSEL.layers) * 100}%, black ${((i + 1) / CAROUSEL.layers) * 100}%)`
         const filter = `blur(${blur / 2 ** (CAROUSEL.layers - 1 - i)}px)`
@@ -280,11 +340,12 @@ void main(){gl_Position=vec4(p,0.,1.);}`
 // amount that falls off exponentially from the edge (so much at the edge itself that the picture
 // turns over there), and nearer the middle line, so what is under the edge looks taller. Both are
 // brought to exactly nothing at the glass's inner end (uDepth). Then: which slide is at that
-// point, and its picture's colour there.
+// point, and its picture's colour there. In a vertical carousel (uTurn) the edges are the top and
+// the bottom: the same sums with the two axes changed over, and changed back to look a slide up.
 const BEND_FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec2 uOrigin,uWindow,uAtlas,uCell;
-uniform float uRatio,uCanvas,uDepth,uMeet,uPush,uReach,uSwell,uSwellReach,uBow,uCols,uSplit;
+uniform float uRatio,uCanvas,uDepth,uMeet,uPush,uReach,uSwell,uSwellReach,uBow,uCols,uSplit,uTurn;
 uniform int uCount;
 uniform vec4 uBox[${BENT}];
 uniform vec2 uLook[${BENT}];
@@ -302,20 +363,22 @@ vec2 cell=vec2(mod(n,uCols),floor(n/uCols))*(uCell+${GUTTER * 2}.)+${GUTTER}.;
 vec2 k=uCell/(2.*b.zw)/uAtlas;
 return textureGrad(uPictures,(cell+(l*.5+.5)*uCell)/uAtlas,gx*k,gy*k)*uLook[i].x;}}
 return vec4(0.);}
+vec2 turn(vec2 a){return uTurn>.5?a.yx:a;}
 void main(){
-vec2 at=uOrigin+vec2(gl_FragCoord.x,uCanvas-gl_FragCoord.y)/uRatio;
+vec2 at=turn(uOrigin+vec2(gl_FragCoord.x,uCanvas-gl_FragCoord.y)/uRatio);
 float left=at.x,right=uWindow.x-at.x,mid=uWindow.y*.5;
 float yn=clamp((at.y-mid)/(mid*1.3),-1.,1.);
 float push=uPush*(1.+uBow*(1.-yn*yn))*(fall(left,uReach)-fall(right,uReach));
 float swell=1.+uSwell*(fall(left,uSwellReach)+fall(right,uSwellReach));
-vec2 s=vec2(at.x+push,mid+(at.y-mid)/swell);
+vec2 s=turn(vec2(at.x+push,mid+(at.y-mid)/swell));
 vec2 gx=dFdx(s),gy=dFdy(s);
 vec4 c=slide(s,gx,gy);
 if(uSplit>0.){
 // (Each colour from its own place: red pushed further, blue less. Only where there is a slide
 // at the point itself, and as solid as it is there: a colour that finds no slide at its own
 // place keeps the point's, so no patch of one colour lies on the page beside a slide.)
-vec4 r=slide(s+vec2(push*uSplit,0.),gx,gy),b=slide(s-vec2(push*uSplit,0.),gx,gy);
+vec2 far=turn(vec2(push*uSplit,0.));
+vec4 r=slide(s+far,gx,gy),b=slide(s-far,gx,gy);
 if(c.a>0.)c=vec4(r.a>0.?r.r/r.a*c.a:c.r,c.g,b.a>0.?b.b/b.a*c.a:c.b,c.a);}
 // Past where the bend ends the glass hands over to the page: the slides come in under it (a mask,
 // m) and the glass goes out by as much as keeps the two together exactly as solid as a slide is.
@@ -326,7 +389,7 @@ o=c;}`
 type Bent = { x: number; y: number; w: number; h: number; scale: number; opacity: number }
 
 /** What the shader is handed at every draw, by name: each one's place in the program is looked up once. */
-const BEND_UNIFORMS = ['uOrigin', 'uWindow', 'uAtlas', 'uCell', 'uRatio', 'uCanvas', 'uDepth', 'uMeet', 'uPush', 'uReach', 'uSwell', 'uSwellReach', 'uBow', 'uSplit', 'uCols', 'uCount', 'uBox', 'uLook'] as const
+const BEND_UNIFORMS = ['uOrigin', 'uWindow', 'uAtlas', 'uCell', 'uRatio', 'uCanvas', 'uDepth', 'uMeet', 'uPush', 'uReach', 'uSwell', 'uSwellReach', 'uBow', 'uSplit', 'uTurn', 'uCols', 'uCount', 'uBox', 'uLook'] as const
 
 /** One end's program, and the texture the slides' pictures go to, on that end's context. */
 function buildBend(gl: WebGL2RenderingContext) {
@@ -373,9 +436,10 @@ const handBack = (e: Event) => e.preventDefault()
  * The glass on the window's two ends: the slides' pictures, and a canvas over each end that
  * draws them bent. `draw` is called with where the slides are, in the frame they are written.
  * `again` asks for a draw when nothing has moved: a picture inside a slide has arrived, or the
- * browser has handed back a context it took.
+ * browser has handed back a context it took. In a `vertical` carousel the two ends are the top
+ * and the bottom, and what is said of a slide's width below is said of its height.
  */
-function createBend(frame: HTMLElement, viewport: HTMLElement, canvases: HTMLCanvasElement[], tuned: () => typeof CAROUSEL.bend, again: () => void) {
+function createBend(frame: HTMLElement, viewport: HTMLElement, canvases: HTMLCanvasElement[], tuned: () => typeof CAROUSEL.bend, again: () => void, vertical: boolean) {
   const sheet = document.createElement('canvas')
   const pen = sheet.getContext('2d')
   if (!pen) return null
@@ -491,12 +555,14 @@ function createBend(frame: HTMLElement, viewport: HTMLElement, canvases: HTMLCan
     const box = viewport.getBoundingClientRect()
     const outer = frame.getBoundingClientRect()
     const slide = slides[0]
-    if (!box.width || !slide?.w) return false
+    // The window along the way the slides go and across it, and a slide's length along that way.
+    const [along, across, length] = vertical ? [box.height, box.width, slide?.h] : [box.width, box.height, slide?.w]
+    if (!along || !length) return false
     if (stale && !picture(items)) return false
     // How deep the glass is: as deep as the bend asks, but never over the slide in the middle.
     const { push, reach, swell, swellReach, bow, depth: reaches, split } = tuned()
-    const full = Math.max(1, reach * reaches * slide.w)
-    const room = Math.max(0, Math.floor((box.width - slide.w) / 2))
+    const full = Math.max(1, reach * reaches * length)
+    const room = Math.max(0, Math.floor((along - length) / 2))
     const now = Math.min(Math.round(full), room)
     if (now < 8) return false
     // The bend ends before the glass does: over the rest (MEET) the glass fades into the slides
@@ -505,7 +571,7 @@ function createBend(frame: HTMLElement, viewport: HTMLElement, canvases: HTMLCan
     const by = bent / full
     // A slide is at most `swell` taller at the edge: that much room above and below the window.
     // (And never less than a blur over the glass spreads.)
-    const pad = Math.max(16, Math.ceil((box.height * swell) / 2) + 2)
+    const pad = Math.max(16, Math.ceil((across * swell) / 2) + 2)
     if (now !== depth || pad !== room2 || !ready) {
       depth = now
       room2 = pad
@@ -517,8 +583,9 @@ function createBend(frame: HTMLElement, viewport: HTMLElement, canvases: HTMLCan
       const { canvas, gl, made } = side
       if (!made) return
       const { at } = made
-      const w = Math.round(now * ratio)
-      const h = Math.round((box.height + pad * 2) * ratio)
+      const deep = Math.round(now * ratio)
+      const wide = Math.round((across + pad * 2) * ratio)
+      const [w, h] = vertical ? [wide, deep] : [deep, wide]
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w
         canvas.height = h
@@ -526,26 +593,28 @@ function createBend(frame: HTMLElement, viewport: HTMLElement, canvases: HTMLCan
         canvas.style.height = `${h / ratio}px`
       }
       gl.viewport(0, 0, w, h)
-      const x = n === 0 ? 0 : box.width - now
-      canvas.style.left = `${box.left - outer.left + x}px`
-      canvas.style.top = `${box.top - outer.top - pad}px`
+      const x = n === 0 ? 0 : along - now
+      const [left, top] = vertical ? [-pad, x] : [x, -pad]
+      canvas.style.left = `${box.left - outer.left + left}px`
+      canvas.style.top = `${box.top - outer.top + top}px`
       if (side.version !== version) {
         side.version = version
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet)
         gl.generateMipmap(gl.TEXTURE_2D)
       }
-      gl.uniform2f(at.uOrigin, x, -pad)
-      gl.uniform2f(at.uWindow, box.width, box.height)
+      gl.uniform2f(at.uOrigin, left, top)
+      gl.uniform2f(at.uWindow, along, across)
+      gl.uniform1f(at.uTurn, vertical ? 1 : 0)
       gl.uniform2f(at.uAtlas, sheet.width, sheet.height)
       gl.uniform2f(at.uCell, cell.w, cell.h)
       gl.uniform1f(at.uRatio, ratio)
       gl.uniform1f(at.uCanvas, h)
       gl.uniform1f(at.uDepth, bent)
       gl.uniform1f(at.uMeet, now)
-      gl.uniform1f(at.uPush, push * slide.w * by)
-      gl.uniform1f(at.uReach, reach * slide.w * by)
+      gl.uniform1f(at.uPush, push * length * by)
+      gl.uniform1f(at.uReach, reach * length * by)
       gl.uniform1f(at.uSwell, swell)
-      gl.uniform1f(at.uSwellReach, swellReach * slide.w * by)
+      gl.uniform1f(at.uSwellReach, swellReach * length * by)
       gl.uniform1f(at.uBow, bow)
       gl.uniform1f(at.uSplit, split)
       gl.uniform1f(at.uCols, cols)
@@ -596,9 +665,10 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
   const bent = !!bend
   // How wide an end is and how blurred at its very edge: the kit's, or what `fade` says in their place.
   const ends = fade && typeof fade === 'object' ? fade : null
-  const edge = ends?.edge || CAROUSEL.edge
+  const { controller, vertical } = useContext(Shared)
+  // (A vertical carousel's ends are a share of its height.)
+  const edge = ends?.edge || (vertical ? CAROUSEL.edge.replace(/cqw/g, 'cqh') : CAROUSEL.edge)
   const blur = typeof ends?.blur === 'number' ? Math.max(0, ends.blur) : CAROUSEL.blur
-  const { controller } = useContext(Shared)
 
   useEffect(() => {
     const viewport = viewportRef.current
@@ -609,7 +679,7 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
     let until = 0
     let live = true
     let down: { x: number; y: number } | null = null
-    const glass = bent && frameRef.current && startRef.current && endRef.current ? createBend(frameRef.current, viewport, [startRef.current, endRef.current], () => tuned.current, () => touch()) : null
+    const glass = bent && frameRef.current && startRef.current && endRef.current ? createBend(frameRef.current, viewport, [startRef.current, endRef.current], () => tuned.current, () => touch(), vertical) : null
 
     const slides = () => Array.from(content.querySelectorAll<HTMLElement>(':scope > [data-glass-carousel-item]'))
 
@@ -622,6 +692,7 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
     // the slide really is; at every other time the shift itself goes to nothing on the same
     // spring. A row that is held keeps its shift, so it never jumps under the finger, and a drag
     // let go keeps UI SDK's own spring. With reduced motion UI SDK does not spring, and nothing glides.
+    // (All of it along the way the slides go: across the page, or down it in a vertical carousel.)
     let shift = 0
     let shiftSpeed = 0
     let gap = 0
@@ -650,7 +721,7 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
       const holding = pressed || viewport.hasAttribute('data-dragging')
       if (viewport.hasAttribute('data-dragging')) dragged = true
       const mode = holding ? 'held' : !free && viewport.style.scrollSnapType === 'none' ? 'spring' : 'rest'
-      const offs = boxes.map((r) => r.left + r.width / 2 - middle)
+      const offs = boxes.map((r) => (vertical ? r.top + r.height / 2 : r.left + r.width / 2) - middle)
       const page = controller.getPage() - 1
       const off = offs[page] ?? 0
       if (mode === 'spring' && (wasMode !== 'spring' || page !== aim)) {
@@ -689,16 +760,18 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
       const items = slides()
       if (!items.length) return
       const box = viewport.getBoundingClientRect()
-      if (!box.width) return
-      const middle = box.left + box.width / 2
-      const between = parseFloat(getComputedStyle(content).columnGap) || 0
+      if (!(vertical ? box.height : box.width)) return
+      const middle = vertical ? box.top + box.height / 2 : box.left + box.width / 2
+      const gaps = getComputedStyle(content)
+      const between = parseFloat(vertical ? gaps.rowGap : gaps.columnGap) || 0
       const boxes = items.map((item) => item.getBoundingClientRect())
       const by = glide(boxes, middle)
       const bent = boxes.map((r): Bent => {
-        const far = Math.min(1, Math.abs((r.left + by + r.width / 2 - middle) / (r.width + between || 1)))
-        return { x: r.left + by, y: r.top, w: r.width, h: r.height, scale: 1 - (1 - CAROUSEL.scale) * far, opacity: 1 - (1 - CAROUSEL.dim) * far }
+        const [from, size] = vertical ? [r.top, r.height] : [r.left, r.width]
+        const far = Math.min(1, Math.abs((from + by + size / 2 - middle) / (size + between || 1)))
+        return { x: vertical ? r.left : r.left + by, y: vertical ? r.top + by : r.top, w: r.width, h: r.height, scale: 1 - (1 - CAROUSEL.scale) * far, opacity: 1 - (1 - CAROUSEL.dim) * far }
       })
-      const slid = by ? `${by.toFixed(2)}px 0` : ''
+      const slid = by ? (vertical ? `0 ${by.toFixed(2)}px` : `${by.toFixed(2)}px 0`) : ''
       items.forEach((item, i) => {
         const face = item.firstElementChild as HTMLElement | null
         if (!face) return
@@ -739,7 +812,7 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
       if (!from || Math.hypot(e.clientX - from.x, e.clientY - from.y) > CAROUSEL.slop) return
       const hit = slides().findIndex((item) => {
         const r = item.getBoundingClientRect()
-        return e.clientX >= r.left + shift && e.clientX <= r.right + shift
+        return vertical ? e.clientY >= r.top + shift && e.clientY <= r.bottom + shift : e.clientX >= r.left + shift && e.clientX <= r.right + shift
       })
       if (hit >= 0 && hit + 1 !== controller.getPage()) controller.setPage(hit + 1)
     }
@@ -819,49 +892,59 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
       written.disconnect()
       glass?.remove()
     }
-  }, [controller, bent])
+  }, [controller, bent, vertical])
 
   // (The blur is inside what the mask fades: the blurred picture fades with the slides, and no edge of it shows.
-  // A blur spreads what it blurs: the frame is taller than the window by the room between it and the controls,
-  // above and below, so the spread is not cut off along the slides' top and bottom. That room takes no pointer.)
+  // A blur spreads what it blurs: the frame is taller than the window, above and below, by the
+  // room written under here, so the spread is not cut off along the slides' top and bottom. That room takes no pointer.)
   // With `bend` the window is cut where the glass begins once the glass has drawn, and the
   // glass's canvases lie over the ends, under the blur: the bent slides go out of focus and fade
   // as the plain ones do. A slide is taller under the glass, so the room above and below is as
   // much as the glass asks (--glass-carousel-pad, written with the glass). With the glass the
   // frame keeps that room whether the ends fade or not: the window then stands in the same place
   // in its frame, and the glass, which is placed against the frame, is where it belongs the
-  // moment `fade` goes on or off.
-  const room = bent ? 'var(--glass-carousel-pad, 1rem)' : '1rem'
+  // moment `fade` goes on or off. (In a vertical carousel that room is at the window's two sides.)
+  const pad = bent ? 'var(--glass-carousel-pad, 1rem)' : '1rem'
+  // Under a blur the room is also as much as the blur at the very edge spreads, two and a half
+  // times its radius: with less, the blurred slide ends in a line where the frame does (on the
+  // docs' vertical demo, 3 levels of 255 with 16 px of room, 1 with 24 and none with 40). The
+  // room is taken out of the frame's margin, so it moves nothing, and the controls lie over it.
+  const room = fade && blur > 0 ? `max(${pad}, ${Math.ceil(blur * 2.5)}px)` : pad
   const roomy = !!fade || bent
   return (
     <div
       ref={frameRef}
       data-glass-carousel-frame=""
-      className={`relative min-w-0 ${roomy ? 'pointer-events-none' : ''}`}
-      style={roomy ? { ...(fade ? { maskImage: fadeOf(edge), WebkitMaskImage: fadeOf(edge) } : null), marginBlock: `calc(${room} * -1)`, paddingBlock: room } : undefined}
+      className={`relative min-w-0 ${vertical ? 'h-full flex-1' : ''} ${roomy ? 'pointer-events-none' : ''}`}
+      style={
+        roomy
+          ? { ...(fade ? { maskImage: fadeOf(edge, vertical), WebkitMaskImage: fadeOf(edge, vertical) } : null), ...(vertical ? { marginInline: `calc(${room} * -1)`, paddingInline: room } : { marginBlock: `calc(${room} * -1)`, paddingBlock: room }) }
+          : undefined
+      }
     >
       <CarouselViewport
         ref={viewportRef}
         data-glass-carousel-window={bent ? '' : undefined}
-        className={`pointer-events-auto relative min-w-0 cursor-grab rounded-[20px] [scrollbar-width:none] data-dragging:cursor-grabbing [&::-webkit-scrollbar]:hidden ${className}`}
+        className={`pointer-events-auto relative min-w-0 cursor-grab rounded-[20px] [scrollbar-width:none] data-dragging:cursor-grabbing [&::-webkit-scrollbar]:hidden ${vertical ? 'h-full' : ''} ${className}`}
         {...rest}
       >
-        <CarouselContent ref={contentRef} className={`flex w-max gap-4 select-none ${ROOM} ${contentClassName}`}>
+        <CarouselContent ref={contentRef} className={`flex gap-4 select-none ${vertical ? `w-full flex-col ${ROOM_UPRIGHT}` : `w-max ${ROOM}`} ${contentClassName}`}>
           {children}
         </CarouselContent>
       </CarouselViewport>
       {bent && <canvas ref={startRef} aria-hidden data-glass-carousel-glass="" className="pointer-events-none absolute" />}
       {bent && <canvas ref={endRef} aria-hidden data-glass-carousel-glass="" className="pointer-events-none absolute" />}
-      {fade && blur > 0 && <Blur side="left" edge={edge} blur={blur} />}
-      {fade && blur > 0 && <Blur side="right" edge={edge} blur={blur} />}
+      {fade && blur > 0 && <Blur side={vertical ? 'top' : 'left'} edge={edge} blur={blur} />}
+      {fade && blur > 0 && <Blur side={vertical ? 'bottom' : 'right'} edge={edge} blur={blur} />}
     </div>
   )
 }
 
 /** One slide. What it shows is its children, held in the one face that shrinks and dims. */
 export function GlassCarouselItem({ children, className = '', ...rest }: GlassCarouselItemProps) {
+  const { vertical } = useContext(Shared)
   return (
-    <CarouselItem data-glass-carousel-item="" className={`min-w-0 shrink-0 grow-0 basis-(--glass-carousel-slide) ${className}`} {...rest}>
+    <CarouselItem data-glass-carousel-item="" className={`${vertical ? 'min-h-0' : 'min-w-0'} shrink-0 grow-0 basis-(--glass-carousel-slide) ${className}`} {...rest}>
       {(state) => (
         <div data-glass-carousel-face="" className="size-full">
           {typeof children === 'function' ? children(state) : children}
@@ -877,22 +960,248 @@ export function GlassCarouselItem({ children, className = '', ...rest }: GlassCa
  * The row under the slides, as wide as the slide in the middle: play, the dots, and previous and next
  * at its end. Where the controls need more than the slide's width (many dots under a narrow slide)
  * the row is as wide as they are, as far out on one side of the slide as on the other.
+ * Beside a vertical carousel the controls are columns at the middle of its height, what is in
+ * one as near the next as in the row: with nothing in it, play over the dots at the slides'
+ * start and up over down at their end. With children it is
+ * one such column, on the side you write it on: before the slides at their start, after them at
+ * their end.
  */
+const COLUMN = 'relative z-[1] flex shrink-0 flex-col items-center justify-center gap-2 self-center [@container(max-height:340px)]:gap-1'
+
 export function GlassCarouselControls({ children, className = '', ...rest }: GlassCarouselControlsProps) {
-  const { rotates } = useContext(Shared)
-  return (
-    <div data-glass-carousel-controls="" className={`mx-auto flex w-fit max-w-full min-w-[var(--glass-carousel-slide)] items-center gap-2 @max-[340px]:min-w-[min(100cqw,calc(var(--glass-carousel-slide)+16px))] @max-[340px]:gap-1 ${className}`} {...rest}>
-      {children ?? (
-        <>
+  const { rotates, vertical } = useContext(Shared)
+  // (A column lies over the slides' frame, which reaches out to its sides for the blur and the glass.)
+  if (vertical && children != null)
+    return (
+      <Arrives vertical data-glass-carousel-controls="" className={`${COLUMN} ${className}`} {...rest}>
+        {children}
+      </Arrives>
+    )
+  if (vertical)
+    return (
+      <>
+        <Arrives vertical data-glass-carousel-controls="" className={`${COLUMN} -order-1 ${className}`} {...rest}>
           {rotates && <GlassCarouselPlay />}
           <GlassCarouselIndicators />
-          <span className="ms-auto flex shrink-0 gap-2 @max-[340px]:gap-1">
-            <GlassCarouselPrevious />
-            <GlassCarouselNext />
-          </span>
-        </>
-      )}
+        </Arrives>
+        <Arrives vertical steps data-glass-carousel-controls="" className={`${COLUMN} ${className}`} {...rest}>
+          <GlassCarouselPrevious />
+          <GlassCarouselNext />
+        </Arrives>
+      </>
+    )
+  // (The row lies over the slides' frame as well, which reaches down past the space between them for the blur.)
+  const row = `relative z-[1] mx-auto flex w-fit max-w-full min-w-[var(--glass-carousel-slide)] items-center gap-2 @max-[340px]:min-w-[min(100cqw,calc(var(--glass-carousel-slide)+16px))] @max-[340px]:gap-1 ${className}`
+  if (children != null)
+    return (
+      <Arrives data-glass-carousel-controls="" className={row} {...rest}>
+        {children}
+      </Arrives>
+    )
+  return (
+    <div data-glass-carousel-controls="" className={row} {...rest}>
+      <Arrives className="flex shrink-0 items-center gap-2 @max-[340px]:gap-1">
+        {rotates && <GlassCarouselPlay />}
+        <GlassCarouselIndicators />
+      </Arrives>
+      <Arrives steps className="relative ms-auto flex shrink-0 gap-2 @max-[340px]:gap-1">
+        <GlassCarouselPrevious />
+        <GlassCarouselNext />
+      </Arrives>
     </div>
+  )
+}
+
+/**
+ * Controls that arrive: the row under a carousel or the column beside a vertical one when you
+ * write what is in it, and in the ones the kit fills, the part that holds play and the dots.
+ * They are not there until they are first seen; then they come up from below (CAROUSEL.arrive),
+ * written on the engine's frame, so the glass is drawn where its host is. Where a play button
+ * stands right before the pill of dots, the two come as one body of glass and the button buds
+ * off the pill's end (its top, in a column) as a layer buds off GlassSearch's field. The bud is
+ * the pill's own glass: while the two arrive the pill holds a stand-in for the button, which its
+ * glass draws as a droplet (GlassCarouselIndicators), and the button waits unseen in its place
+ * (GlassCarouselPlay). When the droplet has come to rest the stand-in goes and the button shows,
+ * on one frame: its glass is then where the droplet was. With reduced motion, or without
+ * WebGL2, the controls only fade in.
+ *
+ * `steps` is the pair the kit fills in, previous and next: they arrive the same way, as one body
+ * that the first of them buds off. Neither is a body that could draw the other, so while they
+ * arrive a glass of their own stands over the second (Twin), with a stand-in for the first.
+ */
+function Arrives({ vertical = false, steps = false, children, ...rest }: { vertical?: boolean; steps?: boolean } & ComponentProps<'div'>) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [stage, setStage] = useState<'merged' | 'apart' | 'done'>('merged')
+  // The body whose glass draws the droplet: the pill of dots, or the steps' own (Twin).
+  const BODY = steps ? '[data-glass-carousel-twin]' : '[role=tablist][data-glass-host]'
+  // Whether a play button stands right before the pill (or the steps are the two they should be): read from the page, whoever wrote them.
+  const [buds, setBuds] = useState(true)
+  const budding = useRef(buds)
+  useLayoutEffect(() => {
+    const before = ref.current?.querySelector('[role=tablist][data-glass-host]')?.previousElementSibling
+    budding.current = steps ? ref.current?.querySelectorAll('[data-glass-carousel-step]').length === 2 : !!before?.hasAttribute('data-glass-carousel-play')
+    setBuds(budding.current)
+  })
+  // (They arrive once, whatever changes about the carousel afterwards.)
+  const over = useRef(false)
+  useEffect(() => {
+    const column = ref.current
+    if (!column || over.current) return
+    let stop: (() => void) | undefined
+    let timer = 0
+    let begun = false
+    const clear = () => {
+      column.style.translate = column.style.opacity = column.style.transition = ''
+    }
+    const done = () => {
+      over.current = true
+      clear()
+      column.removeAttribute('data-glass-carousel-arriving')
+      // The droplet for the button, on this very frame: the stand-in is the glass's droplet no
+      // more, the glass is told before it draws, and the button shows. (Left to the commit that
+      // follows, the two were drawn over each other for a frame.)
+      const pill = column.querySelector<HTMLElement>(BODY)
+      const drop = pill?.querySelector<HTMLElement>(':scope > [data-glass-drop]')
+      // (The steps' glass goes whole: both buttons show in its place.)
+      if (steps && pill) pill.style.visibility = 'hidden'
+      // (Its icon goes with it: the commit that takes the stand-in away comes a frame later, and the button's own icon is there now.)
+      if (drop) drop.style.visibility = 'hidden'
+      drop?.removeAttribute('data-glass-drop')
+      column.removeAttribute('data-glass-carousel-buds')
+      // (The button's glass too: it last drew as it came up, and shows now.)
+      for (const host of column.querySelectorAll('[data-glass-host]')) host.dispatchEvent(new Event('glass-measure'))
+      setStage('done')
+      // Each glass here pictured the page while the other was unseen or on its way. Once they
+      // are both at rest, and those pictures are old enough to be taken again, they are told to:
+      // twice, as the second picture is the one that no longer changes.
+      window.clearTimeout(timer)
+      const tell = (more: number) => {
+        for (const host of column.querySelectorAll('[data-glass-host]')) host.dispatchEvent(new Event('glass-measure'))
+        if (more > 0) timer = window.setTimeout(tell, 240, more - 1)
+      }
+      timer = window.setTimeout(tell, 240, 1)
+    }
+    const begin = () => {
+      if (begun) return
+      begun = true
+      seen.disconnect()
+      const engine = getGlassEngine()
+      if (!engine || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // (Nothing buds: the button is itself from the start, and the controls fade in.)
+        setStage('done')
+        column.style.transition = 'opacity 300ms ease'
+        column.style.opacity = '1'
+        timer = window.setTimeout(done, 320)
+        return
+      }
+      const { rise, spring, part } = CAROUSEL.arrive
+      const bud = budding.current
+      const up: Spring = { x: 1, v: 0 }
+      // The bud is GlassLayer's. These two only follow it, to know when it has come to rest:
+      // the body's end going back, and the droplet coming out a moment after (BUD.wait).
+      const body: Spring = { x: 0, v: 0 }
+      const out: Spring = { x: 0, v: 0 }
+      let parted = !bud
+      let clock = 0
+      let rested = 0
+      const write = () => {
+        column.style.translate = `0 ${(up.x * rise).toFixed(2)}px`
+        column.style.opacity = Math.min(1, Math.max(0, (1 - up.x) / 0.6)).toFixed(3)
+      }
+      write()
+      stop = engine.drive((dt) => {
+        stepSpring(up, 0, spring, dt)
+        write()
+        if (!parted && Math.abs(up.x) < part) {
+          parted = true
+          setStage('apart')
+        }
+        if (parted && bud) {
+          clock += dt
+          stepSpring(body, 1, SPRINGS.budBody, dt)
+          if (clock >= BUD.wait) stepSpring(out, 1, SPRINGS.budOut, dt)
+        }
+        const still = (s: Spring, to: number) => Math.abs(s.x - to) < 0.002 && Math.abs(s.v) < 0.02
+        const all = still(up, 0) && parted && (!bud || (still(body, 1) && still(out, 1)))
+        // (A moment more: the glass began its own bud a frame or two after it was told to.)
+        rested = all ? rested + dt : 0
+        if (rested < 0.1) return true
+        done()
+        return false
+      })
+      // (After the motion, so the glass is measured where this frame has put it.)
+      followGlass(column)
+    }
+    // (Seen: most of the controls themselves are on the screen. Of a carousel taller than a small screen, a share might never be.)
+    const seen = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && begin(), { threshold: 0.6 })
+    seen.observe(column)
+    return () => {
+      seen.disconnect()
+      stop?.()
+      window.clearTimeout(timer)
+      clear()
+    }
+  }, [])
+  // The stand-in is put exactly where the button is (whatever the gap, the pill's border and the
+  // button's size are), and the glass, which reads what it holds when it is measured, is told as
+  // the stand-in comes and goes: in the commit itself, so the droplet is gone from the glass on
+  // the very frame the button shows (told a moment later, the two were drawn over each other once).
+  useLayoutEffect(() => {
+    const column = ref.current
+    const pill = column?.querySelector<HTMLElement>(BODY)
+    const drop = pill?.querySelector<HTMLElement>(':scope > [data-glass-drop]')
+    const marked = column?.querySelectorAll<HTMLElement>('[data-glass-carousel-step]')
+    // (The steps' glass stands over the second of them, and its droplet is the first.)
+    if (steps && column && pill && marked?.length === 2) {
+      const [from, at] = [column.getBoundingClientRect(), marked[1].getBoundingClientRect()]
+      pill.style.left = `${at.left - from.left - column.clientLeft}px`
+      pill.style.top = `${at.top - from.top - column.clientTop}px`
+      pill.style.width = `${at.width}px`
+      pill.style.height = `${at.height}px`
+    }
+    const button = steps ? marked?.[0] : pill?.previousElementSibling
+    if (pill && drop && button) {
+      const [from, at] = [pill.getBoundingClientRect(), button.getBoundingClientRect()]
+      drop.style.left = `${at.left - from.left - pill.clientLeft}px`
+      drop.style.top = `${at.top - from.top - pill.clientTop}px`
+      drop.style.width = `${at.width}px`
+      drop.style.height = `${at.height}px`
+    }
+    pill?.dispatchEvent(new Event('glass-measure'))
+  }, [stage, buds])
+  const budsNow = buds && stage !== 'done'
+  return (
+    <div ref={ref} data-glass-carousel-arriving={stage === 'done' ? undefined : ''} data-glass-carousel-buds={budsNow ? (steps ? 'steps' : 'dots') : undefined} {...rest}>
+      <Arrival.Provider value={budsNow && !steps ? stage : 'none'}>{children}</Arrival.Provider>
+      {budsNow && steps && <Twin vertical={vertical} droplet={stage} />}
+    </div>
+  )
+}
+
+/**
+ * The glass of previous and next while the two arrive (Arrives): the buttons' own glass, held
+ * still, over the second of them, with a stand-in for the first as its droplet. Where it stands
+ * is written by Arrives, from where the buttons are. No glass pictures it: the buttons lie
+ * right under it.
+ */
+function Twin({ vertical, droplet }: { vertical: boolean; droplet: GlassDroplet }) {
+  return (
+    <span
+      aria-hidden
+      data-glass-host=""
+      data-glass-skip=""
+      data-glass-carousel-twin=""
+      className={`pointer-events-none absolute grid place-items-center rounded-full text-neutral-900 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 ${vertical ? '[@container(max-height:420px)]:[&_svg]:size-3.5' : '@max-[420px]:[&_svg]:size-3.5'}`}
+    >
+      {/* The glass layer must be the host's first child. */}
+      <GlassLayer swell={false} droplet={droplet} />
+      {chevron(vertical, true)}
+      <span data-glass-drop={vertical ? 'above' : 'beside'} className="absolute grid place-items-center rounded-full" style={{ scale: 'var(--glass-drop-size, 1)' }}>
+        <span className="grid place-items-center" style={rides()}>
+          {chevron(vertical, false)}
+        </span>
+      </span>
+    </span>
   )
 }
 
@@ -906,12 +1215,31 @@ const PILL =
  * swell, and a dot pressed in it lights the glass around it. The dots take the glass's own tone.
  */
 export function GlassCarouselIndicators({ className = '', material = 'clear', tint, count, label = (slide) => `Slide ${slide}`, ...rest }: GlassCarouselIndicatorsProps) {
+  const { vertical } = useContext(Shared)
+  // A pill that stands up is still the glass of the 48 px buttons beside it: the same rim, bend
+  // and shadow. Glass is shaded for its height unless told, so it is told its width (read from
+  // the page: 32 px in a short carousel).
+  const pillRef = useRef<HTMLDivElement>(null)
+  const arrival = useContext(Arrival)
+  const [wide, setWide] = useState(48)
+  useEffect(() => {
+    const el = pillRef.current
+    if (!vertical || !el) return
+    const read = () => setWide(el.offsetWidth || 48)
+    read()
+    const sized = new ResizeObserver(read)
+    sized.observe(el)
+    return () => sized.disconnect()
+  }, [vertical])
+  // (In a vertical carousel the pill stands up: what was said of its width is said of its height.)
+  const pill = vertical ? 'w-12 flex-col py-3 [@container(max-height:420px)]:w-8 [@container(max-height:420px)]:py-2 [@container(max-height:340px)]:py-1.5' : 'h-12 px-3 @max-[420px]:h-8 @max-[420px]:px-2 @max-[340px]:px-1.5'
+  const dot = vertical ? 'w-12 py-2 [@container(max-height:420px)]:w-8 [@container(max-height:420px)]:py-1.5 [@container(max-height:340px)]:py-1' : 'h-12 px-2 @max-[420px]:h-8 @max-[420px]:px-1.5 @max-[340px]:px-1'
   return (
-    <CarouselIndicatorGroup data-glass-host="" className={`flex h-12 shrink-0 items-center rounded-full px-3 @max-[420px]:h-8 @max-[420px]:px-2 @max-[340px]:px-1.5 ${material === 'clear' ? PILL : ''} ${className}`} {...rest}>
+    <CarouselIndicatorGroup ref={pillRef} data-glass-host="" aria-orientation={vertical ? 'vertical' : undefined} className={`flex shrink-0 items-center rounded-full ${pill} ${material === 'clear' ? PILL : ''} ${className}`} {...rest}>
       {(state) => (
         <>
           {/* The glass layer must be the host's first child. */}
-          <GlassLayer material={material} tint={tint} swell={false} />
+          <GlassLayer material={material} tint={tint} swell={false} droplet={arrival} restHeight={vertical ? wide : undefined} />
           {Array.from({ length: state.pageCount ?? count ?? 0 }, (_, i) => (
             <CarouselIndicator
               key={i}
@@ -919,13 +1247,30 @@ export function GlassCarouselIndicators({ className = '', material = 'clear', ti
               aria-label={label(i + 1)}
               data-glass-carousel-dot=""
               data-glass-item=""
-              className="group/glass-carousel-dot grid h-12 shrink-0 cursor-pointer place-items-center rounded-full px-2 outline-none @max-[420px]:h-8 @max-[420px]:px-1.5 [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-inset @max-[340px]:px-1"
+              className={`group/glass-carousel-dot grid shrink-0 cursor-pointer place-items-center rounded-full outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-inset ${dot}`}
             >
-              <span aria-hidden className="relative block h-2 overflow-hidden rounded-full @max-[420px]:h-1.5 bg-current/35 group-hover/glass-carousel-dot:bg-current/60">
+              <span aria-hidden className={`relative block overflow-hidden rounded-full bg-current/35 group-hover/glass-carousel-dot:bg-current/60 ${vertical ? '' : 'h-2 @max-[420px]:h-1.5'}`}>
                 <span data-glass-carousel-fill="" className="absolute inset-0 rounded-[inherit] bg-current" />
               </span>
             </CarouselIndicator>
           ))}
+          {/* The play button's stand-in while the two arrive, put where the button is (the controls
+              do). The pill's glass draws it as a droplet and says how big and how far out it is. */}
+          {arrival !== 'none' && (
+            <span
+              aria-hidden
+              // (No glass pictures it: the button's own would bend this icon, which lies right behind it.)
+              data-glass-skip=""
+              data-glass-drop={vertical ? 'above' : 'beside'}
+              className={`pointer-events-none absolute grid place-items-center rounded-full ${vertical ? '[@container(max-height:420px)]:[&_svg]:size-3.5' : '@max-[420px]:[&_svg]:size-3.5'}`}
+              style={{ scale: 'var(--glass-drop-size, 1)' }}
+            >
+              <span className="grid place-items-center" style={rides()}>
+                <span data-glass-carousel-bud-play="">{glyph(PLAY, 18)}</span>
+                <span data-glass-carousel-bud-pause="">{glyph(PAUSE, 18)}</span>
+              </span>
+            </span>
+          )}
         </>
       )}
     </CarouselIndicatorGroup>
@@ -934,12 +1279,32 @@ export function GlassCarouselIndicators({ className = '', material = 'clear', ti
 
 /** A control: the kit's GlassButton, `lg`, as a 48 px disc (32 px in a carousel under 420 px wide, where the row would not fit). */
 const DISC = 'size-12! px-0! @max-[420px]:size-8! @max-[420px]:[&_svg]:size-3.5 [-webkit-tap-highlight-color:transparent]'
+/** The same beside a vertical carousel, where it is height the column may be short of: 32 px in a carousel under 420 px tall. */
+const DISC_UPRIGHT = 'size-12! px-0! [@container(max-height:420px)]:size-8! [@container(max-height:420px)]:[&_svg]:size-3.5 [-webkit-tap-highlight-color:transparent]'
 
 const icon = (path: string, size: number) => (
   <svg aria-hidden viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" style={{ width: size, height: size }} className="pointer-events-none">
     <path d={path} />
   </svg>
 )
+
+/** The arrow of a step: to the slide before or the one after, up and down in a vertical carousel. */
+const chevron = (vertical: boolean, after: boolean) =>
+  vertical ? icon(after ? 'm6 9 6 6 6-6' : 'm18 15-6-6-6 6', 18) : <span className="inline-flex rtl:-scale-x-100">{icon(after ? 'm9 18 6-6-6-6' : 'm15 18-6-6 6-6', 18)}</span>
+
+// In a column, glass casts its shadow on the glass under it: the one above is drawn over the one
+// below (left as written, the lower button's glass lay over the upper one's shadow and cut it off).
+const OVER = 'z-[1]'
+
+/**
+ * How an icon comes with its droplet, as GlassSearch's do: `--glass-drop-out` is how far out the
+ * droplet is, written by the glass on the droplet's element (CAROUSEL.arrive.icon).
+ */
+const rides = (): CSSProperties => {
+  const { from, to, scale, blur } = CAROUSEL.arrive.icon
+  const focus = `clamp(0, (var(--glass-drop-out, 1) - ${from}) / ${to - from}, 1)`
+  return { opacity: focus, scale: `calc(${scale} + ${1 - scale} * ${focus})`, filter: `blur(calc((1 - ${focus}) * ${blur}px))` }
+}
 
 // Play and pause are Hugeicons' PlayIcon and PauseIcon (the free set, MIT), drawn here as that set
 // draws them, an outline 1.5 wide on a 24 box, so that the kit needs no icon package.
@@ -956,11 +1321,22 @@ const glyph = (paths: string[], size: number) => (
 
 /** Starts and stops the carousel turning by itself. Its icon changes as every glass button's does (GlassSwap). */
 export function GlassCarouselPlay({ className = '', material, tint, labels = { play: 'Start slide rotation', pause: 'Pause slide rotation' }, ...rest }: GlassCarouselPlayProps) {
+  const { vertical } = useContext(Shared)
+  // (While the controls arrive, the pill of dots draws this button as its own droplet: it waits
+  // unseen where it is, hidden by a rule on the controls and not by a style of its own.)
   return (
     <CarouselPlayToggle
       {...rest}
       render={(props, state) => (
-        <GlassButton {...props} size="lg" pull={false} material={material} tint={tint} aria-label={state.playing ? labels.pause : labels.play} className={`${DISC} ${className}`}>
+        <GlassButton
+          {...props}
+          data-glass-carousel-play=""
+          size="lg"
+          material={material}
+          tint={tint}
+          aria-label={state.playing ? labels.pause : labels.play}
+          className={`${vertical ? `${DISC_UPRIGHT} ${OVER}` : DISC} ${className}`}
+        >
           {state.playing ? glyph(PAUSE, 18) : glyph(PLAY, 18)}
         </GlassButton>
       )}
@@ -968,30 +1344,32 @@ export function GlassCarouselPlay({ className = '', material, tint, labels = { p
   )
 }
 
-/** Shows the slide before. At the first one it stays focusable and does nothing, unless the carousel loops. `children` replaces the icon. */
+/** Shows the slide before (the one above, in a vertical carousel, where its arrow points up). At the first one it stays focusable and does nothing, unless the carousel loops. `children` replaces the icon. */
 export function GlassCarouselPrevious({ children, className = '', material, tint, ...rest }: GlassCarouselStepProps) {
+  const { vertical } = useContext(Shared)
   return (
     <CarouselPrevious
       aria-label="Previous slide"
       {...rest}
       render={(props) => (
-        <GlassButton {...props} size="lg" pull={false} material={material} tint={tint} className={`${DISC} ${className}`}>
-          {children ?? <span className="inline-flex rtl:-scale-x-100">{icon('m15 18-6-6 6-6', 18)}</span>}
+        <GlassButton {...props} data-glass-carousel-step="" size="lg" material={material} tint={tint} className={`${vertical ? `${DISC_UPRIGHT} ${OVER}` : DISC} ${className}`}>
+          {children ?? chevron(vertical, false)}
         </GlassButton>
       )}
     />
   )
 }
 
-/** Shows the slide after. At the last one it stays focusable and does nothing, unless the carousel loops. `children` replaces the icon. */
+/** Shows the slide after (the one below, in a vertical carousel, where its arrow points down). At the last one it stays focusable and does nothing, unless the carousel loops. `children` replaces the icon. */
 export function GlassCarouselNext({ children, className = '', material, tint, ...rest }: GlassCarouselStepProps) {
+  const { vertical } = useContext(Shared)
   return (
     <CarouselNext
       aria-label="Next slide"
       {...rest}
       render={(props) => (
-        <GlassButton {...props} size="lg" pull={false} material={material} tint={tint} className={`${DISC} ${className}`}>
-          {children ?? <span className="inline-flex rtl:-scale-x-100">{icon('m9 18 6-6-6-6', 18)}</span>}
+        <GlassButton {...props} data-glass-carousel-step="" size="lg" material={material} tint={tint} className={`${vertical ? DISC_UPRIGHT : DISC} ${className}`}>
+          {children ?? chevron(vertical, true)}
         </GlassButton>
       )}
     />

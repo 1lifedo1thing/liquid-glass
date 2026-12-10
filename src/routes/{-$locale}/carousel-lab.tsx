@@ -267,7 +267,7 @@ function CarouselLab() {
       <div className="min-w-0">
         <section className="flex min-h-[34rem] items-center justify-center overflow-hidden rounded-xl bg-stage py-16">
           <div ref={stage} className="w-full">
-            <GlassCarousel aria-label={t.title} interval={5000} defaultPage={3} slideSize={`min(72cqw, ${size}px)`}>
+            <GlassCarousel aria-label={t.title} interval={3000} defaultPage={3} slideSize={`min(72cqw, ${size}px)`}>
               <GlassCarouselSlides bend={values} fade={fade && (ends ?? true)}>
                 {FACES.map((face, i) => (
                   <GlassCarouselItem key={i} aria-label={t.slides[i]}>

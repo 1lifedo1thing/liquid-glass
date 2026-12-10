@@ -379,7 +379,7 @@ function SweepLab({ mode }: { mode: For }) {
               </GlassActionButton>
             ) : (
               // Room for the thumb's shadow, as on the landing page: the page leans in around this box.
-              <div data-sweep-keep="" className="-mx-20 -mt-8 -mb-28 box-content w-full max-w-sm rounded-[80px] px-20 pt-8 pb-28">
+              <div data-sweep-keep="" className="-mx-20 -mt-12 -mb-28 box-content w-full max-w-sm rounded-[80px] px-20 pt-12 pb-28">
                 <GlassSlideToConfirm size="xl" pendingLabel={t.first.turning} successLabel={t.first.turning} onConfirm={turn}>
                   {t.first.slide}
                 </GlassSlideToConfirm>

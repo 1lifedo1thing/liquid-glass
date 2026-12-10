@@ -141,12 +141,15 @@ function DocsPanel({ locale }: { locale: Locale }) {
           </NavigationMenuLink>
         </li>
       </ul>
-      <NavigationMenuLink asChild>
-        <a href={`${SITE_ORIGIN}/llms.txt`} className={`${item} items-center justify-between gap-3 border-t border-border px-3 pt-3 pb-2.5`}>
-          <span className="font-mono text-caption text-foreground">llms.txt</span>
-          <span className="text-ui text-muted-foreground">{t.nav.llms}</span>
-        </a>
-      </NavigationMenuLink>
+      {/* The line is the wrapper's, not the link's: on the rounded link it bent at both ends. */}
+      <div className="border-t border-border pt-1">
+        <NavigationMenuLink asChild>
+          <a href={`${SITE_ORIGIN}/llms.txt`} className={`${item} items-center justify-between gap-3 px-3 py-2.5`}>
+            <span className="font-mono text-caption text-foreground">llms.txt</span>
+            <span className="text-ui text-muted-foreground">{t.nav.llms}</span>
+          </a>
+        </NavigationMenuLink>
+      </div>
     </div>
   )
 }
