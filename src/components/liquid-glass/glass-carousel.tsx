@@ -15,7 +15,7 @@
 //     <GlassCarouselControls />
 //   </GlassCarousel>
 //
-// A slide is as wide as `slideSize` says (`min(72cqw, 296px)` unless you say: `cqw` is a share
+// A slide is as wide as `slideSize` says (`min(72cqw, 308px)` unless you say: `cqw` is a share
 // of the carousel's own width), and what it shows is its children's business: a card, a picture.
 // GlassCarouselControls with nothing in it is the row described above; write its children
 // yourself (GlassCarouselPlay, GlassCarouselIndicators, GlassCarouselPrevious, GlassCarouselNext)
@@ -116,7 +116,7 @@ export const CAROUSEL = {
    * colours, as a share of the push (red is pushed that much more, blue that much less; 0: not at
    * all). Tuned in /carousel-lab.
    */
-  bend: { push: 2, reach: 2, swell: 0.175, swellReach: 0.89, bow: 0.31, depth: 5.4, split: 2 },
+  bend: { push: 2, reach: 2, swell: 0.175, swellReach: 0.89, bow: 0.31, depth: 6.95, split: 2 },
   /** How long the slides go on being read after the last time they were seen to move (ms): a spring's slow end falls within it. */
   watch: 240,
   /**
@@ -133,7 +133,7 @@ export const CAROUSEL = {
 export type GlassCarouselProps = {
   children?: ReactNode
   className?: string
-  /** A slide's width, as a CSS length (default `min(72cqw, 296px)`; `cqw` is a share of the carousel's width). */
+  /** A slide's width, as a CSS length (default `min(72cqw, 308px)`; `cqw` is a share of the carousel's width). */
   slideSize?: string
 } & Omit<ComponentProps<typeof Carousel>, 'children' | 'className' | 'render' | 'align' | 'slidesPerPage' | 'orientation'>
 
@@ -225,7 +225,7 @@ const CAROUSEL_CSS = `
 /** The side room that puts a slide in the middle of the carousel; the controls line up with that slide's edges. */
 const ROOM = 'px-[calc((100cqw-var(--glass-carousel-slide))/2)]'
 
-export function GlassCarousel({ children, className = '', slideSize = 'min(72cqw, 296px)', controller, style, ...rest }: GlassCarouselProps) {
+export function GlassCarousel({ children, className = '', slideSize = 'min(72cqw, 308px)', controller, style, ...rest }: GlassCarouselProps) {
   // (A controller of its own unless you bring one: a tap on a neighbour goes through it.)
   const [own] = useState(createCarouselController)
   const shared = { controller: controller ?? own, rotates: rest.interval !== undefined || rest.playing !== undefined || !!rest.defaultPlaying }

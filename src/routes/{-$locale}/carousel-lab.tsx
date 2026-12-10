@@ -130,7 +130,7 @@ const COPY = {
 }
 
 // The slide's width in the example on the docs page (glass-carousel-basic.tsx).
-const SIZE = 296
+const SIZE = 308
 
 // Bumped when the set of values changes, so stale saved ones do not override the kit's.
 const STORE = 'glass-carousel-bend-2'

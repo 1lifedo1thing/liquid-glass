@@ -4748,7 +4748,7 @@ export default function Demo() {
   return (
     // The row runs from one side of the stage to the other (`data-bleed`: the site's stages drop their side padding for it).
     <div data-bleed className="flex w-full items-center justify-center py-6">
-      <GlassCarousel aria-label="New in the shop" interval={5000} defaultPage={2} slideSize="min(72cqw, 296px)">
+      <GlassCarousel aria-label="New in the shop" interval={5000} defaultPage={2} slideSize="min(72cqw, 308px)">
         <GlassCarouselSlides bend>
           {SLIDES.map((slide, i) => (
             <GlassCarouselItem key={i}>
@@ -4806,7 +4806,7 @@ import { GlassCarousel, GlassCarouselControls, GlassCarouselItem, GlassCarouselS
 </GlassCarousel>
 ```
 
-A slide is as wide as `slideSize` says, `min(72cqw, 296px)` unless you say: `cqw` is a share of the carousel's own width, so it sizes to where you put it and not to the screen. What a slide shows is yours: a picture, a card. The slide in the middle is the only one you can reach into; a tap on a neighbour brings it to the middle. The page is counted from 1 (`page`, `defaultPage`, `onPageChange`), as in UI SDK.
+A slide is as wide as `slideSize` says, `min(72cqw, 308px)` unless you say: `cqw` is a share of the carousel's own width, so it sizes to where you put it and not to the screen. What a slide shows is yours: a picture, a card. The slide in the middle is the only one you can reach into; a tap on a neighbour brings it to the middle. The page is counted from 1 (`page`, `defaultPage`, `onPageChange`), as in UI SDK.
 
 `GlassCarouselControls` with nothing in it is the row under the slides, as wide as the slide in the middle: the dots, then previous and next at its end, and a play button at its start when the carousel has an `interval`. Where they need more room than the slide is wide (many dots under a narrow slide), the row is as wide as they are, the same way out on both sides. The buttons are the kit's own Button, `lg`, as 48 px discs (32 px in a carousel narrower than 420 px, where the row would not fit): clear glass unless you colour them (`material="tinted"` and a `bg-*` class). To leave some out or to order them yourself, write its children: `GlassCarouselPlay`, `GlassCarouselIndicators`, `GlassCarouselPrevious`, `GlassCarouselNext`.
 
@@ -4821,7 +4821,7 @@ With `bend` on `GlassCarouselSlides` the ends are thick glass as well, as in the
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `aria-label` | `string` | — | Names the carousel for screen readers. Required unless something labels it. |
-| `slideSize` | `string` | `'min(72cqw, 296px)'` | A slide's width, as a CSS length. `cqw` is a share of the carousel's width. |
+| `slideSize` | `string` | `'min(72cqw, 308px)'` | A slide's width, as a CSS length. `cqw` is a share of the carousel's width. |
 | `page / defaultPage / onPageChange` | `number` | `1` | The current slide, from 1, as on UI SDK's Carousel, with the reason for each change. `onPageChangeComplete` runs once the slides have come to rest. |
 | `interval` | `number` | — | Milliseconds a slide is shown while the carousel turns by itself. Adds the play button to the controls. |
 | `playing / defaultPlaying / onPlayingChange` | `boolean` | `false` | Whether it turns by itself. It does not start by itself under reduced motion; the pointer over it, keyboard focus in it, a hidden tab and being out of view hold it. |

@@ -72,7 +72,7 @@ export default function Demo() {
   return (
     // The row runs from one side of the stage to the other (`data-bleed`: the site's stages drop their side padding for it).
     <div data-bleed className="flex w-full items-center justify-center py-6">
-      <GlassCarousel aria-label="New in the shop" interval={5000} defaultPage={2} slideSize="min(72cqw, 296px)">
+      <GlassCarousel aria-label="New in the shop" interval={5000} defaultPage={2} slideSize="min(72cqw, 308px)">
         <GlassCarouselSlides bend>
           {SLIDES.map((slide, i) => (
             <GlassCarouselItem key={i}>
