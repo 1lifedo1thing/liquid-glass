@@ -4806,9 +4806,9 @@ import { GlassCarousel, GlassCarouselControls, GlassCarouselItem, GlassCarouselS
 </GlassCarousel>
 ```
 
-A slide is as wide as `slideSize` says, `min(80cqw, 340px)` unless you say: `cqw` is a share of the carousel's own width, so it sizes to where you put it and not to the screen. What a slide shows is yours: a picture, a card. The slide in the middle is the only one you can reach into; a tap on a neighbour brings it to the middle. The page is counted from 1 (`page`, `defaultPage`, `onPageChange`), as in UI SDK.
+A slide is as wide as `slideSize` says, `min(72cqw, 296px)` unless you say: `cqw` is a share of the carousel's own width, so it sizes to where you put it and not to the screen. What a slide shows is yours: a picture, a card. The slide in the middle is the only one you can reach into; a tap on a neighbour brings it to the middle. The page is counted from 1 (`page`, `defaultPage`, `onPageChange`), as in UI SDK.
 
-`GlassCarouselControls` with nothing in it is the row under the slides, as wide as the slide in the middle: the dots, then previous and next at its end, and a play button at its start when the carousel has an `interval`. The buttons are the kit's own Button, `lg`, as 48 px discs (32 px in a carousel narrower than 420 px, where the row would not fit): clear glass unless you colour them (`material="tinted"` and a `bg-*` class). To leave some out or to order them yourself, write its children: `GlassCarouselPlay`, `GlassCarouselIndicators`, `GlassCarouselPrevious`, `GlassCarouselNext`.
+`GlassCarouselControls` with nothing in it is the row under the slides, as wide as the slide in the middle: the dots, then previous and next at its end, and a play button at its start when the carousel has an `interval`. Where they need more room than the slide is wide (many dots under a narrow slide), the row is as wide as they are, the same way out on both sides. The buttons are the kit's own Button, `lg`, as 48 px discs (32 px in a carousel narrower than 420 px, where the row would not fit): clear glass unless you colour them (`material="tinted"` and a `bg-*` class). To leave some out or to order them yourself, write its children: `GlassCarouselPlay`, `GlassCarouselIndicators`, `GlassCarouselPrevious`, `GlassCarouselNext`.
 
 The look and its numbers are those of Arc UI's Carousel (MIT), read from its source (`CAROUSEL`): a slide one step from the middle is at 0.9 of its size and half as bright, written from where the slides are on the screen, every frame they move, so nothing lags the finger. The dots are those of Chánh Đại's Apple Carousel (MIT), brought to this row's 48 px: a pill of the same glass as the buttons holds them, the current one is a bar three dots wide whose width changes over 400 ms, and while the carousel turns by itself a fill runs along the bar from its start over the slide's time, and waits while the pointer is over the carousel. A carousel that stands still shows the bar full.
 
@@ -4821,7 +4821,7 @@ With `bend` on `GlassCarouselSlides` the ends are thick glass as well, as in the
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `aria-label` | `string` | — | Names the carousel for screen readers. Required unless something labels it. |
-| `slideSize` | `string` | `'min(80cqw, 340px)'` | A slide's width, as a CSS length. `cqw` is a share of the carousel's width. |
+| `slideSize` | `string` | `'min(72cqw, 296px)'` | A slide's width, as a CSS length. `cqw` is a share of the carousel's width. |
 | `page / defaultPage / onPageChange` | `number` | `1` | The current slide, from 1, as on UI SDK's Carousel, with the reason for each change. `onPageChangeComplete` runs once the slides have come to rest. |
 | `interval` | `number` | — | Milliseconds a slide is shown while the carousel turns by itself. Adds the play button to the controls. |
 | `playing / defaultPlaying / onPlayingChange` | `boolean` | `false` | Whether it turns by itself. It does not start by itself under reduced motion; the pointer over it, keyboard focus in it, a hidden tab and being out of view hold it. |

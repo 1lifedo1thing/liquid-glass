@@ -15,7 +15,7 @@
 //     <GlassCarouselControls />
 //   </GlassCarousel>
 //
-// A slide is as wide as `slideSize` says (`min(80cqw, 340px)` unless you say: `cqw` is a share
+// A slide is as wide as `slideSize` says (`min(72cqw, 296px)` unless you say: `cqw` is a share
 // of the carousel's own width), and what it shows is its children's business: a card, a picture.
 // GlassCarouselControls with nothing in it is the row described above; write its children
 // yourself (GlassCarouselPlay, GlassCarouselIndicators, GlassCarouselPrevious, GlassCarouselNext)
@@ -133,7 +133,7 @@ export const CAROUSEL = {
 export type GlassCarouselProps = {
   children?: ReactNode
   className?: string
-  /** A slide's width, as a CSS length (default `min(80cqw, 340px)`; `cqw` is a share of the carousel's width). */
+  /** A slide's width, as a CSS length (default `min(72cqw, 296px)`; `cqw` is a share of the carousel's width). */
   slideSize?: string
 } & Omit<ComponentProps<typeof Carousel>, 'children' | 'className' | 'render' | 'align' | 'slidesPerPage' | 'orientation'>
 
@@ -225,7 +225,7 @@ const CAROUSEL_CSS = `
 /** The side room that puts a slide in the middle of the carousel; the controls line up with that slide's edges. */
 const ROOM = 'px-[calc((100cqw-var(--glass-carousel-slide))/2)]'
 
-export function GlassCarousel({ children, className = '', slideSize = 'min(80cqw, 340px)', controller, style, ...rest }: GlassCarouselProps) {
+export function GlassCarousel({ children, className = '', slideSize = 'min(72cqw, 296px)', controller, style, ...rest }: GlassCarouselProps) {
   // (A controller of its own unless you bring one: a tap on a neighbour goes through it.)
   const [own] = useState(createCarouselController)
   const shared = { controller: controller ?? own, rotates: rest.interval !== undefined || rest.playing !== undefined || !!rest.defaultPlaying }
@@ -873,11 +873,15 @@ export function GlassCarouselItem({ children, className = '', ...rest }: GlassCa
 
 // ── Controls ────────────────────────────────────────────────────────────────
 
-/** The row under the slides, as wide as the slide in the middle: play, the dots, and previous and next at its end. */
+/**
+ * The row under the slides, as wide as the slide in the middle: play, the dots, and previous and next
+ * at its end. Where the controls need more than the slide's width (many dots under a narrow slide)
+ * the row is as wide as they are, as far out on one side of the slide as on the other.
+ */
 export function GlassCarouselControls({ children, className = '', ...rest }: GlassCarouselControlsProps) {
   const { rotates } = useContext(Shared)
   return (
-    <div data-glass-carousel-controls="" className={`flex min-w-0 items-center gap-2 ${ROOM} @max-[340px]:gap-1 @max-[340px]:px-[max(0px,calc((100cqw-var(--glass-carousel-slide))/2-8px))] ${className}`} {...rest}>
+    <div data-glass-carousel-controls="" className={`mx-auto flex w-fit max-w-full min-w-[var(--glass-carousel-slide)] items-center gap-2 @max-[340px]:min-w-[min(100cqw,calc(var(--glass-carousel-slide)+16px))] @max-[340px]:gap-1 ${className}`} {...rest}>
       {children ?? (
         <>
           {rotates && <GlassCarouselPlay />}
