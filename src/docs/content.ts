@@ -3443,6 +3443,20 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '3.4.2',
+    date: '2026-12-11',
+    title: t('The name in the header is drawn with the hand of the logo.', 'Header\'daki ad logodaki elle çiziliyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'The name in the header is drawn with the hand of the OneMoreThink logo, where the logo has it: "Liquid Glass" stands where "more think" does, and under it, small and grey, the version and the word Beta.',
+          'Header\'daki ad, OneMoreThink logosundaki elle, logodaki yerinde çiziliyor: "more think" yerine "Liquid Glass" yazıyor; altında da küçük ve gri, sürüm ve Beta sözü.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.4.1',
     date: '2026-12-11',
     title: t('Glass reads the page behind it less often while the pointer moves.', 'İmleç hareket ederken cam arkasındaki sayfayı daha seyrek okuyor.'),
