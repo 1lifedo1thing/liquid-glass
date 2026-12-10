@@ -175,6 +175,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'carousel',
+    title: 'GlassCarousel',
+    description: 'Browse: a row of slides with the current one in the middle and its neighbours at the sides, smaller and dimmer; dragged, flicked or stepped through with round glass buttons, over a pill of dots whose current one is a bar that fills while it rotates (GlassButton included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-carousel.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
     name: 'sweep',
     title: 'sweepPage',
     description: 'Turn: a page that turns behind a wave of colour that bends and blurs it as it crosses the screen, from the side you choose and in your colours, while the page leans in towards where the wave will come from and is struck as it leaves (the page\'s gather and the wave\'s two files included). No packages.',
@@ -3102,6 +3109,124 @@ page?.end()`,
     ],
   },
   {
+    slug: 'carousel',
+    group: 'components',
+    title: t('Carousel', 'Carousel'),
+    name: 'GlassCarousel',
+    description: t(
+      'A row of slides you browse by dragging, flicking or stepping through. The current slide sits in the middle and its neighbours wait at the sides, smaller and dimmer; under them a pill of dots whose current one is a bar, and round buttons of glass.',
+      'Sürükleyerek, savurarak ya da adım adım gezilen bir slayt sırası. Geçerli slayt ortada durur, komşuları daha küçük ve daha soluk olarak yanlarda bekler; altlarında, geçerli olanı bir çubuk olan bir nokta hapı ve yuvarlak cam butonlar.',
+    ),
+    verb: t('Browse', 'Gez'),
+    signature: t('Drag a row of slides: the next one grows into the middle.', 'Bir slayt sırasını sürükle: sıradaki büyüyerek ortaya gelir.'),
+    hero: 'glass-carousel-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A short set of peers (products, case studies, photos) where the neighbours in view hint that there is more.', 'Görünen komşuların devamı olduğunu sezdirdiği kısa bir denkler kümesi (ürünler, vaka çalışmaları, fotoğraflar).'),
+          t('A gallery browsed by drag, flick, trackpad swipe or the arrow keys.', 'Sürükleyerek, savurarak, izleme dörtgeninde kaydırarak ya da ok tuşlarıyla gezilen bir galeri.'),
+          t('Highlights that rotate by themselves, with a pause button in sight (`interval`).', 'Kendi kendine dönen öne çıkanlar, görünür bir duraklatma butonuyla (`interval`).'),
+        ],
+        avoid: [
+          t('Things people must see: what is on the fourth slide is seen by few. Show them all, in a grid or a list.', 'İnsanların görmesi gereken şeyler: dördüncü slayttakini pek az kişi görür. Hepsini bir ızgarada ya da listede göster.'),
+          t('Steps that follow each other (a form, an onboarding): a carousel has no order to finish.', 'Birbirini izleyen adımlar (bir form, bir karşılama akışı): carousel\'de bitirilecek bir sıra yoktur.'),
+          t('A long set: every slide stays mounted. Keep it to a handful.', 'Uzun bir küme: her slayt sayfada kalır. Bir avuçla yetin.'),
+        ],
+      },
+      { type: 'install', item: 'carousel' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (native scrolling and snapping, the drag and its pull past an end, the arrow keys, Home and End, the loop, rotation and what pauses it, the roles and the announcements) comes from UI SDK\'s Carousel, so Carousel needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (yerel kaydırma ve yerine oturma, sürükleme ve uçtan öteye çekme, ok tuşları, Home ve End, döngü, kendi kendine dönme ve onu duraklatanlar, roller ve duyurular) UI SDK\'nın Carousel\'inden gelir; bu yüzden Carousel `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCarousel, GlassCarouselControls, GlassCarouselItem, GlassCarouselSlides } from '@/components/liquid-glass/glass-carousel'
+
+<GlassCarousel aria-label="Harbour suites" interval={5000}>
+  <GlassCarouselSlides>
+    <GlassCarouselItem><img src="/suite-1.jpg" alt="Sea view suite" className="rounded-[20px]" /></GlassCarouselItem>
+    <GlassCarouselItem><img src="/suite-2.jpg" alt="Garden suite" className="rounded-[20px]" /></GlassCarouselItem>
+    <GlassCarouselItem><img src="/suite-3.jpg" alt="Loft suite" className="rounded-[20px]" /></GlassCarouselItem>
+  </GlassCarouselSlides>
+  <GlassCarouselControls />
+</GlassCarousel>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'A slide is as wide as `slideSize` says, `min(80cqw, 340px)` unless you say: `cqw` is a share of the carousel\'s own width, so it sizes to where you put it and not to the screen. What a slide shows is yours: a picture, a card. The slide in the middle is the only one you can reach into; a tap on a neighbour brings it to the middle. The page is counted from 1 (`page`, `defaultPage`, `onPageChange`), as in UI SDK.',
+          'Bir slayt `slideSize` ne diyorsa o genişliktedir; sen söylemezsen `min(80cqw, 340px)`: `cqw` carousel\'in kendi genişliğinin bir payıdır, yani ekrana değil konduğu yere göre boyutlanır. Slaytın ne gösterdiği senindir: bir resim, bir kart. İçine ulaşılabilen tek slayt ortadakidir; bir komşuya dokunmak onu ortaya getirir. Sayfa UI SDK\'daki gibi 1\'den sayılır (`page`, `defaultPage`, `onPageChange`).',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          '`GlassCarouselControls` with nothing in it is the row under the slides, as wide as the slide in the middle: the dots, then previous and next at its end, and a play button at its start when the carousel has an `interval`. The buttons are the kit\'s own Button, `lg`, as 48 px discs (32 px in a carousel narrower than 420 px, where the row would not fit): clear glass unless you colour them (`material="tinted"` and a `bg-*` class). To leave some out or to order them yourself, write its children: `GlassCarouselPlay`, `GlassCarouselIndicators`, `GlassCarouselPrevious`, `GlassCarouselNext`.',
+          'İçi boş bir `GlassCarouselControls`, slaytların altındaki, ortadaki slayt kadar geniş satırdır: noktalar, sonunda önceki ve sonraki, carousel\'in bir `interval`\'ı varsa başında bir oynat butonu. Butonlar kitin kendi Button\'ıdır, `lg` boyunda, 48 px\'lik diskler olarak (satırın sığmayacağı, 420 px\'ten dar bir carousel\'de 32 px): sen renklendirmedikçe saydam cam (`material="tinted"` ve bir `bg-*` sınıfı). Bazılarını çıkarmak ya da sırayı kendin kurmak için çocuklarını yaz: `GlassCarouselPlay`, `GlassCarouselIndicators`, `GlassCarouselPrevious`, `GlassCarouselNext`.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'The look and its numbers are those of Arc UI\'s Carousel (MIT), read from its source (`CAROUSEL`): a slide one step from the middle is at 0.9 of its size and half as bright, written from where the slides are on the screen, every frame they move, so nothing lags the finger. The dots are those of Chánh Đại\'s Apple Carousel (MIT), brought to this row\'s 48 px: a pill of the same glass as the buttons holds them, the current one is a bar three dots wide whose width changes over 400 ms, and while the carousel turns by itself a fill runs along the bar from its start over the slide\'s time, and waits while the pointer is over the carousel. A carousel that stands still shows the bar full.',
+          'Görünüm ve sayıları, kaynağından okunan Arc UI Carousel\'inindir (MIT) (`CAROUSEL`): ortadan bir adım uzaktaki slayt boyutunun 0,9\'unda ve yarı parlaklıktadır; bu, slaytların ekrandaki yerinden, hareket ettikleri her karede yazılır, yani hiçbir şey parmağın gerisinde kalmaz. Noktalar Chánh Đại\'nin Apple Carousel\'inindir (MIT), bu satırın 48 px\'ine getirilmiş hâliyle: onları butonlarla aynı camdan bir hap tutar, geçerli olan üç nokta genişliğinde bir çubuktur ve genişliği 400 ms\'de değişir; carousel kendi kendine dönerken çubuğun içinde, slaytın süresi boyunca başından sonuna bir dolgu ilerler ve imleç carousel\'in üstündeyken bekler. Duran bir carousel çubuğu dolu gösterir.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'At the window\'s two ends the slides are not cut off: they go out of focus and fade away. That is a progressive blur after Skiper UI\'s, in four layers of `backdrop-filter`, each in its own band and twice as blurred as the one inside it (12 px at the very edge), under a mask that fades the window itself, so it works over any page colour. The blur is there from Tailwind\'s `sm` up: on a phone a backdrop blur over a row that moves stutters, and the ends only fade. `fade={false}` on `GlassCarouselSlides` turns both off.',
+          'Pencerenin iki ucunda slaytlar kesilmez: bulanıklaşır ve söner. Bu, Skiper UI\'ınkinden uyarlanan bir progressive blur: her biri kendi bandında duran ve içindekinin iki katı bulanık olan dört `backdrop-filter` katmanı (en kenarda 12 px), pencerenin kendisini söndüren bir maskenin altında; bu yüzden her sayfa renginde çalışır. Blur, Tailwind\'in `sm` genişliğinden itibaren vardır: telefonda hareket eden bir sıranın üstündeki arka plan blur\'u takılır, uçlar yalnızca söner. `GlassCarouselSlides` üstünde `fade={false}` ikisini de kapatır.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'With `bend` on `GlassCarouselSlides` the ends are thick glass as well, as in the example above: what is under an edge is pushed towards the middle, more along the slides\' middle line than at their top and bottom, and its colours part, like through the rim of a lens. The law of that bend (a push and a swell that fall off exponentially from each edge) is that of HorizonX\'s Glass Edge Slider, read off its running preview; the numbers are the kit\'s own (`CAROUSEL.bend`). The slides stay DOM: each is pictured once, a small WebGL2 canvas over each end draws the pictures bent in the frame the slides move, and the bend is exactly nothing at the glass\'s inner end, where it meets the page. The blur and the fade lie over the glass, so the bent slides go out of focus and fade as the plain ones do; `fade={false}` leaves the glass alone. Without WebGL2 the ends only blur and fade. A slide is pictured again when it is resized, when its text changes or when the theme does; what changes inside it otherwise (a hover state, a video) does not show under the glass.',
+          '`GlassCarouselSlides` üzerindeki `bend` ile uçlar, yukarıdaki örnekte olduğu gibi, ayrıca kalın cam olur: bir kenarın altındaki şey ortaya doğru itilir, slaytların orta çizgisinde üstlerinden ve altlarından daha çok, ve bir merceğin kenarından bakılıyormuş gibi renkleri ayrışır. Bu kırılmanın kuralı (her kenardan üstel olarak azalan bir itme ve bir şişme), çalışan önizlemesinden okunan HorizonX Glass Edge Slider\'ınkidir; sayılar kitin kendisinindir (`CAROUSEL.bend`). Slaytlar DOM olarak kalır: her birinin bir kez resmi alınır, her ucun üstündeki küçük bir WebGL2 tuvali bu resimleri slaytların hareket ettiği karede kırarak çizer ve kırılma camın iç ucunda, sayfayla buluştuğu yerde tam olarak sıfırdır. Bulanıklık ve sönme camın üstünde durur; kırılan slaytlar da düz olanlar gibi bulanıklaşıp söner. `fade={false}` camı tek başına bırakır. WebGL2 yoksa uçlar yalnızca bulanıklaşıp söner. Bir slaydın resmi, boyutu, metni ya da tema değiştiğinde yeniden alınır; içinde başka türlü değişenler (bir hover durumu, bir video) camın altında görünmez.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'aria-label', type: 'string', description: t('Names the carousel for screen readers. Required unless something labels it.', 'Carousel\'i ekran okuyucular için adlandırır. Başka bir şey etiketlemiyorsa zorunlu.') },
+          { name: 'slideSize', type: 'string', default: "'min(80cqw, 340px)'", description: t('A slide\'s width, as a CSS length. `cqw` is a share of the carousel\'s width.', 'Bir slaytın genişliği, CSS uzunluğu olarak. `cqw` carousel\'in genişliğinin bir payıdır.') },
+          { name: 'page / defaultPage / onPageChange', type: 'number', default: '1', description: t('The current slide, from 1, as on UI SDK\'s Carousel, with the reason for each change. `onPageChangeComplete` runs once the slides have come to rest.', 'Geçerli slayt, 1\'den başlayarak; UI SDK\'nın Carousel\'indeki gibi, her değişikliğin nedeniyle. `onPageChangeComplete` slaytlar durduğunda çalışır.') },
+          { name: 'interval', type: 'number', description: t('Milliseconds a slide is shown while the carousel turns by itself. Adds the play button to the controls.', 'Carousel kendi kendine dönerken bir slaytın gösterildiği süre, milisaniye. Kontrollere oynat butonunu ekler.') },
+          { name: 'playing / defaultPlaying / onPlayingChange', type: 'boolean', default: 'false', description: t('Whether it turns by itself. It does not start by itself under reduced motion; the pointer over it, keyboard focus in it, a hidden tab and being out of view hold it.', 'Kendi kendine dönüp dönmediği. Hareketi azalt açıkken kendiliğinden başlamaz; üstündeki imleç, içindeki klavye odağı, gizli sekme ve görüş dışında olmak onu bekletir.') },
+          { name: 'loop', type: 'boolean', default: 'false', description: t('The slides go round: next on the last one comes to the first.', 'Slaytlar döner durur: son slayttan sonra ilki gelir.') },
+          { name: 'skipSnaps / dragFree / drag', type: 'boolean', description: t('As on UI SDK\'s Carousel: a fast swipe may pass slides, a drag may coast to where it stops, and whether swipes move the slides at all.', 'UI SDK\'nın Carousel\'indeki gibi: hızlı bir kaydırma slaytları atlayabilir, bir sürükleme durduğu yere kadar süzülebilir, kaydırmalar slaytları hiç oynatmayabilir.') },
+          { name: 'controller', type: 'CarouselController', description: t('UI SDK\'s controller (`createCarouselController`, exported here too), to page or play it from elsewhere.', 'UI SDK\'nın controller\'ı (`createCarouselController`, buradan da dışa aktarılır): onu başka yerden çevirmek ya da oynatmak için.') },
+          { name: 'GlassCarouselSlides bend', type: 'boolean | Partial<typeof CAROUSEL.bend>', default: 'false', description: t('Thick glass on the window\'s two ends, under the blur and the fade: a slide that passes under it is pushed towards the middle and its colours part. An object changes some of the glass\'s numbers: `push`, `reach`, `swell`, `swellReach`, `bow`, `depth`, and `split`, which parts the colours.', 'Pencerenin iki ucunda, bulanıklığın ve sönmenin altında kalın cam: altından geçen slayt ortaya doğru itilir ve renkleri ayrışır. Bir nesne camın bazı sayılarını değiştirir: `push`, `reach`, `swell`, `swellReach`, `bow`, `depth` ve renkleri ayrıştıran `split`.') },
+          { name: 'GlassCarouselSlides fade', type: 'boolean', default: 'true', description: t('The slides go out of focus and fade away at the window\'s two ends. `false` cuts them off there.', 'Slaytlar pencerenin iki ucunda bulanıklaşıp söner. `false` onları orada keser.') },
+          { name: 'GlassCarouselSlides className / contentClassName', type: 'string', description: t('Classes for the window onto the slides (`rounded-[20px]` by default) and for the row in it (`gap-4`).', 'Slaytlara açılan pencerenin (varsayılan `rounded-[20px]`) ve içindeki sıranın (`gap-4`) sınıfları.') },
+          { name: 'GlassCarouselItem children', type: 'ReactNode | (state) => ReactNode', description: t('What the slide shows, or a function of its state: `index`, `active`, `inView`.', 'Slaytın gösterdiği şey ya da durumunun bir fonksiyonu: `index`, `active`, `inView`.') },
+          { name: 'GlassCarouselControls children', type: 'ReactNode', description: t('The controls, when you write them yourself. Left out: play (with an `interval`), the dots, previous and next.', 'Kontroller, kendin yazarsan. Verilmezse: oynat (`interval` varsa), noktalar, önceki ve sonraki.') },
+          { name: 'GlassCarouselIndicators count / label', type: 'number / (slide) => string', description: t('`count`: how many slides, for the server\'s first paint. `label`: names a slide\'s dot (default "Slide 1").', '`count`: sunucudaki ilk çizim için slayt sayısı. `label`: bir slaytın noktasını adlandırır (varsayılan "Slide 1").') },
+          { name: 'GlassCarouselPrevious / Next / Play / Indicators material, tint', type: "'clear' | 'tinted', number", default: "'clear'", description: t('The glass of a button, or of the pill of dots, as on Button. `aria-label` names previous and next; `labels` names play and pause.', 'Bir butonun ya da nokta hapının camı, Button\'daki gibi. Önceki ve sonrakini `aria-label`, oynat ve duraklatı `labels` adlandırır.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('It is UI SDK\'s carousel: a region with `aria-roledescription="carousel"`, slides labelled "1 of 5", and the dots a tablist with one tab stop. A change of slide is announced politely, and not while it turns by itself.', 'UI SDK\'nın carousel\'idir: `aria-roledescription="carousel"` taşıyan bir bölge, "1 of 5" diye etiketlenen slaytlar ve tek sekme durağı olan bir tablist olarak noktalar. Slayt değişimi kibarca duyurulur; kendi kendine dönerken duyurulmaz.'),
+          t('Left and Right move a slide, Home and End go to the ends; on the dots the arrows move between them.', 'Sol ve Sağ bir slayt ilerletir, Home ve End uçlara gider; noktaların üstünde oklar aralarında gezdirir.'),
+          t('Slides out of the middle are `inert`: their links take no focus. Previous and next stay focusable at the ends (`aria-disabled`), so focus is not dropped.', 'Ortada olmayan slaytlar `inert`\'tir: bağlantıları odak almaz. Önceki ve sonraki uçlarda odaklanabilir kalır (`aria-disabled`); odak düşmez.'),
+          t('Rotation never starts unasked under reduced motion, stops when keyboard focus enters or the user pages, and always has a pause button in sight.', 'Hareketi azalt açıkken dönme kendiliğinden başlamaz; klavye odağı içeri girince ya da kullanıcı slayt değiştirince durur ve her zaman görünür bir duraklatma butonu vardır.'),
+          t('With reduced motion the slides jump to their place and the bar does not fill.', 'Hareketi azalt açıksa slaytlar yerlerine sıçrar ve çubuk dolmaz.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'sweep',
     group: 'components',
     title: t('Sweep', 'Sweep'),
@@ -3306,6 +3431,21 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 export const RELEASES: Release[] = [
+  {
+    version: '3.4.0',
+    date: '2026-12-10',
+    title: t('Carousel: a row of slides with its neighbours in view.', 'Carousel: komşuları görünen bir slayt sırası.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'carousel',
+        text: t(
+          'Carousel is a row of slides you browse by dragging, flicking, a trackpad swipe, the arrow keys or a tap on a neighbour. The current slide sits in the middle and its neighbours wait at the sides, smaller and dimmer the further they are. Under them a pill of dots whose current one is a bar, and round glass buttons, the kit\'s own Button, for previous and next; with an `interval` there is a play button too, and the bar fills as each slide\'s time runs. At the two ends the slides go out of focus and fade away, under a progressive blur. The look is that of Arc UI\'s Carousel and the dots are those of Chánh Đại\'s Apple Carousel (both MIT); the behaviour is UI SDK\'s Carousel.',
+          'Carousel; sürükleyerek, savurarak, izleme dörtgeninde kaydırarak, ok tuşlarıyla ya da bir komşuya dokunarak gezilen bir slayt sırası. Geçerli slayt ortada durur; komşuları yanlarda, uzaklaştıkça daha küçük ve daha soluk bekler. Altlarında, geçerli olanı bir çubuk olan bir nokta hapı ve önceki ile sonraki için yuvarlak cam butonlar, kitin kendi Button\'ı; bir `interval` verilirse bir oynat butonu da gelir ve çubuk her slaytın süresi boyunca dolar. İki uçta slaytlar bir progressive blur\'un altında bulanıklaşıp söner. Görünüm Arc UI Carousel\'inin, noktalar Chánh Đại\'nin Apple Carousel\'inindir (ikisi de MIT); davranış UI SDK\'nın Carousel\'inden gelir.',
+        ),
+      },
+    ],
+  },
   {
     version: '3.2.12',
     date: '2026-12-10',

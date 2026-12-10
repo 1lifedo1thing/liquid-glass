@@ -4669,6 +4669,182 @@ The motion was measured frame by frame on Arc UI's Date reel and rebuilt on the 
 
 Source: https://liquidglass.onemorethink.dev/docs/date-reel
 
+# GlassCarousel
+
+> A row of slides you browse by dragging, flicking or stepping through. The current slide sits in the middle and its neighbours wait at the sides, smaller and dimmer; under them a pill of dots whose current one is a bar, and round buttons of glass.
+
+```tsx
+import type { ReactNode } from 'react'
+
+import { GlassCarousel, GlassCarouselControls, GlassCarouselIndicators, GlassCarouselItem, GlassCarouselPlay, GlassCarouselSlides } from '@/components/liquid-glass/glass-carousel'
+
+/** Words in the page's language (its `lang`), chosen by CSS so the first paint is already right. */
+const Say = ({ en, tr }: { en: string; tr: string }) => (
+  <>
+    <span className="[&:lang(tr)]:hidden">{en}</span>
+    <span className="hidden [&:lang(tr)]:inline">{tr}</span>
+  </>
+)
+
+// What each slide shows: a still life in flat colour, drawn with plain boxes and circles.
+const lamp = (
+  <div className="relative size-full bg-[#E7DFD3]">
+    <span className="absolute inset-x-0 bottom-0 h-[22%] bg-[#3B2A20]" />
+    <span className="absolute bottom-[22%] left-1/2 h-[4%] w-[24%] -translate-x-1/2 rounded-t-full bg-white" />
+    <span className="absolute bottom-[26%] left-1/2 h-[24%] w-[5%] -translate-x-1/2 bg-white" />
+    <span className="absolute bottom-[48%] left-1/2 h-[24%] w-[48%] -translate-x-1/2 rounded-t-full bg-[#FFF1CF]" />
+  </div>
+)
+const carafe = (
+  <div className="relative size-full bg-[#CFE0E4]">
+    <span className="absolute inset-x-0 bottom-0 h-[20%] bg-[#F4F1EA]" />
+    <span className="absolute bottom-[20%] left-[32%] h-[44%] w-[26%] rounded-t-[36%] rounded-b-[14%] bg-[#8FB7C2]" />
+    <span className="absolute bottom-[62%] left-[40%] h-[14%] w-[10%] rounded-t-md bg-[#8FB7C2]" />
+    <span className="absolute bottom-[20%] left-[32%] h-[26%] w-[26%] rounded-b-[14%] bg-[#5E96A6]" />
+    <span className="absolute bottom-[20%] left-[64%] h-[16%] w-[13%] rounded-b-[24%] bg-[#8FB7C2]" />
+  </div>
+)
+const dusk = (
+  <div className="relative size-full bg-[#F2B8A0]">
+    <span className="absolute top-[24%] left-1/2 aspect-square w-[36%] -translate-x-1/2 rounded-full bg-[#FFE9C7]" />
+    <span className="absolute inset-x-0 bottom-0 h-[42%] bg-[#2E4A6B]" />
+    <span className="absolute bottom-[32%] left-1/2 h-[2.5%] w-[30%] -translate-x-1/2 rounded-full bg-[#FFE9C7]" />
+    <span className="absolute bottom-[24%] left-1/2 h-[2.5%] w-[20%] -translate-x-1/2 rounded-full bg-[#FFE9C7]" />
+    <span className="absolute bottom-[16%] left-1/2 h-[2.5%] w-[10%] -translate-x-1/2 rounded-full bg-[#FFE9C7]" />
+  </div>
+)
+const bowls = (
+  <div className="relative size-full bg-[#DAD5C8]">
+    <span className="absolute inset-x-0 bottom-0 h-[24%] bg-[#8A6F56]" />
+    <span className="absolute bottom-[24%] left-1/2 h-[16%] w-[52%] -translate-x-1/2 rounded-b-full bg-[#F6F3EC]" />
+    <span className="absolute bottom-[41%] left-1/2 h-[14%] w-[44%] -translate-x-1/2 rounded-b-full bg-[#C7714F]" />
+    <span className="absolute bottom-[56%] left-1/2 h-[12%] w-[36%] -translate-x-1/2 rounded-b-full bg-[#2F4F46]" />
+  </div>
+)
+const throwBlanket = (
+  <div className="relative size-full bg-[#EDE6DA]">
+    <span className="absolute inset-x-0 bottom-0 h-[20%] bg-[#C9BBA6]" />
+    <span className="absolute bottom-[20%] left-[20%] h-[15%] w-[60%] rounded-2xl bg-[#B7C4A8]" />
+    <span className="absolute bottom-[36%] left-[23%] h-[15%] w-[54%] rounded-2xl bg-[#E2A46F]" />
+    <span className="absolute bottom-[52%] left-[26%] h-[15%] w-[48%] rounded-2xl bg-[#F7F2E8]" />
+  </div>
+)
+
+const SLIDES: { scene: ReactNode; name: ReactNode; detail: ReactNode; price: string }[] = [
+  { scene: bowls, name: <Say en="Stoneware bowls" tr="Seramik kâseler" />, detail: <Say en="Set of three, glazed by hand" tr="Üçlü takım, elde sırlanmış" />, price: '$84' },
+  { scene: lamp, name: <Say en="Dome table lamp" tr="Kubbe masa lambası" />, detail: <Say en="Opal glass shade, dimmable" tr="Opal cam başlık, kısılabilir" />, price: '$310' },
+  { scene: throwBlanket, name: <Say en="Wool throws" tr="Yün battaniyeler" />, detail: <Say en="Three colours, 130 × 180 cm" tr="Üç renk, 130 × 180 cm" />, price: '$120' },
+  { scene: carafe, name: <Say en="Glass carafe" tr="Cam sürahi" />, detail: <Say en="With a cup, holds one litre" tr="Bardağıyla, bir litre alır" />, price: '$58' },
+  { scene: dusk, name: <Say en="Sea at dusk" tr="Alacakaranlıkta deniz" />, detail: <Say en="Print on cotton paper, 50 × 50 cm" tr="Pamuklu kâğıda baskı, 50 × 50 cm" />, price: '$140' },
+]
+
+// Drag the row, flick it, swipe on a trackpad, use the arrow keys, or tap a neighbour: the slide
+// in the middle is whole and its neighbours wait at the sides, smaller and dimmer, going out of
+// focus towards the ends. Under it, in the kit's glass: a play button and a pill of dots whose
+// current one is a bar. Press play and the bar fills as each slide's time runs; the pointer over
+// the carousel holds it. The controls are written out here to leave previous and next out: an
+// empty GlassCarouselControls brings them too.
+export default function Demo() {
+  return (
+    <div className="flex w-full max-w-xl items-center justify-center py-6">
+      <GlassCarousel aria-label="New in the shop" interval={5000} defaultPage={2} slideSize="min(72cqw, 256px)">
+        <GlassCarouselSlides bend>
+          {SLIDES.map((slide, i) => (
+            <GlassCarouselItem key={i}>
+              <article className="grid gap-3">
+                <div className="aspect-square overflow-hidden rounded-[20px]">{slide.scene}</div>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-px px-1">
+                  <h4 className="truncate text-[13px] leading-[1.1] font-medium text-neutral-900 dark:text-white">{slide.name}</h4>
+                  <span className="row-span-2 text-[13px] leading-[1.4] text-neutral-900 tabular-nums dark:text-white">{slide.price}</span>
+                  <p className="truncate text-xs leading-[1.4] text-neutral-500 dark:text-neutral-400">{slide.detail}</p>
+                </div>
+              </article>
+            </GlassCarouselItem>
+          ))}
+        </GlassCarouselSlides>
+        <GlassCarouselControls className="justify-center">
+          <GlassCarouselPlay />
+          <GlassCarouselIndicators />
+        </GlassCarouselControls>
+      </GlassCarousel>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A short set of peers (products, case studies, photos) where the neighbours in view hint that there is more.
+- A gallery browsed by drag, flick, trackpad swipe or the arrow keys.
+- Highlights that rotate by themselves, with a pause button in sight (`interval`).
+
+**Not for**
+
+- Things people must see: what is on the fourth slide is seen by few. Show them all, in a grid or a list.
+- Steps that follow each other (a form, an onboarding): a carousel has no order to finish.
+- A long set: every slide stays mounted. Keep it to a handful.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/carousel.json
+```
+
+> The behaviour (native scrolling and snapping, the drag and its pull past an end, the arrow keys, Home and End, the loop, rotation and what pauses it, the roles and the announcements) comes from UI SDK's Carousel, so Carousel needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassCarousel, GlassCarouselControls, GlassCarouselItem, GlassCarouselSlides } from '@/components/liquid-glass/glass-carousel'
+
+<GlassCarousel aria-label="Harbour suites" interval={5000}>
+  <GlassCarouselSlides>
+    <GlassCarouselItem><img src="/suite-1.jpg" alt="Sea view suite" className="rounded-[20px]" /></GlassCarouselItem>
+    <GlassCarouselItem><img src="/suite-2.jpg" alt="Garden suite" className="rounded-[20px]" /></GlassCarouselItem>
+    <GlassCarouselItem><img src="/suite-3.jpg" alt="Loft suite" className="rounded-[20px]" /></GlassCarouselItem>
+  </GlassCarouselSlides>
+  <GlassCarouselControls />
+</GlassCarousel>
+```
+
+A slide is as wide as `slideSize` says, `min(80cqw, 340px)` unless you say: `cqw` is a share of the carousel's own width, so it sizes to where you put it and not to the screen. What a slide shows is yours: a picture, a card. The slide in the middle is the only one you can reach into; a tap on a neighbour brings it to the middle. The page is counted from 1 (`page`, `defaultPage`, `onPageChange`), as in UI SDK.
+
+`GlassCarouselControls` with nothing in it is the row under the slides, as wide as the slide in the middle: the dots, then previous and next at its end, and a play button at its start when the carousel has an `interval`. The buttons are the kit's own Button, `lg`, as 48 px discs (32 px in a carousel narrower than 420 px, where the row would not fit): clear glass unless you colour them (`material="tinted"` and a `bg-*` class). To leave some out or to order them yourself, write its children: `GlassCarouselPlay`, `GlassCarouselIndicators`, `GlassCarouselPrevious`, `GlassCarouselNext`.
+
+The look and its numbers are those of Arc UI's Carousel (MIT), read from its source (`CAROUSEL`): a slide one step from the middle is at 0.9 of its size and half as bright, written from where the slides are on the screen, every frame they move, so nothing lags the finger. The dots are those of Chánh Đại's Apple Carousel (MIT), brought to this row's 48 px: a pill of the same glass as the buttons holds them, the current one is a bar three dots wide whose width changes over 400 ms, and while the carousel turns by itself a fill runs along the bar from its start over the slide's time, and waits while the pointer is over the carousel. A carousel that stands still shows the bar full.
+
+At the window's two ends the slides are not cut off: they go out of focus and fade away. That is a progressive blur after Skiper UI's, in four layers of `backdrop-filter`, each in its own band and twice as blurred as the one inside it (12 px at the very edge), under a mask that fades the window itself, so it works over any page colour. The blur is there from Tailwind's `sm` up: on a phone a backdrop blur over a row that moves stutters, and the ends only fade. `fade={false}` on `GlassCarouselSlides` turns both off.
+
+With `bend` on `GlassCarouselSlides` the ends are thick glass as well, as in the example above: what is under an edge is pushed towards the middle, more along the slides' middle line than at their top and bottom, and its colours part, like through the rim of a lens. The law of that bend (a push and a swell that fall off exponentially from each edge) is that of HorizonX's Glass Edge Slider, read off its running preview; the numbers are the kit's own (`CAROUSEL.bend`). The slides stay DOM: each is pictured once, a small WebGL2 canvas over each end draws the pictures bent in the frame the slides move, and the bend is exactly nothing at the glass's inner end, where it meets the page. The blur and the fade lie over the glass, so the bent slides go out of focus and fade as the plain ones do; `fade={false}` leaves the glass alone. Without WebGL2 the ends only blur and fade. A slide is pictured again when it is resized, when its text changes or when the theme does; what changes inside it otherwise (a hover state, a video) does not show under the glass.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `aria-label` | `string` | — | Names the carousel for screen readers. Required unless something labels it. |
+| `slideSize` | `string` | `'min(80cqw, 340px)'` | A slide's width, as a CSS length. `cqw` is a share of the carousel's width. |
+| `page / defaultPage / onPageChange` | `number` | `1` | The current slide, from 1, as on UI SDK's Carousel, with the reason for each change. `onPageChangeComplete` runs once the slides have come to rest. |
+| `interval` | `number` | — | Milliseconds a slide is shown while the carousel turns by itself. Adds the play button to the controls. |
+| `playing / defaultPlaying / onPlayingChange` | `boolean` | `false` | Whether it turns by itself. It does not start by itself under reduced motion; the pointer over it, keyboard focus in it, a hidden tab and being out of view hold it. |
+| `loop` | `boolean` | `false` | The slides go round: next on the last one comes to the first. |
+| `skipSnaps / dragFree / drag` | `boolean` | — | As on UI SDK's Carousel: a fast swipe may pass slides, a drag may coast to where it stops, and whether swipes move the slides at all. |
+| `controller` | `CarouselController` | — | UI SDK's controller (`createCarouselController`, exported here too), to page or play it from elsewhere. |
+| `GlassCarouselSlides bend` | `boolean \| Partial<typeof CAROUSEL.bend>` | `false` | Thick glass on the window's two ends, under the blur and the fade: a slide that passes under it is pushed towards the middle and its colours part. An object changes some of the glass's numbers: `push`, `reach`, `swell`, `swellReach`, `bow`, `depth`, and `split`, which parts the colours. |
+| `GlassCarouselSlides fade` | `boolean` | `true` | The slides go out of focus and fade away at the window's two ends. `false` cuts them off there. |
+| `GlassCarouselSlides className / contentClassName` | `string` | — | Classes for the window onto the slides (`rounded-[20px]` by default) and for the row in it (`gap-4`). |
+| `GlassCarouselItem children` | `ReactNode \| (state) => ReactNode` | — | What the slide shows, or a function of its state: `index`, `active`, `inView`. |
+| `GlassCarouselControls children` | `ReactNode` | — | The controls, when you write them yourself. Left out: play (with an `interval`), the dots, previous and next. |
+| `GlassCarouselIndicators count / label` | `number / (slide) => string` | — | `count`: how many slides, for the server's first paint. `label`: names a slide's dot (default "Slide 1"). |
+| `GlassCarouselPrevious / Next / Play / Indicators material, tint` | `'clear' \| 'tinted', number` | `'clear'` | The glass of a button, or of the pill of dots, as on Button. `aria-label` names previous and next; `labels` names play and pause. |
+
+## Accessibility
+
+- It is UI SDK's carousel: a region with `aria-roledescription="carousel"`, slides labelled "1 of 5", and the dots a tablist with one tab stop. A change of slide is announced politely, and not while it turns by itself.
+- Left and Right move a slide, Home and End go to the ends; on the dots the arrows move between them.
+- Slides out of the middle are `inert`: their links take no focus. Previous and next stay focusable at the ends (`aria-disabled`), so focus is not dropped.
+- Rotation never starts unasked under reduced motion, stops when keyboard focus enters or the user pages, and always has a pause button in sight.
+- With reduced motion the slides jump to their place and the bar does not fill.
+
+Source: https://liquidglass.onemorethink.dev/docs/carousel
+
 # sweepPage
 
 > A page that turns behind a wave of colour: the page leans in towards where the wave will come from while the work runs and is struck further in when it is done, a wave crosses the screen, bending and blurring the page as it passes and leaving its colour on the edges, and the next page is there behind it. You choose where it comes from and what it is coloured with.
