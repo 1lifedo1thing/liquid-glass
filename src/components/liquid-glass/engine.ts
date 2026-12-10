@@ -1823,7 +1823,7 @@ function createEngine(): GlassEngine | null {
     return soft > 0 ? clamp(Math.floor(Math.log2(soft * 0.8) - 0.5), 0, BACK_SKIP.most) : 0
   }
   /** `held`: what of the page's picture its texture holds (refraction.part), null = all of it. */
-  type Painted = { back: Picture; front: Picture; w: number; h: number; skip: number; at: number; held: Part | null }
+  type Painted = { back: Picture; front: Picture; w: number; h: number; skip: number; at: number; held: Part | null; near: number }
   const painted = new Map<GlassView, Painted>()
   // A third, small one for what surrounds a lens (its reflection), and each view's own texture of it:
   // where the picture was taken (the canvas's box then, CSS px) and how far past it it reaches.
@@ -1977,6 +1977,13 @@ function createEngine(): GlassEngine | null {
   gl.activeTexture(gl.TEXTURE0)
   /** The page behind a still lens is read again this often while only the light moves (ms). */
   const REPAINT_EVERY = 120
+  /**
+   * While only the light moves, that is for what the pointer changes on the page (a hover under it,
+   * and the hover it leaves behind): glass the pointer is not near reads nothing new, so it keeps the
+   * picture it has. Near is within this much of the glass's canvas (CSS px), or there this recently
+   * (ms: a hover's way out, once the pointer has gone).
+   */
+  const POINTER_NEAR = { reach: 48, after: 600 }
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
   gl.uniform1i(gl.getUniformLocation(program, 'uBack'), 0)
@@ -2599,8 +2606,11 @@ function createEngine(): GlassEngine | null {
     return (x1 - x0) * (y1 - y0) < SHOWN.most * devW * devH ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null
   }
 
-  /** `kept`: nothing asked for this frame but a picture of the surroundings on its way to the next: the page's picture is kept, whatever its age. */
-  const draw = (v: GlassView, refresh: boolean, repaint: boolean, read?: GlassLens | null, kept = false) => {
+  /**
+   * `kept`: nothing asked for this frame but a picture of the surroundings on its way to the next: the page's picture is kept, whatever its age.
+   * `lightOnly`: only the light moved; the page's picture is kept too while the pointer is not near (POINTER_NEAR).
+   */
+  const draw = (v: GlassView, refresh: boolean, repaint: boolean, read?: GlassLens | null, kept = false, lightOnly = false) => {
     const m = read !== undefined ? read : v.lens(refresh)
     let on = shown.get(v)
     if (!on) shown.set(v, (on = { sent: [], box: '' }))
@@ -2644,12 +2654,14 @@ function createEngine(): GlassEngine | null {
     const part = r?.part ? partOf(v, m, dpr, devW, devH, skip) : null
     if (r) {
       p = painted.get(v)
-      if (!p) painted.set(v, (p = { back: { tex: null, w: 0, h: 0 }, front: { tex: null, w: 0, h: 0 }, w: 0, h: 0, skip: 0, at: 0, held: null }))
+      if (!p) painted.set(v, (p = { back: { tex: null, w: 0, h: 0 }, front: { tex: null, w: 0, h: 0 }, w: 0, h: 0, skip: 0, at: 0, held: null, near: -Infinity }))
       const now = performance.now()
       const sized = p.w === devW && p.h === devH && p.skip === skip
       // (A texture that holds only a part of the picture is painted again once the glass reads past it.)
       const held = holds(p.held, part)
-      fresh = !repaint && sized && held && (kept || now - p.at < REPAINT_EVERY)
+      if (pointer.active && Math.abs(pointer.x - m.screenX) <= m.width / 2 + POINTER_NEAR.reach && Math.abs(pointer.y - m.screenY) <= m.height / 2 + POINTER_NEAR.reach) p.near = now
+      const away = lightOnly && now - p.near > POINTER_NEAR.after
+      fresh = !repaint && sized && held && (kept || away || now - p.at < REPAINT_EVERY)
       if (!fresh) {
         // The page's picture, smaller where the frost never reads it at full size (BACK_SKIP),
         // and fitted to its canvas, so that it covers the glass's canvas exactly as before.
@@ -3087,7 +3099,7 @@ function createEngine(): GlassEngine | null {
       }
       nears.clear()
     }
-    const due: { v: GlassView; refresh: boolean; repaint: boolean; kept: boolean }[] = []
+    const due: { v: GlassView; refresh: boolean; repaint: boolean; kept: boolean; lightOnly: boolean }[] = []
     /** A picture of the surroundings was asked for on this frame (`around`), and other glass waits for the next frame to ask for its own. */
     let walked = false
     let waiting = false
@@ -3131,8 +3143,9 @@ function createEngine(): GlassEngine | null {
         v.dirty = false
         v.repaint = false
         // Only the light moved: the layers are as they were, so they are not painted again.
-        if (melts) due.push({ v, refresh, repaint: moving || refresh || again, kept })
-        else draw(v, refresh, moving || refresh || again, undefined, kept)
+        const lightOnly = !(moving || glowing || refresh || again)
+        if (melts) due.push({ v, refresh, repaint: moving || refresh || again, kept, lightOnly })
+        else draw(v, refresh, moving || refresh || again, undefined, kept, lightOnly)
       }
     }
     if (melting && (due.length || regroup)) {
@@ -3141,7 +3154,7 @@ function createEngine(): GlassEngine | null {
       const { changed, regrouped } = cohere(lensOf)
       // A button whose neighbours moved is drawn again too; one that melts into other glass now (or
       // no longer) paints what lies behind it again, leaving that glass out (or taking it back in).
-      for (const d of due) draw(d.v, d.refresh, d.repaint || regrouped.has(d.v), lensOf.get(d.v), d.kept)
+      for (const d of due) draw(d.v, d.refresh, d.repaint || regrouped.has(d.v), lensOf.get(d.v), d.kept, d.lightOnly && !changed.has(d.v) && !regrouped.has(d.v))
       for (const v of changed) if (v.visible && !due.some((d) => d.v === v)) draw(v, false, regrouped.has(v), lensOf.get(v))
     }
     // A view may have woken the engine during this frame (a popup that has just gone back in

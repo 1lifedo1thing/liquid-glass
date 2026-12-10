@@ -3443,6 +3443,28 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '3.4.1',
+    date: '2026-12-11',
+    title: t('Glass reads the page behind it less often while the pointer moves.', 'İmleç hareket ederken cam arkasındaki sayfayı daha seyrek okuyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'While only the pointer moved, every clear glass on the screen took its picture of the page again every 120 ms, for a hover that could change what lay behind it: with many glasses on a page, moving the mouse over an empty part of it took about a hundred pictures a second. Now only glass the pointer is near (or was near a moment ago) takes one; the rest keep the picture they have, which is the same page. On a page of every component, slowed four times, that is 38% fewer pictures, 19% fewer uploads and a third fewer long frames; the screens compared before and after (at rest, hovered, held, opened) are the same.',
+          'Yalnız imleç hareket ederken ekrandaki her şeffaf cam, arkasındaki bir hover değişebilir diye sayfanın resmini 120 ms\'de bir yeniden alıyordu: çok camlı bir sayfada farenin boş bir yerde gezinmesi saniyede yüz kadar resim demekti. Artık yalnız imlecin yakınındaki (ya da az önce yakınında olan) cam resim alıyor; diğerleri ellerindeki resmi, yani aynı sayfayı tutuyor. Bütün bileşenlerin olduğu, dört kat yavaşlatılmış bir sayfada %38 daha az resim, %19 daha az yükleme ve üçte bir daha az uzun kare; önce ve sonra karşılaştırılan ekranlar (durağan, üzerine gelinmiş, tutulmuş, açılmış) aynı.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'slide-to-confirm',
+        text: t(
+          'A thumb that moves no longer makes the browser lay the page out again on every frame: the track\'s box is read before the frame writes the thumb, not after.',
+          'Hareket eden topuz artık her karede tarayıcıya sayfayı yeniden yerleştirtmiyor: rayın kutusu kare topuzu yazmadan önce okunuyor, sonra değil.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.4.0',
     date: '2026-12-10',
     title: t('Carousel: a row of slides with its neighbours in view.', 'Carousel: komşuları görünen bir slayt sırası.'),
