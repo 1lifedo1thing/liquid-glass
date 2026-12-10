@@ -137,8 +137,10 @@ function Home() {
             <div ref={slide} className="enter mt-12 flex w-full justify-center" style={at(0.75, '12px')}>
               {/* Room for the thumb's shadow: the page leans in around this box, not around the track alone.
                   It reaches as far as the held thumb's glass does (about 80 px to the sides, 110 px below
-                  at this size): smaller, and the leaning page cuts the shadow off where the slide ends. */}
-              <div data-sweep-keep="" className="-mx-20 -mt-8 -mb-28 box-content w-full max-w-sm rounded-[80px] px-20 pt-8 pb-28">
+                  at this size): smaller, and the leaning page cuts the shadow off where the slide ends. Above,
+                  it stops at the line of text: the light of the thumb as it succeeds reaches further, and
+                  fades with the picture of the page, which goes softly over this padding (`roomOf`). */}
+              <div data-sweep-keep="" className="-mx-20 -mt-12 -mb-28 box-content w-full max-w-sm rounded-[80px] px-20 pt-12 pb-28">
                 <GlassSlideToConfirm size="xl" fill={false} pendingLabel={t.hero.opening} successLabel={t.hero.opening} onConfirm={openDocs}>
                   {t.hero.slide}
                 </GlassSlideToConfirm>

@@ -166,8 +166,8 @@ export function Preview({ id, locale, title, tempo = false, className = '' }: { 
       </div>
       {/* The preview stays mounted so the glass keeps its state when you peek at the code. */}
       <TabsContent value="preview" forceMount className="data-[state=inactive]:hidden">
-        {/* A demo marked data-bleed runs from one side of the stage to the other: no padding at the sides. */}
-        <Stage className="min-h-[340px] p-6 sm:p-12 has-[>[data-bleed]]:px-0!">
+        {/* A demo marked data-bleed runs from one side of the stage to the other: no padding at the sides. Marked data-bleed="y" it runs from the top to the bottom instead. */}
+        <Stage className="min-h-[340px] p-6 sm:p-12 has-[>[data-bleed]:not([data-bleed=y])]:px-0! has-[>[data-bleed=y]]:py-0!">
           <Component />
         </Stage>
       </TabsContent>
@@ -326,6 +326,7 @@ const EXAMPLES_SHOWN: Record<string, 'all' | string[]> = {
   'slide-to-confirm': 'all',
   tabs: ['glass-tabs-vertical'],
   button: ['glass-button-props'],
+  carousel: ['glass-carousel-vertical'],
 }
 
 /** Drops each Examples section (or all of it but the demos its page shows): its heading and everything up to the next one. */

@@ -107,7 +107,7 @@ function Tile({ page, locale, index, wide = false, inspector = false }: { page: 
       <div
         ref={stage}
         // (A demo marked data-bleed runs edge to edge in any tile.)
-        className={`flex w-full flex-1 items-center justify-center pt-16 pb-2 sm:pt-24 sm:pb-6 has-[>[data-bleed]]:px-0! ${
+        className={`flex w-full flex-1 items-center justify-center pt-16 pb-2 sm:pt-24 sm:pb-6 has-[>[data-bleed]:not([data-bleed=y])]:px-0! ${
           // A wide tile without notes runs its demo edge to edge (the glass cards' rows of colour).
           wide && !inspector ? 'min-h-[320px] sm:min-h-[460px]' : wide ? 'min-h-[360px] px-5 sm:min-h-[520px] sm:px-6' : 'min-h-[280px] px-5 sm:min-h-[420px] sm:px-6'
         }`}
@@ -170,14 +170,23 @@ function Inspector({ locale }: { locale: Locale }) {
   )
 }
 
-/** Press first and full width, the rest two by two; an odd one out at the end runs full width too. */
+// Tiles that run full width wherever they come: a row of slides needs the room.
+const WIDE = new Set(['carousel'])
+
+/**
+ * Press first and full width, the rest two by two, but for the ones in WIDE, which take a row
+ * each; a tile left without a neighbour moves up beside the last one alone (`grid-flow-dense`),
+ * and an odd one out at the end runs full width too.
+ */
 export function ComponentGrid({ locale }: { locale: Locale }) {
   const [first, ...rest] = CATALOG
+  const narrow = rest.filter((p) => !WIDE.has(p.slug))
+  const odd = narrow.length % 2 === 1 ? narrow[narrow.length - 1] : null
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-flow-dense gap-3 sm:grid-cols-2">
       <Tile page={first} locale={locale} index={0} wide inspector />
       {rest.map((p, i) => (
-        <Tile key={p.slug} page={p} locale={locale} index={i + 1} wide={rest.length % 2 === 1 && i === rest.length - 1} />
+        <Tile key={p.slug} page={p} locale={locale} index={i + 1} wide={WIDE.has(p.slug) || p === odd} />
       ))}
     </div>
   )

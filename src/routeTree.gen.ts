@@ -13,6 +13,7 @@ import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$local
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
 import { Route as Char123LocaleChar125404RouteImport } from './routes/{-$locale}/404'
 import { Route as Char123LocaleChar125CardLabRouteImport } from './routes/{-$locale}/card-lab'
+import { Route as Char123LocaleChar125CarouselLabRouteImport } from './routes/{-$locale}/carousel-lab'
 import { Route as Char123LocaleChar125ChangelogRouteImport } from './routes/{-$locale}/changelog'
 import { Route as Char123LocaleChar125CohesionLabRouteImport } from './routes/{-$locale}/cohesion-lab'
 import { Route as Char123LocaleChar125DialogLabRouteImport } from './routes/{-$locale}/dialog-lab'
@@ -54,6 +55,12 @@ const Char123LocaleChar125CardLabRoute =
   Char123LocaleChar125CardLabRouteImport.update({
     id: '/card-lab',
     path: '/card-lab',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125CarouselLabRoute =
+  Char123LocaleChar125CarouselLabRouteImport.update({
+    id: '/carousel-lab',
+    path: '/carousel-lab',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
 const Char123LocaleChar125ChangelogRoute =
@@ -176,6 +183,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/docs': typeof Char123LocaleChar125DocsRouteRouteWithChildren
   '/{-$locale}/404': typeof Char123LocaleChar125404Route
   '/{-$locale}/card-lab': typeof Char123LocaleChar125CardLabRoute
+  '/{-$locale}/carousel-lab': typeof Char123LocaleChar125CarouselLabRoute
   '/{-$locale}/changelog': typeof Char123LocaleChar125ChangelogRoute
   '/{-$locale}/cohesion-lab': typeof Char123LocaleChar125CohesionLabRoute
   '/{-$locale}/dialog-lab': typeof Char123LocaleChar125DialogLabRoute
@@ -199,6 +207,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/{-$locale}/404': typeof Char123LocaleChar125404Route
   '/{-$locale}/card-lab': typeof Char123LocaleChar125CardLabRoute
+  '/{-$locale}/carousel-lab': typeof Char123LocaleChar125CarouselLabRoute
   '/{-$locale}/changelog': typeof Char123LocaleChar125ChangelogRoute
   '/{-$locale}/cohesion-lab': typeof Char123LocaleChar125CohesionLabRoute
   '/{-$locale}/dialog-lab': typeof Char123LocaleChar125DialogLabRoute
@@ -225,6 +234,7 @@ export interface FileRoutesById {
   '/{-$locale}/docs': typeof Char123LocaleChar125DocsRouteRouteWithChildren
   '/{-$locale}/404': typeof Char123LocaleChar125404Route
   '/{-$locale}/card-lab': typeof Char123LocaleChar125CardLabRoute
+  '/{-$locale}/carousel-lab': typeof Char123LocaleChar125CarouselLabRoute
   '/{-$locale}/changelog': typeof Char123LocaleChar125ChangelogRoute
   '/{-$locale}/cohesion-lab': typeof Char123LocaleChar125CohesionLabRoute
   '/{-$locale}/dialog-lab': typeof Char123LocaleChar125DialogLabRoute
@@ -252,6 +262,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/docs'
     | '/{-$locale}/404'
     | '/{-$locale}/card-lab'
+    | '/{-$locale}/carousel-lab'
     | '/{-$locale}/changelog'
     | '/{-$locale}/cohesion-lab'
     | '/{-$locale}/dialog-lab'
@@ -275,6 +286,7 @@ export interface FileRouteTypes {
   to:
     | '/{-$locale}/404'
     | '/{-$locale}/card-lab'
+    | '/{-$locale}/carousel-lab'
     | '/{-$locale}/changelog'
     | '/{-$locale}/cohesion-lab'
     | '/{-$locale}/dialog-lab'
@@ -300,6 +312,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/docs'
     | '/{-$locale}/404'
     | '/{-$locale}/card-lab'
+    | '/{-$locale}/carousel-lab'
     | '/{-$locale}/changelog'
     | '/{-$locale}/cohesion-lab'
     | '/{-$locale}/dialog-lab'
@@ -353,6 +366,13 @@ declare module '@tanstack/react-router' {
       path: '/card-lab'
       fullPath: '/{-$locale}/card-lab'
       preLoaderRoute: typeof Char123LocaleChar125CardLabRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/carousel-lab': {
+      id: '/{-$locale}/carousel-lab'
+      path: '/carousel-lab'
+      fullPath: '/{-$locale}/carousel-lab'
+      preLoaderRoute: typeof Char123LocaleChar125CarouselLabRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
     '/{-$locale}/changelog': {
@@ -511,6 +531,7 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125DocsRouteRoute: typeof Char123LocaleChar125DocsRouteRouteWithChildren
   Char123LocaleChar125404Route: typeof Char123LocaleChar125404Route
   Char123LocaleChar125CardLabRoute: typeof Char123LocaleChar125CardLabRoute
+  Char123LocaleChar125CarouselLabRoute: typeof Char123LocaleChar125CarouselLabRoute
   Char123LocaleChar125ChangelogRoute: typeof Char123LocaleChar125ChangelogRoute
   Char123LocaleChar125CohesionLabRoute: typeof Char123LocaleChar125CohesionLabRoute
   Char123LocaleChar125DialogLabRoute: typeof Char123LocaleChar125DialogLabRoute
@@ -536,6 +557,7 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
       Char123LocaleChar125DocsRouteRouteWithChildren,
     Char123LocaleChar125404Route: Char123LocaleChar125404Route,
     Char123LocaleChar125CardLabRoute: Char123LocaleChar125CardLabRoute,
+    Char123LocaleChar125CarouselLabRoute: Char123LocaleChar125CarouselLabRoute,
     Char123LocaleChar125ChangelogRoute: Char123LocaleChar125ChangelogRoute,
     Char123LocaleChar125CohesionLabRoute: Char123LocaleChar125CohesionLabRoute,
     Char123LocaleChar125DialogLabRoute: Char123LocaleChar125DialogLabRoute,
