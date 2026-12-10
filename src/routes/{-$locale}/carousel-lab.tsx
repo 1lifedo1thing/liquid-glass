@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import {
   CAROUSEL,
@@ -12,8 +12,9 @@ import {
 } from '@/components/liquid-glass/glass-carousel'
 
 // Development only (a 404 in production): the glass on the two ends of GlassCarousel (`bend`),
-// with and without the blur over it. Nothing in the kit changes here: the sliders reach the
-// carousel through `bend`. "Copy values" gives the numbers as `CAROUSEL.bend` has them in
+// and the blur and the fade over it: off, or as wide and as blurred as the sliders say. Nothing
+// in the kit changes here: the sliders reach the carousel through `bend` and `fade`. "Copy
+// values" gives the numbers as `CAROUSEL.bend`, `CAROUSEL.edge` and `CAROUSEL.blur` have them in
 // glass-carousel.tsx, to paste back as the kit's own.
 export const Route = createFileRoute('/{-$locale}/carousel-lab')({
   beforeLoad: () => {
@@ -40,6 +41,17 @@ const KNOBS: { key: Key; max: number; step: number }[] = [
   { key: 'split', max: 2, step: 0.005 },
 ]
 
+// The ends, as the kit has them (CAROUSEL.edge): a share of the carousel's width that is never
+// over so many px. The lab moves that ceiling, and the share stays: min(the share, this). Read from
+// the kit's own length, so an untouched lab follows the kit when it changes.
+const SHARE = Number(/([\d.]+)cqw/.exec(CAROUSEL.edge)?.[1] ?? 20)
+const CEILING = /([\d.]+)(px|rem)\s*\)\s*$/.exec(CAROUSEL.edge)
+const EDGE = CEILING ? Number(CEILING[1]) * (CEILING[2] === 'rem' ? 16 : 1) : 160
+// (And the least it is, if the kit's length has one: clamp(this, …).)
+const LEAST = /clamp\(\s*([\d.]+)(px|rem)/.exec(CAROUSEL.edge)
+const FLOOR = LEAST ? Number(LEAST[1]) * (LEAST[2] === 'rem' ? 16 : 1) : 0
+const edgeOf = (px: number) => `min(${SHARE}cqw, ${px}px)`
+
 const COPY = {
   en: {
     title: 'Carousel: the glass on the ends',
@@ -50,6 +62,11 @@ const COPY = {
     blur: 'Blur and fade',
     on: 'On',
     off: 'Off',
+    edge: 'Fade width (px)',
+    edgeHint: `How far in an end fades and blurs: min(${SHARE}cqw, this)`,
+    soft: 'Blur at the edge (px)',
+    softHint: 'How blurred a slide is at the very edge. 0: the ends only fade',
+    reads: (glass: number, bend: number, fade: number | null) => `Now: the glass is ${glass} px deep and its bend ends ${bend} px in${fade === null ? '' : `; the fade ends ${fade} px in`}.`,
     size: 'Slide width (px)',
     sizeHint: 'The example’s slideSize: min(72cqw, this)',
     knobs: {
@@ -82,6 +99,11 @@ const COPY = {
     blur: 'Bulanıklık ve sönme',
     on: 'Açık',
     off: 'Kapalı',
+    edge: 'Sönme genişliği (px)',
+    edgeHint: `Bir uç ne kadar içeriye kadar söner ve bulanır: min(${SHARE}cqw, bu)`,
+    soft: 'Kenardaki bulanıklık (px)',
+    softHint: 'Slayt en kenarda ne kadar bulanık. 0: uçlar yalnızca söner',
+    reads: (glass: number, bend: number, fade: number | null) => `Şu an: cam ${glass} px derin, kırılması ${bend} px içeride bitiyor${fade === null ? '' : `; sönme ${fade} px içeride bitiyor`}.`,
     size: 'Slayt genişliği (px)',
     sizeHint: 'Örneğin slideSize değeri: min(72cqw, bu)',
     knobs: {
@@ -108,7 +130,7 @@ const COPY = {
 }
 
 // The slide's width in the example on the docs page (glass-carousel-basic.tsx).
-const SIZE = 208
+const SIZE = 296
 
 // Bumped when the set of values changes, so stale saved ones do not override the kit's.
 const STORE = 'glass-carousel-bend-2'
@@ -154,6 +176,8 @@ function CarouselLab() {
   const t = COPY[locale]
   const [values, setValues] = useState<Values>(DEFAULTS)
   const [fade, setFade] = useState(true)
+  const [edge, setEdge] = useState(EDGE)
+  const [blur, setBlur] = useState<number>(CAROUSEL.blur)
   const [size, setSize] = useState(SIZE)
   const [copied, setCopied] = useState(false)
   const [loaded, setLoaded] = useState(false)
@@ -163,9 +187,11 @@ function CarouselLab() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORE) ?? 'null')
       if (saved) {
-        const { slideSize, ...bend } = saved
+        const { slideSize, edge: savedEdge, blur: savedBlur, ...bend } = saved
         setValues((v) => ({ ...v, ...bend }))
         if (typeof slideSize === 'number') setSize(slideSize)
+        if (typeof savedEdge === 'number') setEdge(savedEdge)
+        if (typeof savedBlur === 'number') setBlur(savedBlur)
       }
     } catch {
       // Nothing saved, or storage is unavailable: the defaults stand.
@@ -176,15 +202,53 @@ function CarouselLab() {
     if (!loaded) return
     try {
       // (Only a tuning that differs from the kit's is kept: untouched, the lab follows the kit when its values change.)
-      if (JSON.stringify(values) === JSON.stringify(DEFAULTS) && size === SIZE) localStorage.removeItem(STORE)
-      else localStorage.setItem(STORE, JSON.stringify({ ...values, slideSize: size }))
+      if (JSON.stringify(values) === JSON.stringify(DEFAULTS) && size === SIZE && edge === EDGE && blur === CAROUSEL.blur) localStorage.removeItem(STORE)
+      else localStorage.setItem(STORE, JSON.stringify({ ...values, slideSize: size, edge, blur }))
     } catch {
       // Storage is unavailable: the values still apply for this visit.
     }
-  }, [values, size, loaded])
+  }, [values, size, edge, blur, loaded])
 
-  // Under the name the values have in glass-carousel.tsx, and the slide's width as the example's `slideSize`.
-  const text = JSON.stringify({ 'CAROUSEL.bend': values, slideSize: `min(72cqw, ${size}px)` }, null, 2)
+  // The ends as the kit has them while the two sliders are untouched (its own length, floor and all), else as the sliders say.
+  const untouched = edge === EDGE && blur === CAROUSEL.blur
+  const ends = untouched ? null : { edge: edgeOf(edge), blur }
+
+  // Where the glass and the fade end on this carousel as it is now, in px from a window's edge:
+  // the glass's own are written on its frame as it draws, the fade's is worked out as CSS does.
+  const stage = useRef<HTMLDivElement>(null)
+  const [reads, setReads] = useState<{ glass: number; bend: number; fade: number } | null>(null)
+  useEffect(() => {
+    const box = stage.current
+    if (!box) return
+    let frame = 0
+    const read = () => {
+      const made = box.querySelector<HTMLElement>('[data-glass-carousel-frame]')
+      const root = box.querySelector<HTMLElement>('[data-glass-carousel]')
+      if (!made || !root) return
+      const share = (root.clientWidth * SHARE) / 100
+      // (No glass drawn, for want of room or of WebGL2: nothing to say of it.)
+      const drawn = made.hasAttribute('data-glass-carousel-bent')
+      const px = (name: string) => (drawn ? Math.round(parseFloat(made.style.getPropertyValue(name)) || 0) : 0)
+      const next = { glass: px('--glass-carousel-meet'), bend: px('--glass-carousel-bend'), fade: Math.round(untouched ? Math.min(Math.max(FLOOR, share), EDGE) : Math.min(share, edge)) }
+      setReads((was) => (was && was.glass === next.glass && was.bend === next.bend && was.fade === next.fade ? was : next))
+    }
+    // (The glass draws in a frame of its own after a resize: read once it has.)
+    const later = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => (frame = requestAnimationFrame(read)))
+    }
+    read()
+    later()
+    const sized = new ResizeObserver(later)
+    sized.observe(box)
+    return () => {
+      cancelAnimationFrame(frame)
+      sized.disconnect()
+    }
+  }, [values, size, edge, blur, fade, untouched])
+
+  // Under the names the values have in glass-carousel.tsx, and the slide's width as the example's `slideSize`.
+  const text = JSON.stringify({ 'CAROUSEL.bend': values, 'CAROUSEL.edge': ends ? ends.edge : CAROUSEL.edge, 'CAROUSEL.blur': blur, slideSize: `min(72cqw, ${size}px)` }, null, 2)
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text)
@@ -201,10 +265,10 @@ function CarouselLab() {
     // (The panel is a column of the page that stays in view, not a box fixed over it: it never lies over the footer.)
     <main className="mx-auto grid min-h-dvh max-w-7xl items-start gap-4 bg-background px-4 pt-24 pb-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="min-w-0">
-        <section className="flex min-h-[34rem] items-center justify-center overflow-hidden rounded-xl bg-stage px-6 py-16">
-          <div className="w-full max-w-2xl">
+        <section className="flex min-h-[34rem] items-center justify-center overflow-hidden rounded-xl bg-stage py-16">
+          <div ref={stage} className="w-full">
             <GlassCarousel aria-label={t.title} interval={5000} defaultPage={3} slideSize={`min(72cqw, ${size}px)`}>
-              <GlassCarouselSlides bend={values} fade={fade}>
+              <GlassCarouselSlides bend={values} fade={fade && (ends ?? true)}>
                 {FACES.map((face, i) => (
                   <GlassCarouselItem key={i} aria-label={t.slides[i]}>
                     <div className="relative aspect-square overflow-hidden rounded-[20px]" style={{ background: face.bg }}>
@@ -243,6 +307,8 @@ function CarouselLab() {
           <button type="button" onClick={() => {
               setValues(DEFAULTS)
               setSize(SIZE)
+              setEdge(EDGE)
+              setBlur(CAROUSEL.blur)
             }} className="press rounded-md px-2 py-1 text-caption text-muted-foreground hover:bg-accent">
             {t.reset}
           </button>
@@ -261,6 +327,9 @@ function CarouselLab() {
             ))}
           </span>
         </div>
+        {fade && <Knob label={t.edge} hint={t.edgeHint} value={edge} max={240} step={2} onChange={setEdge} />}
+        {fade && <Knob label={t.soft} hint={t.softHint} value={blur} max={16} step={0.5} onChange={setBlur} />}
+        {reads && <p className="text-caption text-muted-foreground">{t.reads(reads.glass, reads.bend, fade ? reads.fade : null)}</p>}
         <hr className="border-border" />
         {KNOBS.map((k) => (
           <Knob key={k.key} label={t.knobs[k.key]} hint={t.hints[k.key]} value={values[k.key]} max={k.max} step={k.step} onChange={(n) => setValues((v) => ({ ...v, [k.key]: n }))} />

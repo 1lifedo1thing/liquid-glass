@@ -70,8 +70,9 @@ const SLIDES: { scene: ReactNode; name: ReactNode; detail: ReactNode; price: str
 // empty GlassCarouselControls brings them too.
 export default function Demo() {
   return (
-    <div className="flex w-full max-w-xl items-center justify-center py-6">
-      <GlassCarousel aria-label="New in the shop" interval={5000} defaultPage={2} slideSize="min(72cqw, 208px)">
+    // The row runs from one side of the stage to the other (`data-bleed`: the site's stages drop their side padding for it).
+    <div data-bleed className="flex w-full items-center justify-center py-6">
+      <GlassCarousel aria-label="New in the shop" interval={5000} defaultPage={2} slideSize="min(72cqw, 296px)">
         <GlassCarouselSlides bend>
           {SLIDES.map((slide, i) => (
             <GlassCarouselItem key={i}>

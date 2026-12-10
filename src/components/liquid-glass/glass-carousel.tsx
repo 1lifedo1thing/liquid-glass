@@ -31,14 +31,19 @@
 // start over the time a slide is shown. What moves the slides is not: here that is UI SDK's
 // carousel (native scrolling and snapping, the drag and its rubber band, the keyboard, the loop,
 // rotation and its pauses, ARIA), and this file only reads where the slides are, every frame they
-// move, and writes each one's size and dimness from it (CAROUSEL).
+// move, and writes each one's size and dimness from it (CAROUSEL). One thing more is ours: a
+// slide the row is sent to (a dot, a neighbour, a key, the rotation) is shown arriving on a
+// softer spring than UI SDK's, that of HorizonX's Glass Edge Slider (CAROUSEL.glide; the glide,
+// in GlassCarouselSlides). UI SDK's spring cannot be set, so the row is left to it and the faces
+// are shown behind it by what is left of the way.
 //
 // At the window's two ends the slides go out of focus and fade away instead of being cut off: a
 // progressive blur, after Skiper UI's (Skiper 41, skiper-ui.com, by @gurvinder-singh02), in four
 // layers of `backdrop-filter`, each in its own band and twice as blurred as the one inside it,
 // under a mask that fades the window itself, so it needs no colour of the page behind it. The
 // blur is there from Tailwind's `sm` up: on a phone a backdrop blur over a row that moves
-// stutters, and the ends only fade. `fade={false}` on GlassCarouselSlides cuts the slides off.
+// stutters, and the ends only fade. `fade={false}` on GlassCarouselSlides cuts the slides off;
+// an object in its place says how wide an end is and how blurred at the very edge (`edge`, `blur`).
 //
 // `bend` on GlassCarouselSlides puts thick glass on the two ends as well, under the blur and the
 // fade (or alone, with `fade={false}`): a slide that passes
@@ -50,9 +55,11 @@
 // are drawn: each slide is pictured once (dom-snapshot.ts), a small WebGL2 canvas over each end
 // draws those pictures bent, and the slides themselves are masked out under it. The bend comes
 // to exactly nothing before the glass's inner end, and over the rest the glass fades into the
-// slides themselves, so no line shows where the canvas meets the page. Without WebGL2
-// the ends only blur and fade. What a slide shows is pictured when it is laid out, resized or its content
-// changes: a hover state or a video inside a slide does not show under the glass.
+// slides themselves, so no line shows where the canvas meets the page. Without WebGL2, and
+// while the browser has taken a canvas's context away (it hands it back: the glass is then made
+// and drawn again), the ends only blur and fade. What a slide shows is pictured when it is laid
+// out, resized or its content changes, and again when a picture inside it arrives: a hover state
+// or a video inside a slide does not show under the glass.
 // Needs @ui-sdk/core and @ui-sdk/react. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import {
@@ -91,15 +98,15 @@ export const CAROUSEL = {
   morph: '400ms cubic-bezier(0.645, 0.045, 0.355, 1)',
   /** A press that moves less than this (px) is a tap: on a neighbour, it brings that slide to the middle. */
   slop: 6,
-  /** The ends of the window, where the slides blur and fade: how wide each is, the blur at the very edge (px), and in how many layers it gets there. */
-  edge: 'clamp(3rem, 20cqw, 10rem)',
-  blur: 12,
+  /** The ends of the window, where the slides blur and fade: how wide each is, the blur at the very edge (px), and in how many layers it gets there. (`fade` on GlassCarouselSlides takes the first two in an object; tried out in /carousel-lab.) */
+  edge: 'min(20cqw, 240px)',
+  blur: 16,
   layers: 4,
   /**
    * The glass on the ends (`bend`), in shares of a slide's width. The law is that of HorizonX's
    * Glass Edge Slider; the numbers are ours, set in /carousel-lab on 2026-12-10 (theirs: push
-   * 0.38, reach 0.132, swell 0.31, swellReach 0.157, bow 0.04, and no split): a long, soft push
-   * that bows strongly along the middle line, hardly any swell, and the colours parted wide.
+   * 0.38, reach 0.132, swell 0.31, swellReach 0.157, bow 0.04, and no split): a long, soft push,
+   * a little stronger along the middle line, a lighter swell over a longer way, and the colours parted as wide as the push twice over.
    * How far the edge pushes what is under it towards the middle (`push`) and over what length that
    * falls to 1/e (`reach`); how much taller a slide is at the very edge (`swell`) and that one's
    * length (`swellReach`); how much stronger the push is along the middle line than at the slides'
@@ -109,9 +116,18 @@ export const CAROUSEL = {
    * colours, as a share of the push (red is pushed that much more, blue that much less; 0: not at
    * all). Tuned in /carousel-lab.
    */
-  bend: { push: 2, reach: 2, swell: 0.04, swellReach: 1.915, bow: 4, depth: 4.55, split: 0.89 },
+  bend: { push: 2, reach: 2, swell: 0.175, swellReach: 0.89, bow: 0.31, depth: 5.4, split: 2 },
   /** How long the slides go on being read after the last time they were seen to move (ms): a spring's slow end falls within it. */
   watch: 240,
+  /**
+   * How softly the row comes to a slide it was sent to (a dot, a neighbour tapped, an arrow key,
+   * the rotation): a critically damped spring of this many rad/s, which is the step of HorizonX's
+   * Glass Edge Slider, read off its running preview on 2026-12-10 (the place it hands its shader,
+   * frame by frame over three steps: 5.0 fits it to 0.0004 of a card). UI SDK's own spring to a
+   * slide is 18.5 (a response of 0.34 s) and is not ours to set, so the row is only shown gliding: see GlassCarouselSlides.
+   * A drag let go keeps UI SDK's spring.
+   */
+  glide: 5,
 }
 
 export type GlassCarouselProps = {
@@ -127,8 +143,13 @@ export type GlassCarouselSlidesProps = {
   className?: string
   /** The row of slides inside it (the gap between two: `gap-4` by default). */
   contentClassName?: string
-  /** The slides go out of focus and fade away at the window's two ends (default true). `false` cuts them off. */
-  fade?: boolean
+  /**
+   * The slides go out of focus and fade away at the window's two ends (default true). `false`
+   * cuts them off. An object changes how wide an end is (`edge`, a CSS length: `cqw` is a share
+   * of the carousel's own width) and how blurred a slide is at the very edge (`blur`, px; 0: the
+   * ends only fade).
+   */
+  fade?: boolean | { edge?: string; blur?: number }
   /**
    * Thick glass on the window's two ends, which bends the slides that pass under it; the blur and
    * the fade lie over it (default false). `true` is the kit's glass (`CAROUSEL.bend`); an object
@@ -174,8 +195,8 @@ export type GlassCarouselPlayProps = Disc & {
 /** What the parts under a carousel need of it. */
 const Shared = createContext<{ controller: CarouselController; rotates: boolean }>({ controller: null as unknown as CarouselController, rotates: false })
 
-/** The window fades to nothing over each end. */
-const FADE = `linear-gradient(to right, transparent, black ${CAROUSEL.edge}, black calc(100% - ${CAROUSEL.edge}), transparent)`
+/** The window fades to nothing over each end, `edge` wide. */
+const fadeOf = (edge: string) => `linear-gradient(to right, transparent, black ${edge}, black calc(100% - ${edge}), transparent)`
 
 // The current dot is a bar, and its fill runs along it from its start while the carousel turns by
 // itself, over the time a slide is shown (UI SDK's --carousel-interval on the carousel); it waits
@@ -232,13 +253,13 @@ export function GlassCarousel({ children, className = '', slideSize = 'min(80cqw
  * move and writes each one's size and dimness from that.
  */
 /** One end's blur: every layer shows in its own band, and blurs twice as much as the one inside it. */
-function Blur({ side }: { side: 'left' | 'right' }) {
+function Blur({ side, edge, blur }: { side: 'left' | 'right'; edge: string; blur: number }) {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-y-0 hidden select-none sm:block" style={{ [side]: 0, width: CAROUSEL.edge }}>
+    <div aria-hidden className="pointer-events-none absolute inset-y-0 hidden select-none sm:block" style={{ [side]: 0, width: edge }}>
       {Array.from({ length: CAROUSEL.layers }, (_, i) => {
         const mask = `linear-gradient(to ${side}, transparent ${(i / CAROUSEL.layers) * 100}%, black ${((i + 1) / CAROUSEL.layers) * 100}%)`
-        const blur = `blur(${CAROUSEL.blur / 2 ** (CAROUSEL.layers - 1 - i)}px)`
-        return <div key={i} className="absolute inset-0" style={{ maskImage: mask, WebkitMaskImage: mask, backdropFilter: blur, WebkitBackdropFilter: blur }} />
+        const filter = `blur(${blur / 2 ** (CAROUSEL.layers - 1 - i)}px)`
+        return <div key={i} className="absolute inset-0" style={{ maskImage: mask, WebkitMaskImage: mask, backdropFilter: filter, WebkitBackdropFilter: filter }} />
       })}
     </div>
   )
@@ -304,44 +325,87 @@ o=c;}`
 
 type Bent = { x: number; y: number; w: number; h: number; scale: number; opacity: number }
 
+/** What the shader is handed at every draw, by name: each one's place in the program is looked up once. */
+const BEND_UNIFORMS = ['uOrigin', 'uWindow', 'uAtlas', 'uCell', 'uRatio', 'uCanvas', 'uDepth', 'uMeet', 'uPush', 'uReach', 'uSwell', 'uSwellReach', 'uBow', 'uSplit', 'uCols', 'uCount', 'uBox', 'uLook'] as const
+
+/** One end's program, and the texture the slides' pictures go to, on that end's context. */
+function buildBend(gl: WebGL2RenderingContext) {
+  const program = gl.createProgram()
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, BEND_VERTEX],
+    [gl.FRAGMENT_SHADER, BEND_FRAGMENT],
+  ] as const) {
+    const shader = gl.createShader(type)
+    if (!shader) return null
+    gl.shaderSource(shader, source)
+    gl.compileShader(shader)
+    gl.attachShader(program, shader)
+    // (It goes with the program.)
+    gl.deleteShader(shader)
+  }
+  gl.linkProgram(program)
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    gl.deleteProgram(program)
+    return null
+  }
+  gl.useProgram(program)
+  const buffer = gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+  gl.enableVertexAttribArray(0)
+  gl.bindAttribLocation(program, 0, 'p')
+  gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0)
+  const texture = gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_2D, texture)
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+  const at = {} as Record<(typeof BEND_UNIFORMS)[number], WebGLUniformLocation | null>
+  for (const name of BEND_UNIFORMS) at[name] = gl.getUniformLocation(program, name)
+  return { program, buffer, texture, at }
+}
+
+/** Lets the browser hand back a context it took. (One function: adding it to a canvas again adds nothing.) */
+const handBack = (e: Event) => e.preventDefault()
+
 /**
  * The glass on the window's two ends: the slides' pictures, and a canvas over each end that
  * draws them bent. `draw` is called with where the slides are, in the frame they are written.
+ * `again` asks for a draw when nothing has moved: a picture inside a slide has arrived, or the
+ * browser has handed back a context it took.
  */
-function createBend(frame: HTMLElement, viewport: HTMLElement, canvases: HTMLCanvasElement[], tuned: () => typeof CAROUSEL.bend) {
+function createBend(frame: HTMLElement, viewport: HTMLElement, canvases: HTMLCanvasElement[], tuned: () => typeof CAROUSEL.bend, again: () => void) {
   const sheet = document.createElement('canvas')
   const pen = sheet.getContext('2d')
-  const sides = canvases.map((canvas) => {
-    const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: false })
-    if (!gl) return null
-    const program = gl.createProgram()
-    for (const [type, source] of [
-      [gl.VERTEX_SHADER, BEND_VERTEX],
-      [gl.FRAGMENT_SHADER, BEND_FRAGMENT],
-    ] as const) {
-      const shader = gl.createShader(type)
-      if (!shader) return null
-      gl.shaderSource(shader, source)
-      gl.compileShader(shader)
-      gl.attachShader(program, shader)
+  if (!pen) return null
+  const sides: { canvas: HTMLCanvasElement; gl: WebGL2RenderingContext; made: ReturnType<typeof buildBend>; version: number }[] = []
+  /** Gives back what an end holds. The canvases are React's: one that has left the page gives its context back too, since a page may only hold so many. One that stays (this effect only runs again: React's StrictMode, a hot update) keeps it, because a canvas whose context was given back never gets another, and the glass would be gone until the page is loaded again. */
+  const free = () => {
+    for (const { canvas, gl, made } of sides) {
+      if (made) {
+        gl.deleteProgram(made.program)
+        gl.deleteBuffer(made.buffer)
+        gl.deleteTexture(made.texture)
+      }
+      if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext()
     }
-    gl.linkProgram(program)
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null
-    gl.useProgram(program)
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-    gl.enableVertexAttribArray(0)
-    gl.bindAttribLocation(program, 0, 'p')
-    gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0)
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    const at = (name: string) => gl.getUniformLocation(program, name)
-    return { canvas, gl, at, version: -1 }
-  })
-  if (!pen || sides.some((side) => !side)) return null
+  }
+  for (const canvas of canvases) {
+    const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: false })
+    if (!gl) {
+      free()
+      return null
+    }
+    canvas.addEventListener('webglcontextlost', handBack)
+    // (A context the browser has taken is waited for; a shader that does not build is no glass.)
+    const made = gl.isContextLost() ? null : buildBend(gl)
+    sides.push({ canvas, gl, made, version: -1 })
+    if (!made && !gl.isContextLost()) {
+      free()
+      return null
+    }
+  }
 
   let ratio = 1
   let cell = { w: 0, h: 0 }
@@ -351,7 +415,13 @@ function createBend(frame: HTMLElement, viewport: HTMLElement, canvases: HTMLCan
   let depth = 0
   let room2 = 0
   let ready = false
+  let dead = false
 
+  const late = () => {
+    if (dead) return
+    stale = true
+    again()
+  }
   /** Every slide's picture, side by side on one sheet, each at the size it has in the middle. */
   const picture = (items: HTMLElement[]) => {
     const first = items[0].getBoundingClientRect()
@@ -363,9 +433,11 @@ function createBend(frame: HTMLElement, viewport: HTMLElement, canvases: HTMLCan
     sheet.height = Math.ceil(items.length / cols) * (cell.h + GUTTER * 2)
     items.forEach((item, i) => {
       const face = item.firstElementChild as HTMLElement | null
-      // (As it is in the middle: whole and at full strength. Put back before anything is painted.)
-      const was = face ? [face.style.scale, face.style.opacity] : null
-      if (face) [face.style.scale, face.style.opacity] = ['1', '1']
+      // (As it is in the middle: whole, at full strength, and where its slide is: a face that is
+      // on its way there (the glide) would be pictured beside its place, and cut off by it.
+      // Put back before anything is painted.)
+      const was = face ? [face.style.scale, face.style.opacity, face.style.translate] : null
+      if (face) [face.style.scale, face.style.opacity, face.style.translate] = ['1', '1', 'none']
       const x = (i % cols) * (cell.w + GUTTER * 2) + GUTTER
       const y = Math.floor(i / cols) * (cell.h + GUTTER * 2) + GUTTER
       pen.save()
@@ -374,96 +446,137 @@ function createBend(frame: HTMLElement, viewport: HTMLElement, canvases: HTMLCan
       pen.rect(x, y, cell.w, cell.h)
       pen.clip()
       pen.setTransform(ratio, 0, 0, ratio, x, y)
-      drawDom(pen, item, { origin: item.getBoundingClientRect(), onStale: () => (stale = true) })
+      // (A picture inside a slide that has not arrived yet is left out, and the slides are
+      // pictured and drawn again when it has: not only at the row's next move.)
+      drawDom(pen, item, { origin: item.getBoundingClientRect(), onStale: late })
       pen.restore()
-      if (face && was) [face.style.scale, face.style.opacity] = was
+      if (face && was) [face.style.scale, face.style.opacity, face.style.translate] = was
     })
     version++
     stale = false
     return true
   }
 
+  /** The window is cut for the glass, and the glass shown, only while the glass has drawn what is there now. */
+  const show = (on: boolean) => {
+    if (on === ready) return
+    ready = on
+    frame.toggleAttribute('data-glass-carousel-bent', on)
+  }
+  // A context the browser takes (a page may only hold so many, and a GPU can restart) takes the
+  // program and the pictures with it: the ends show the slides themselves until it is handed
+  // back, then everything is made and drawn again.
+  const gone = () => {
+    for (const side of sides) if (side.gl.isContextLost()) side.made = null
+    show(false)
+  }
+  const back = () => {
+    for (const side of sides) {
+      if (side.made || side.gl.isContextLost()) continue
+      side.made = buildBend(side.gl)
+      side.version = -1
+    }
+    // (The sheet of pictures may have gone with it.)
+    stale = true
+    again()
+  }
+  for (const { canvas } of sides) {
+    canvas.addEventListener('webglcontextlost', gone)
+    canvas.addEventListener('webglcontextrestored', back)
+  }
+
+  const paint = (items: HTMLElement[], slides: Bent[]) => {
+    if (dead || sides.some((side) => !side.made)) return false
+    if (!items.length || items.length > BENT) return false
+    const box = viewport.getBoundingClientRect()
+    const outer = frame.getBoundingClientRect()
+    const slide = slides[0]
+    if (!box.width || !slide?.w) return false
+    if (stale && !picture(items)) return false
+    // How deep the glass is: as deep as the bend asks, but never over the slide in the middle.
+    const { push, reach, swell, swellReach, bow, depth: reaches, split } = tuned()
+    const full = Math.max(1, reach * reaches * slide.w)
+    const room = Math.max(0, Math.floor((box.width - slide.w) / 2))
+    const now = Math.min(Math.round(full), room)
+    if (now < 8) return false
+    // The bend ends before the glass does: over the rest (MEET) the glass fades into the slides
+    // themselves, which are the same picture there, so no line shows where one takes over.
+    const bent = Math.round(now * (1 - MEET))
+    const by = bent / full
+    // A slide is at most `swell` taller at the edge: that much room above and below the window.
+    // (And never less than a blur over the glass spreads.)
+    const pad = Math.max(16, Math.ceil((box.height * swell) / 2) + 2)
+    if (now !== depth || pad !== room2 || !ready) {
+      depth = now
+      room2 = pad
+      frame.style.setProperty('--glass-carousel-bend', `${bent}px`)
+      frame.style.setProperty('--glass-carousel-meet', `${now}px`)
+      frame.style.setProperty('--glass-carousel-pad', `${pad}px`)
+    }
+    sides.forEach((side, n) => {
+      const { canvas, gl, made } = side
+      if (!made) return
+      const { at } = made
+      const w = Math.round(now * ratio)
+      const h = Math.round((box.height + pad * 2) * ratio)
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w
+        canvas.height = h
+        canvas.style.width = `${w / ratio}px`
+        canvas.style.height = `${h / ratio}px`
+      }
+      gl.viewport(0, 0, w, h)
+      const x = n === 0 ? 0 : box.width - now
+      canvas.style.left = `${box.left - outer.left + x}px`
+      canvas.style.top = `${box.top - outer.top - pad}px`
+      if (side.version !== version) {
+        side.version = version
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet)
+        gl.generateMipmap(gl.TEXTURE_2D)
+      }
+      gl.uniform2f(at.uOrigin, x, -pad)
+      gl.uniform2f(at.uWindow, box.width, box.height)
+      gl.uniform2f(at.uAtlas, sheet.width, sheet.height)
+      gl.uniform2f(at.uCell, cell.w, cell.h)
+      gl.uniform1f(at.uRatio, ratio)
+      gl.uniform1f(at.uCanvas, h)
+      gl.uniform1f(at.uDepth, bent)
+      gl.uniform1f(at.uMeet, now)
+      gl.uniform1f(at.uPush, push * slide.w * by)
+      gl.uniform1f(at.uReach, reach * slide.w * by)
+      gl.uniform1f(at.uSwell, swell)
+      gl.uniform1f(at.uSwellReach, swellReach * slide.w * by)
+      gl.uniform1f(at.uBow, bow)
+      gl.uniform1f(at.uSplit, split)
+      gl.uniform1f(at.uCols, cols)
+      gl.uniform1i(at.uCount, slides.length)
+      gl.uniform4fv(at.uBox, slides.flatMap((b) => [b.x + b.w / 2 - box.left, b.y + b.h / 2 - box.top, (b.w * b.scale) / 2, (b.h * b.scale) / 2]))
+      gl.uniform2fv(at.uLook, slides.flatMap((b, i) => [b.opacity, i]))
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.drawArrays(gl.TRIANGLES, 0, 3)
+    })
+    return true
+  }
+
   return {
     /** What the slides show may have changed: picture them again at the next draw. */
     retake: () => (stale = true),
+    /** Draws the ends, or shows the slides themselves there when it cannot (no room for the glass, more slides than it draws, a context the browser took). */
     draw(items: HTMLElement[], slides: Bent[]) {
-      if (!items.length || items.length > BENT) return false
-      const box = viewport.getBoundingClientRect()
-      const outer = frame.getBoundingClientRect()
-      const slide = slides[0]
-      if (!box.width || !slide?.w) return false
-      if (stale && !picture(items)) return false
-      // How deep the glass is: as deep as the bend asks, but never over the slide in the middle.
-      const { push, reach, swell, swellReach, bow, depth: reaches, split } = tuned()
-      const full = Math.max(1, reach * reaches * slide.w)
-      const room = Math.max(0, Math.floor((box.width - slide.w) / 2))
-      const now = Math.min(Math.round(full), room)
-      if (now < 8) return false
-      // The bend ends before the glass does: over the rest (MEET) the glass fades into the slides
-      // themselves, which are the same picture there, so no line shows where one takes over.
-      const bent = Math.round(now * (1 - MEET))
-      const by = bent / full
-      // A slide is at most `swell` taller at the edge: that much room above and below the window.
-      // (And never less than a blur over the glass spreads.)
-      const pad = Math.max(16, Math.ceil((box.height * swell) / 2) + 2)
-      if (now !== depth || pad !== room2 || !ready) {
-        depth = now
-        room2 = pad
-        frame.style.setProperty('--glass-carousel-bend', `${bent}px`)
-        frame.style.setProperty('--glass-carousel-meet', `${now}px`)
-        frame.style.setProperty('--glass-carousel-pad', `${pad}px`)
-      }
-      sides.forEach((side, n) => {
-        if (!side) return
-        const { canvas, gl, at } = side
-        const w = Math.round(now * ratio)
-        const h = Math.round((box.height + pad * 2) * ratio)
-        if (canvas.width !== w || canvas.height !== h) {
-          canvas.width = w
-          canvas.height = h
-          canvas.style.width = `${w / ratio}px`
-          canvas.style.height = `${h / ratio}px`
-          gl.viewport(0, 0, w, h)
-        }
-        const x = n === 0 ? 0 : box.width - now
-        canvas.style.left = `${box.left - outer.left + x}px`
-        canvas.style.top = `${box.top - outer.top - pad}px`
-        if (side.version !== version) {
-          side.version = version
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet)
-          gl.generateMipmap(gl.TEXTURE_2D)
-        }
-        gl.uniform2f(at('uOrigin'), x, -pad)
-        gl.uniform2f(at('uWindow'), box.width, box.height)
-        gl.uniform2f(at('uAtlas'), sheet.width, sheet.height)
-        gl.uniform2f(at('uCell'), cell.w, cell.h)
-        gl.uniform1f(at('uRatio'), ratio)
-        gl.uniform1f(at('uCanvas'), h)
-        gl.uniform1f(at('uDepth'), bent)
-        gl.uniform1f(at('uMeet'), now)
-        gl.uniform1f(at('uPush'), push * slide.w * by)
-        gl.uniform1f(at('uReach'), reach * slide.w * by)
-        gl.uniform1f(at('uSwell'), swell)
-        gl.uniform1f(at('uSwellReach'), swellReach * slide.w * by)
-        gl.uniform1f(at('uBow'), bow)
-        gl.uniform1f(at('uSplit'), split)
-        gl.uniform1f(at('uCols'), cols)
-        gl.uniform1i(at('uCount'), slides.length)
-        gl.uniform4fv(at('uBox'), slides.flatMap((b) => [b.x + b.w / 2 - box.left, b.y + b.h / 2 - box.top, (b.w * b.scale) / 2, (b.h * b.scale) / 2]))
-        gl.uniform2fv(at('uLook'), slides.flatMap((b, i) => [b.opacity, i]))
-        gl.clearColor(0, 0, 0, 0)
-        gl.clear(gl.COLOR_BUFFER_BIT)
-        gl.drawArrays(gl.TRIANGLES, 0, 3)
-      })
-      if (!ready) {
-        ready = true
-        frame.setAttribute('data-glass-carousel-bent', '')
-      }
-      return true
+      const drawn = paint(items, slides)
+      show(drawn)
+      return drawn
     },
     remove() {
-      frame.removeAttribute('data-glass-carousel-bent')
-      for (const side of sides) side?.gl.getExtension('WEBGL_lose_context')?.loseContext()
+      show(false)
+      // (What may still call after this, a promise or a frame, finds nothing to draw with.)
+      dead = true
+      for (const { canvas } of sides) {
+        canvas.removeEventListener('webglcontextlost', gone)
+        canvas.removeEventListener('webglcontextrestored', back)
+      }
+      free()
     },
   }
 }
@@ -481,6 +594,10 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
   const numbers = JSON.stringify(tuned.current)
   useEffect(() => redraw.current?.(), [numbers])
   const bent = !!bend
+  // How wide an end is and how blurred at its very edge: the kit's, or what `fade` says in their place.
+  const ends = fade && typeof fade === 'object' ? fade : null
+  const edge = ends?.edge || CAROUSEL.edge
+  const blur = typeof ends?.blur === 'number' ? Math.max(0, ends.blur) : CAROUSEL.blur
   const { controller } = useContext(Shared)
 
   useEffect(() => {
@@ -490,10 +607,80 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
     if (!viewport || !content || !root) return
     let frame = 0
     let until = 0
+    let live = true
     let down: { x: number; y: number } | null = null
-    const glass = bent && frameRef.current && startRef.current && endRef.current ? createBend(frameRef.current, viewport, [startRef.current, endRef.current], () => tuned.current) : null
+    const glass = bent && frameRef.current && startRef.current && endRef.current ? createBend(frameRef.current, viewport, [startRef.current, endRef.current], () => tuned.current, () => touch()) : null
 
     const slides = () => Array.from(content.querySelectorAll<HTMLElement>(':scope > [data-glass-carousel-item]'))
+
+    // The glide. UI SDK springs the row to a slide in a third of a second; a slide the row is
+    // sent to is shown arriving on a softer spring (CAROUSEL.glide) instead. The row itself is
+    // left to UI SDK: every face is shown `shift` px from where its slide is, and that is what
+    // the sizes, the dimness and the glass on the ends are read from. While UI SDK's spring to a
+    // slide runs (it turns snapping off for it), how far that slide is shown from the middle
+    // (`gap`) goes to nothing on our spring and the shift is what is left between that and where
+    // the slide really is; at every other time the shift itself goes to nothing on the same
+    // spring. A row that is held keeps its shift, so it never jumps under the finger, and a drag
+    // let go keeps UI SDK's own spring. With reduced motion UI SDK does not spring, and nothing glides.
+    let shift = 0
+    let shiftSpeed = 0
+    let gap = 0
+    let gapSpeed = 0
+    let gliding = false
+    let aim = -1
+    let before: number[] = []
+    let wasMode: 'rest' | 'held' | 'spring' = 'rest'
+    let pressed = false
+    let dragged = false
+    let last = 0
+    // (Snapping that is off while nothing moves is a carousel that never snaps, `dragFree`: nothing is sent to a slide there.)
+    const free = viewport.style.scrollSnapType === 'none'
+    /** A critically damped spring to nothing, `dt` seconds on. */
+    const ease = (x: number, v: number, dt: number): [number, number] => {
+      const w = CAROUSEL.glide
+      const c = v + w * x
+      const fall = Math.exp(-w * dt)
+      return [(x + c * dt) * fall, (v - w * c * dt) * fall]
+    }
+    /** Works out this frame's shift from where the slides are (`boxes`, as the page has them). */
+    const glide = (boxes: DOMRect[], middle: number) => {
+      const now = performance.now()
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0
+      last = now
+      const holding = pressed || viewport.hasAttribute('data-dragging')
+      if (viewport.hasAttribute('data-dragging')) dragged = true
+      const mode = holding ? 'held' : !free && viewport.style.scrollSnapType === 'none' ? 'spring' : 'rest'
+      const offs = boxes.map((r) => r.left + r.width / 2 - middle)
+      const page = controller.getPage() - 1
+      const off = offs[page] ?? 0
+      if (mode === 'spring' && (wasMode !== 'spring' || page !== aim)) {
+        // Sent to a slide from rest, or tapped: glide. Let go of after a drag: UI SDK's spring.
+        if (wasMode !== 'spring') gliding = wasMode === 'rest' || !dragged
+        // The gap to the slide it is sent to, as it was shown in the frame before, at the speed it had.
+        // (Another slide chosen on the way: the gap is to that one from here on.)
+        gap = (before[page] ?? off) + shift
+        gapSpeed = shiftSpeed
+        aim = page
+      }
+      before = offs
+      if (mode === 'held' && wasMode !== 'held') dragged = false
+      if (mode === 'held') {
+        shiftSpeed = 0
+      } else if (mode === 'spring' && gliding) {
+        ;[gap, gapSpeed] = ease(gap, gapSpeed, dt)
+        shift = gap - off
+        shiftSpeed = gapSpeed
+      } else {
+        ;[shift, shiftSpeed] = ease(shift, shiftSpeed, dt)
+        if (Math.abs(shift) < 0.05 && Math.abs(shiftSpeed) < 1) shift = shiftSpeed = 0
+      }
+      // (Nothing to move: the clock stops, so the first frame of the next move is not a long one.)
+      if (mode === 'rest' && shift === 0) last = 0
+      wasMode = mode
+      return shift
+    }
+    /** Whether the glide still has somewhere to go, so the slides are read on. */
+    const glides = () => shift !== 0 || shiftSpeed !== 0
 
     // Where every slide is, in steps from the middle of the window (0: in the middle, 1: one
     // slide on), read from the screen: a scroll, a spring, a drag past the end and a loop's
@@ -504,27 +691,31 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
       const box = viewport.getBoundingClientRect()
       if (!box.width) return
       const middle = box.left + box.width / 2
-      const gap = parseFloat(getComputedStyle(content).columnGap) || 0
+      const between = parseFloat(getComputedStyle(content).columnGap) || 0
       const boxes = items.map((item) => item.getBoundingClientRect())
+      const by = glide(boxes, middle)
       const bent = boxes.map((r): Bent => {
-        const far = Math.min(1, Math.abs((r.left + r.width / 2 - middle) / (r.width + gap || 1)))
-        return { x: r.left, y: r.top, w: r.width, h: r.height, scale: 1 - (1 - CAROUSEL.scale) * far, opacity: 1 - (1 - CAROUSEL.dim) * far }
+        const far = Math.min(1, Math.abs((r.left + by + r.width / 2 - middle) / (r.width + between || 1)))
+        return { x: r.left + by, y: r.top, w: r.width, h: r.height, scale: 1 - (1 - CAROUSEL.scale) * far, opacity: 1 - (1 - CAROUSEL.dim) * far }
       })
+      const slid = by ? `${by.toFixed(2)}px 0` : ''
       items.forEach((item, i) => {
         const face = item.firstElementChild as HTMLElement | null
         if (!face) return
         face.style.scale = bent[i].scale.toFixed(4)
         face.style.opacity = bent[i].opacity.toFixed(4)
+        if (face.style.translate !== slid) face.style.translate = slid
       })
       // The glass on the ends draws the same slides, at the same places, in this same frame.
       glass?.draw(items, bent)
     }
     const step = () => {
       place()
-      frame = performance.now() < until ? requestAnimationFrame(step) : 0
+      frame = performance.now() < until || glides() ? requestAnimationFrame(step) : 0
     }
     /** The slides moved, or may be about to: read them for a while. */
     const touch = () => {
+      if (!live) return
       until = performance.now() + CAROUSEL.watch
       if (!frame) frame = requestAnimationFrame(step)
     }
@@ -532,6 +723,11 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
     // A tap on a neighbour brings it to the middle. (It is inert there, so the tap lands on the row.)
     const onDown = (e: PointerEvent) => {
       down = { x: e.clientX, y: e.clientY }
+      pressed = true
+      touch()
+    }
+    const onUp = () => {
+      pressed = false
       touch()
     }
     const onMove = (e: PointerEvent) => {
@@ -543,7 +739,7 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
       if (!from || Math.hypot(e.clientX - from.x, e.clientY - from.y) > CAROUSEL.slop) return
       const hit = slides().findIndex((item) => {
         const r = item.getBoundingClientRect()
-        return e.clientX >= r.left && e.clientX <= r.right
+        return e.clientX >= r.left + shift && e.clientX <= r.right + shift
       })
       if (hit >= 0 && hit + 1 !== controller.getPage()) controller.setPage(hit + 1)
     }
@@ -551,7 +747,8 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
     viewport.addEventListener('pointerdown', onDown, { passive: true })
     viewport.addEventListener('pointermove', onMove, { passive: true })
     viewport.addEventListener('click', onClick)
-    window.addEventListener('pointerup', touch, { passive: true })
+    window.addEventListener('pointerup', onUp, { passive: true })
+    window.addEventListener('pointercancel', onUp, { passive: true })
     // What UI SDK moves by itself (a spring to a slide, a mouse drag, the row pulled past an end,
     // with no scroll) is read at once, in the frame it is written: a frame of our own may run
     // before its, and the slides would be a frame behind the row. It notes every move on the
@@ -562,19 +759,30 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
     })
     moved.observe(root, { attributes: true, attributeFilter: ['style'] })
     moved.observe(content, { attributes: true, attributeFilter: ['style'] })
-    // Slides that come and go.
+    // Slides that come and go, and what changes inside one. (The row, not the whole carousel:
+    // a dot or the play button changing is nothing a slide shows, and picturing the slides again
+    // for it is the most a frame here can cost.)
     const grown = new MutationObserver(() => {
       glass?.retake()
       touch()
     })
-    grown.observe(root, { childList: true, subtree: true })
+    grown.observe(content, { childList: true, subtree: true })
+    // (An observer is told once as it starts to watch, of the size the slides are first pictured at: that one is nothing new.)
+    const sizeOf = () => {
+      const r = viewport.getBoundingClientRect()
+      return `${r.width} ${r.height}`
+    }
+    let size = sizeOf()
     const sized = new ResizeObserver(() => {
+      const next = sizeOf()
+      if (next === size) return
+      size = next
       glass?.retake()
       touch()
     })
     sized.observe(viewport)
     // What a slide shows is pictured for the glass: again when its text changes, when the theme
-    // does (a class on the page) and once the fonts are in.
+    // does (a class on the page) and once the fonts are in, if they were not when it was first pictured.
     const written = new MutationObserver(() => {
       glass?.retake()
       touch()
@@ -582,10 +790,11 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
     if (glass) {
       written.observe(content, { characterData: true, subtree: true })
       written.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] })
-      document.fonts?.ready.then(() => {
-        glass.retake()
-        touch()
-      })
+      if (document.fonts && document.fonts.status !== 'loaded')
+        document.fonts.ready.then(() => {
+          glass.retake()
+          touch()
+        })
     }
     place()
     touch()
@@ -595,13 +804,15 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
     }
 
     return () => {
+      live = false
       redraw.current = null
       cancelAnimationFrame(frame)
       viewport.removeEventListener('scroll', touch)
       viewport.removeEventListener('pointerdown', onDown)
       viewport.removeEventListener('pointermove', onMove)
       viewport.removeEventListener('click', onClick)
-      window.removeEventListener('pointerup', touch)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
       moved.disconnect()
       grown.disconnect()
       sized.disconnect()
@@ -616,14 +827,18 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
   // With `bend` the window is cut where the glass begins once the glass has drawn, and the
   // glass's canvases lie over the ends, under the blur: the bent slides go out of focus and fade
   // as the plain ones do. A slide is taller under the glass, so the room above and below is as
-  // much as the glass asks (--glass-carousel-pad, written with the glass).
+  // much as the glass asks (--glass-carousel-pad, written with the glass). With the glass the
+  // frame keeps that room whether the ends fade or not: the window then stands in the same place
+  // in its frame, and the glass, which is placed against the frame, is where it belongs the
+  // moment `fade` goes on or off.
   const room = bent ? 'var(--glass-carousel-pad, 1rem)' : '1rem'
+  const roomy = !!fade || bent
   return (
     <div
       ref={frameRef}
       data-glass-carousel-frame=""
-      className={`relative min-w-0 ${fade ? 'pointer-events-none' : ''}`}
-      style={fade ? { maskImage: FADE, WebkitMaskImage: FADE, marginBlock: `calc(${room} * -1)`, paddingBlock: room } : undefined}
+      className={`relative min-w-0 ${roomy ? 'pointer-events-none' : ''}`}
+      style={roomy ? { ...(fade ? { maskImage: fadeOf(edge), WebkitMaskImage: fadeOf(edge) } : null), marginBlock: `calc(${room} * -1)`, paddingBlock: room } : undefined}
     >
       <CarouselViewport
         ref={viewportRef}
@@ -637,8 +852,8 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
       </CarouselViewport>
       {bent && <canvas ref={startRef} aria-hidden data-glass-carousel-glass="" className="pointer-events-none absolute" />}
       {bent && <canvas ref={endRef} aria-hidden data-glass-carousel-glass="" className="pointer-events-none absolute" />}
-      {fade && <Blur side="left" />}
-      {fade && <Blur side="right" />}
+      {fade && blur > 0 && <Blur side="left" edge={edge} blur={blur} />}
+      {fade && blur > 0 && <Blur side="right" edge={edge} blur={blur} />}
     </div>
   )
 }
@@ -716,9 +931,22 @@ export function GlassCarouselIndicators({ className = '', material = 'clear', ti
 /** A control: the kit's GlassButton, `lg`, as a 48 px disc (32 px in a carousel under 420 px wide, where the row would not fit). */
 const DISC = 'size-12! px-0! @max-[420px]:size-8! @max-[420px]:[&_svg]:size-3.5 [-webkit-tap-highlight-color:transparent]'
 
-const icon = (path: string, size: number, filled = false) => (
-  <svg aria-hidden viewBox="0 0 24 24" width={size} height={size} fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" style={{ width: size, height: size }} className="pointer-events-none">
+const icon = (path: string, size: number) => (
+  <svg aria-hidden viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" style={{ width: size, height: size }} className="pointer-events-none">
     <path d={path} />
+  </svg>
+)
+
+// Play and pause are Hugeicons' PlayIcon and PauseIcon (the free set, MIT), drawn here as that set
+// draws them, an outline 1.5 wide on a 24 box, so that the kit needs no icon package.
+const PLAY = ['M18.8906 12.846C18.5371 14.189 16.8667 15.138 13.5257 17.0361C10.296 18.8709 8.6812 19.7884 7.37983 19.4196C6.8418 19.2671 6.35159 18.9776 5.95624 18.5787C5 17.6139 5 15.7426 5 12C5 8.2574 5 6.3861 5.95624 5.42132C6.35159 5.02245 6.8418 4.73288 7.37983 4.58042C8.6812 4.21165 10.296 5.12907 13.5257 6.96393C16.8667 8.86197 18.5371 9.811 18.8906 11.154C19.0365 11.7084 19.0365 12.2916 18.8906 12.846Z']
+const PAUSE = [
+  'M4 7C4 5.58579 4 4.87868 4.43934 4.43934C4.87868 4 5.58579 4 7 4C8.41421 4 9.12132 4 9.56066 4.43934C10 4.87868 10 5.58579 10 7V17C10 18.4142 10 19.1213 9.56066 19.5607C9.12132 20 8.41421 20 7 20C5.58579 20 4.87868 20 4.43934 19.5607C4 19.1213 4 18.4142 4 17V7Z',
+  'M14 7C14 5.58579 14 4.87868 14.4393 4.43934C14.8787 4 15.5858 4 17 4C18.4142 4 19.1213 4 19.5607 4.43934C20 4.87868 20 5.58579 20 7V17C20 18.4142 20 19.1213 19.5607 19.5607C19.1213 20 18.4142 20 17 20C15.5858 20 14.8787 20 14.4393 19.5607C14 19.1213 14 18.4142 14 17V7Z',
+]
+const glyph = (paths: string[], size: number) => (
+  <svg aria-hidden viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" style={{ width: size, height: size }} className="pointer-events-none">
+    {paths.map((d) => <path key={d} d={d} />)}
   </svg>
 )
 
@@ -729,7 +957,7 @@ export function GlassCarouselPlay({ className = '', material, tint, labels = { p
       {...rest}
       render={(props, state) => (
         <GlassButton {...props} size="lg" pull={false} material={material} tint={tint} aria-label={state.playing ? labels.pause : labels.play} className={`${DISC} ${className}`}>
-          {state.playing ? icon('M7 5v14M17 5v14', 15, true) : icon('M6 3l14 9-14 9z', 15, true)}
+          {state.playing ? glyph(PAUSE, 18) : glyph(PLAY, 18)}
         </GlassButton>
       )}
     />

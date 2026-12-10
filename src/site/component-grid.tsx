@@ -170,14 +170,23 @@ function Inspector({ locale }: { locale: Locale }) {
   )
 }
 
-/** Press first and full width, the rest two by two; an odd one out at the end runs full width too. */
+// Tiles that run full width wherever they come: a row of slides needs the room.
+const WIDE = new Set(['carousel'])
+
+/**
+ * Press first and full width, the rest two by two, but for the ones in WIDE, which take a row
+ * each; a tile left without a neighbour moves up beside the last one alone (`grid-flow-dense`),
+ * and an odd one out at the end runs full width too.
+ */
 export function ComponentGrid({ locale }: { locale: Locale }) {
   const [first, ...rest] = CATALOG
+  const narrow = rest.filter((p) => !WIDE.has(p.slug))
+  const odd = narrow.length % 2 === 1 ? narrow[narrow.length - 1] : null
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-flow-dense gap-3 sm:grid-cols-2">
       <Tile page={first} locale={locale} index={0} wide inspector />
       {rest.map((p, i) => (
-        <Tile key={p.slug} page={p} locale={locale} index={i + 1} wide={rest.length % 2 === 1 && i === rest.length - 1} />
+        <Tile key={p.slug} page={p} locale={locale} index={i + 1} wide={WIDE.has(p.slug) || p === odd} />
       ))}
     </div>
   )
