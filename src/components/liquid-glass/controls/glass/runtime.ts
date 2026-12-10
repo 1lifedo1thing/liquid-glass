@@ -199,6 +199,7 @@ float depth;
 float edge;
 vec2 qDx;
 vec2 qDy;
+vec2 sdfSlope;
 vec2 sdfDir;
 vec2 refr;
 vec2 origin;
@@ -264,7 +265,11 @@ void main() {
   edge = smoothstep( ( uBevel * 0.35 ), 0.0, ( - dist ) );
   qDx = ( ( abs( ( local + vec2( 1.25, 0.0 ) ) ) - uHalf ) + vec2( uRadius ) );
   qDy = ( ( abs( ( local + vec2( 0.0, 1.25 ) ) ) - uHalf ) + vec2( uRadius ) );
-  sdfDir = normalize( vec2( ( ( ( length( max( qDx, 0.0 ) ) + min( max( qDx.x, qDx.y ), 0.0 ) ) - uRadius ) - dist ), ( ( ( length( max( qDy, 0.0 ) ) + min( max( qDy.x, qDy.y ), 0.0 ) ) - uRadius ) - dist ) ) );
+  // On the diagonal of a box's flat middle a step to either side leaves the distance as it was:
+  // the slope is ( 0, 0 ), and normalize() of that is not a number, which some GPUs draw as a
+  // stray pixel. There the glass is flat, so it faces nowhere. Every other pixel is as it was.
+  sdfSlope = vec2( ( ( ( length( max( qDx, 0.0 ) ) + min( max( qDx.x, qDx.y ), 0.0 ) ) - uRadius ) - dist ), ( ( ( length( max( qDy, 0.0 ) ) + min( max( qDy.x, qDy.y ), 0.0 ) ) - uRadius ) - dist ) );
+  sdfDir = ( dot( sdfSlope, sdfSlope ) > 0.0 ) ? normalize( sdfSlope ) : vec2( 0.0 );
 
   // Refraction with chromatic dispersion; the layers are read where nothing was drawn as the
   // surface the control sits on

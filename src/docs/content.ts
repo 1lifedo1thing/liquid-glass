@@ -3455,6 +3455,21 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: '3.2.13',
+    date: '2026-12-10',
+    title: t('Checkbox: no stray pixels inside the box.', 'Checkbox: kutunun içinde başıboş piksel yok.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'checkbox',
+        text: t(
+          'On some screens and graphics cards a Checkbox showed a few dark pixels inside its box, on the diagonal towards its top left corner, checked or not. The shader of Checkbox, Switch and Slider asked for the direction of a slope that is flat exactly there, which has no answer, and some GPUs drew the pixel wrong. Those pixels are now drawn as the flat glass they are; every other pixel is unchanged.',
+          'Bazı ekranlarda ve ekran kartlarında Checkbox, işaretli olsun olmasın, kutusunun içinde, sol üst köşesine giden köşegende birkaç koyu piksel gösteriyordu. Checkbox, Switch ve Slider\'ın gölgelendiricisi tam orada düz olan bir eğimin yönünü soruyordu; bunun bir cevabı yok ve bazı GPU\'lar o pikseli yanlış çiziyordu. O pikseller artık oldukları gibi, düz cam olarak çiziliyor; diğer bütün pikseller aynı.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.2.12',
     date: '2026-12-10',
     title: t('Glass shows a border one side at a time, as the page draws it.', 'Cam kenarlığı sayfanın çizdiği gibi, kenar kenar gösteriyor.'),
