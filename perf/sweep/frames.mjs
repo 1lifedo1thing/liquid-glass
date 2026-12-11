@@ -13,6 +13,7 @@
 // animation the page drives itself (paused, its currentTime set by the page: the kept control's
 // fade) is left to the page, and Math.random is seeded. Phone profile, no throttling.
 import { DESKTOP, PHONE, needWebSocket, launch, openTab, sleep } from '../lib/cdp.mjs'
+import { CLOCK } from '../lib/clock.mjs'
 needWebSocket()
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -35,73 +36,6 @@ const theme = opt('scenario', 'landing') === 'theme'
 const page = opt('page', '/')
 const desktop = args.includes('--desktop')
 if (!dir) throw new Error('--dir <folder> for the frames')
-
-const CLOCK = `(() => {
-  if (window.__clock) return
-  let seed = 7
-  Math.random = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
-  const nRaf = window.requestAnimationFrame.bind(window)
-  const nNow = performance.now.bind(performance)
-  let vt = 0, live = true, lastReal = nNow(), id = 1, syncing = false
-  const t0 = nNow(), d0 = Date.now()
-  const timers = new Map(), rafs = new Map(), born = new WeakMap(), done = new WeakSet(), hand = new WeakSet()
-  performance.now = () => t0 + vt
-  Date.now = () => d0 + vt
-  window.setTimeout = (cb, d, ...a) => { const i = id++; timers.set(i, { at: vt + Math.max(0, +d || 0), cb, a }); return i }
-  window.setInterval = (cb, d, ...a) => { const i = id++; const every = Math.max(1, +d || 0); timers.set(i, { at: vt + every, cb, a, every }); return i }
-  window.clearTimeout = window.clearInterval = (i) => { timers.delete(i) }
-  window.requestAnimationFrame = (cb) => { const i = id++; rafs.set(i, cb); return i }
-  window.cancelAnimationFrame = (i) => { rafs.delete(i) }
-  // An animation the page pauses itself is the page's to drive (by its currentTime): the clock leaves it alone.
-  const pause = Animation.prototype.pause
-  Animation.prototype.pause = function () { if (!syncing) hand.add(this); return pause.call(this) }
-  const call = (cb, ...a) => { try { typeof cb === 'function' && cb(...a) } catch (e) { console.error(e) } }
-  const sync = () => {
-    if (live) return
-    syncing = true
-    if (window.__probe) window.__probe.inClock = true
-    for (const a of document.getAnimations()) {
-      if (hand.has(a) || done.has(a) || a.playState === 'finished' || a.playState === 'idle') continue
-      if (!born.has(a)) born.set(a, vt - (Number(a.currentTime) || 0))
-      if (a.playState !== 'paused') a.pause()
-      const t = vt - born.get(a)
-      const end = a.effect ? a.effect.getComputedTiming().endTime : Infinity
-      if (t >= Number(end)) { done.add(a); a.finish() } else a.currentTime = t
-    }
-    if (window.__probe) window.__probe.inClock = false
-    syncing = false
-  }
-  const step = (ms) => {
-    vt += ms
-    for (let guard = 0; guard < 2000; guard++) {
-      let next = null, key = 0
-      for (const [k, t] of timers) if (t.at <= vt && (!next || t.at < next.at)) { next = t; key = k }
-      if (!next) break
-      if (next.every) next.at += next.every; else timers.delete(key)
-      call(next.cb, ...next.a)
-    }
-    const run = [...rafs.values()]
-    rafs.clear()
-    for (const cb of run) call(cb, t0 + vt)
-    sync()
-  }
-  const idle = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0) })
-  const loop = () => { const now = nNow(); if (live) step(Math.min(50, now - lastReal)); lastReal = now; nRaf(loop) }
-  nRaf(loop)
-  window.__clock = {
-    freeze() {
-      live = false
-      // What runs by itself (the band's message, a shimmer) starts again from its beginning: where
-      // it stood was a matter of real time, and two recordings must show the same.
-      for (const a of document.getAnimations()) if (!hand.has(a) && a.playState === 'running') born.set(a, vt)
-      // And the random numbers start again from the same seed (how many were drawn before was a matter of real time too).
-      seed = 7
-      sync()
-    },
-    thaw() { live = true; lastReal = nNow() },
-    async frame(n, ms) { for (let i = 0; i < n; i++) { step(ms); await idle(); await idle() } await idle(); sync() },
-  }
-})()`
 
 // The glass canvases, read back right after the frame's draws (before the browser shows them and
 // clears them): one copy a canvas a frame, the last of its draws.
