@@ -3,6 +3,75 @@
 Measuring tools for the site and the kit. Nothing here is imported by the site, the kit or the
 build; it needs Chrome (`CHROME=` to point elsewhere) and Node 20 or later, and no packages.
 
+## kit
+
+Every page of the docs (the landing page, the docs index and each component's page), measured
+the same way: a production build (`pnpm build` in a copy of the checkout, served with
+`node perf/lib/serve.mjs <copy>/.output/public 5221`), headless Chrome over CDP on the phone
+profile with the processor slowed six times, at dpr 1 and 2. All hooks are injected from outside
+(`Page.addScriptToEvaluateOnNewDocument`): nothing in `src/` knows it is being measured.
+
+```bash
+pnpm perf:env                                  # is this a real GPU? (SystemInfo, chrome://gpu, the page's own answer)
+pnpm perf:measure --url http://127.0.0.1:5221 --runs 10 --out <folder>   # every page, ten times
+pnpm perf:noise <folder>                       # median and MAD of every measure, and the bar a gain must clear
+pnpm perf:measure --url … --trace --lose --out <folder>    # Chrome's own trace of each page, kept whole (.trace.json.gz)
+pnpm perf:report <folder>/*.trace.json.gz      # where the time went in a trace
+pnpm perf:ab --a http://127.0.0.1:5221 --b http://127.0.0.1:5222 --rounds 10   # two builds in turns
+pnpm perf:frames --url http://127.0.0.1:5221 --dir <folder>    # every page frame by frame on a clock that stands still
+pnpm perf:pixels <reference> <other> --also <reference again> --also <and again>   # byte for byte
+pnpm perf:budget --url http://127.0.0.1:5221   # exit 1 when a page costs more than perf/budget.json allows
+pnpm perf:gpu --url http://127.0.0.1:5221 --pages slide-to-confirm,landing   # GPU time of each WebGL call of the motion
+```
+
+- `pages.mjs`: the pages and the one motion each is measured through (a press, a drag, a list
+  opened, a word typed), as touches sent over CDP.
+- `probe.js`: the counters, per window of a run (`load`, `idle`, `motion`, `rest`): every WebGL
+  call that costs (uploads with their texels, mip chains, draws with the pixels they shade,
+  calls that wait for the GPU), `drawImage` of a WebGL canvas, pictures of the page (`drawDom`),
+  layout reads, wake-ups (frames, timers, observers), contexts with the attributes they asked for
+  and got, the first glass (compile, link, first draw), input to draw and to frame, `getError`
+  after the run, and a context lost on purpose and waited for (`--lose`).
+- `measure.mjs`: one run of one page in a browser of its own (cold shaders), as flat measures.
+  A late frame is a gap over 25 ms between two frames of the motion.
+- `stats.mjs`: median and MAD only (no means), and the bar: a difference counts when it is more
+  than three MADs and more than 5% of the median, and four pairs in five moved the same way.
+  Counts (pictures, uploads, texels, contexts) do not vary and are held exactly.
+- `report.mjs`: a trace read window by window: self time on the renderer's main thread and the
+  GPU process's, the GPU's commands by name (`disabled-by-default-gpu.decoder`: this is where a
+  canvas upload shows as `CopySubTextureCHROMIUM`, GPU to GPU, or as `TexSubImage2D`, through the
+  processor), layout forced by script with the line that asked, collections, the compositor's
+  frames, GPU memory by owner.
+- `frames.mjs` and `pixels.mjs`: the look. The page's clock and calendar are frozen
+  (`lib/clock.mjs`), a frame is taken only when no picture of the page is still loading, and the
+  recording keeps a lossless screenshot and the hash of every glass canvas per frame. Record the
+  reference three or four times, one after another (never two at once: a loaded machine opens
+  the page differently): the glass must match one of them whole, and a screenshot may differ from
+  all of them only where they differ from each other (the browser's own anti-aliasing of a
+  sub-pixel edge, a few pixels a launch). `--patch file::from::to` breaks a constant in what is
+  served, to prove the comparison sees one.
+- `budget.mjs`: `--from <runs> --write` sets `perf/budget.json` from a build known to be good.
+- `gpu.mjs`: a timer query (`EXT_disjoint_timer_query_webgl2`) around every draw, upload, mip
+  chain and clear of a page's motion: which call the GPU spends its time on, and how that grows
+  with the pixels asked of it. Shares between calls on this GPU, never a phone's milliseconds.
+
+Things the runs taught, so that they are not learnt twice:
+
+- A recording's sweep (the frames in which a view transition starts: Action Button's and Sweep's
+  page turn) differs between two launches of one build, in a frame or two. Record it a few times
+  before blaming a change for it.
+- A memory dump taken after `--lose` holds no WebGL memory: compare memory between runs made
+  without it.
+- `motion.dd` counts `document.createRange()`: one a picture in `drawDom`, but one a label in
+  the Tabs lens's own painter, which paints its options itself. Tabs' count is labels, not pictures.
+- A style recalculation forced inside `lens()` is mostly the frame's one recalculation, done
+  early; who made it due is in the trace's `ScheduleStyleRecalculation` events. On the Tabs page
+  it is the demo's own number animation, not the kit.
+
+What this cannot say: slowing the processor does not slow the GPU, and this Mac's GPU is not a
+phone's. GPU numbers here are counts (pixels shaded, texels uploaded, copies) and comparisons,
+never a phone's milliseconds.
+
 ## sweep
 
 The landing page's slide pulled to the end with a finger, the page turned to the docs by

@@ -3461,6 +3461,27 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '3.4.4',
+    date: '2026-12-11',
+    title: t('A picture of the page costs less to take.', 'Sayfanın resmini almak daha ucuz.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'Taking a picture of the page reads fewer of each element\'s computed values: a box\'s four corners in one read, and only when something is drawn to them, and its `display`, `position` and fill once each. On a phone profile (the processor slowed six times) the script of a motion takes 16% less on Search and on Card and 9% less on Accordion, and fewer frames of Search and Accordion come late. What is drawn is the same, pixel for pixel.',
+          'Sayfanın resmi alınırken her elemanın hesaplanmış değerlerinden daha azı okunuyor: bir kutunun dört köşesi tek okumayla ve yalnız oraya bir şey çizilecekse, `display`, `position` ve dolgusu da birer kez. Telefon profilinde (işlemci altı kat yavaşlatılmış) bir hareketin betiği Search\'te ve Card\'da %16, Accordion\'da %9 daha az sürüyor; Search ve Accordion\'da daha az kare geç kalıyor. Çizilen şey piksel piksel aynı.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'The kit\'s WebGL contexts no longer ask for a depth and a stencil buffer that nothing drew into: a little less GPU memory for every one of them (about 0.6 MB on the Button page and 10 MB on Carousel\'s, measured).',
+          'Kitin WebGL bağlamları artık hiçbir şeyin çizmediği derinlik ve şablon tamponunu istemiyor: her biri için biraz daha az GPU belleği (ölçülen: Button sayfasında yaklaşık 0,6 MB, Carousel\'inkinde 10 MB).',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.4.3',
     date: '2026-12-11',
     title: t('Carousel is held back for more work.', 'Carousel üzerinde çalışmak için geri çekildi.'),

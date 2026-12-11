@@ -250,3 +250,69 @@ export async function trace(tab, run, categories) {
   const parsed = JSON.parse(text)
   return { result, events: Array.isArray(parsed) ? parsed : parsed.traceEvents }
 }
+
+/**
+ * Every category the kit's study reads (perf/kit): the timeline with its frames and stacks, the
+ * compositor (cc, viz), the GPU process and its service side, V8 with its garbage collector and
+ * the sampling profiler, loading, input latency, and the memory dumps.
+ */
+export const FULL = [
+  ...CATEGORIES,
+  'disabled-by-default-devtools.timeline.stack',
+  'cc',
+  'disabled-by-default-cc.debug',
+  'disabled-by-default-gpu.service',
+  'disabled-by-default-gpu.debug',
+  'disabled-by-default-gpu.decoder',
+  'disabled-by-default-viz.surface_id_flow',
+  'disabled-by-default-viz.gpu_composite_time',
+  'disabled-by-default-skia.gpu',
+  'v8',
+  'disabled-by-default-v8.gc',
+  'disabled-by-default-v8.compile',
+  'disabled-by-default-v8.cpu_profiler',
+  'loading',
+  'latencyInfo',
+  'input',
+  'benchmark',
+  'rail',
+  'disabled-by-default-memory-infra',
+]
+
+/**
+ * A trace kept whole, as Chrome wrote it, gzipped into `file` (nothing parsed, nothing dropped:
+ * open it in chrome://tracing, in ui.perfetto.dev or with perf/kit/report.mjs). `begin()` starts it
+ * and returns what ends it; `dump: true` asks for a detailed memory dump first (GPU memory, by
+ * owner, is in it).
+ */
+export async function traceToFile(tab, file, { categories = FULL, dump = true } = {}) {
+  const { createWriteStream } = await import('node:fs')
+  const { createGzip } = await import('node:zlib')
+  await tab.send('Tracing.start', {
+    transferMode: 'ReturnAsStream',
+    // (The default buffer fills on the busier pages and the end of the run is dropped: 2 GB.)
+    traceConfig: { includedCategories: categories, recordMode: 'recordAsMuchAsPossible', traceBufferSizeInKb: 2097152, memoryDumpConfig: { triggers: [] } },
+  })
+  return async () => {
+    if (dump) await tab.send('Tracing.requestMemoryDump', { levelOfDetail: 'detailed' }).catch(() => {})
+    const done = new Promise((r) => {
+      const off = tab.on('Tracing.tracingComplete', (e) => (off(), r(e.stream)))
+    })
+    await tab.send('Tracing.end')
+    const stream = await done
+    const gz = createGzip({ level: 6 })
+    const sink = createWriteStream(file)
+    gz.pipe(sink)
+    let bytes = 0
+    for (;;) {
+      const chunk = await tab.send('IO.read', { handle: stream, size: 4 << 20 })
+      const buf = chunk.base64Encoded ? Buffer.from(chunk.data, 'base64') : Buffer.from(chunk.data)
+      bytes += buf.length
+      if (!gz.write(buf)) await new Promise((r) => gz.once('drain', r))
+      if (chunk.eof) break
+    }
+    await tab.send('IO.close', { handle: stream })
+    await new Promise((r) => (sink.once('close', r), gz.end()))
+    return bytes
+  }
+}
