@@ -3,7 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { ChevronDownIcon, ChevronRightIcon } from '@hugeicons/core-free-icons'
 
 import { Badge } from '@/components/ui/badge'
-import { FEATURED, minorOf, newsOf, type ChangeKind } from '@/docs/content'
+import { FEATURED, VERSION, newsOf, type ChangeKind } from '@/docs/content'
 
 import { Inline } from './chrome'
 import { localeParam, type Locale } from './i18n'
@@ -45,7 +45,7 @@ export function WhatsNewCard({ locale }: { locale: Locale }) {
     >
       <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-kind-new" />
       <span className="font-medium text-foreground">{t.nav.whatsNew}</span>
-      <span className="ml-auto font-mono text-micro text-muted-foreground tabular-nums">v{minorOf(FEATURED.version)}</span>
+      <span className="ml-auto font-mono text-micro text-muted-foreground tabular-nums">v{VERSION}</span>
       <HugeiconsIcon icon={ChevronRightIcon} className="size-3.5 text-muted-foreground group-hover:text-foreground motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5" />
     </Link>
   )

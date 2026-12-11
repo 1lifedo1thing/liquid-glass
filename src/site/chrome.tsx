@@ -1,5 +1,5 @@
 import { Link, useHydrated } from '@tanstack/react-router'
-import { Fragment, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { CATALOG, PAGES, VERSION } from '@/docs/content'
@@ -72,24 +72,37 @@ export const LOGO_NAME = [
 ]
 
 /** The name as it is written in the header: the logo's hand, where the logo has it, with
- *  "Liquid Glass" in place of "more think". It takes the text colour. Under the name, in the
- *  room the hand leaves at its lower right, the version and the word Beta, small and grey (not
- *  read out: the link around it names the site). The logo itself (below) is for the footer. */
+ *  "Liquid Glass" in place of "more think". It takes the text colour. The version goes under
+ *  it (`VersionTag`, below). The logo itself is for the footer. */
 export function Wordmark({ className = 'h-10 w-auto' }: { className?: string }) {
   return (
-    <span className="relative flex">
-      <svg viewBox="0 -3 505 350" fill="currentColor" aria-hidden="true" className={className}>
-        {LOGO_NAME.map((d) => (
-          <path key={d} d={d} />
-        ))}
-        {LOGO_MARK.map((d) => (
-          <path key={d} d={d} fillRule="evenodd" clipRule="evenodd" />
-        ))}
-      </svg>
-      <span aria-hidden="true" className="absolute bottom-0 left-[1.875rem] text-[0.625rem] leading-none whitespace-nowrap text-faint">
-        v{VERSION} Beta
-      </span>
-    </span>
+    <svg viewBox="0 -3 505 350" fill="currentColor" aria-hidden="true" className={className}>
+      {LOGO_NAME.map((d) => (
+        <path key={d} d={d} />
+      ))}
+      {LOGO_MARK.map((d) => (
+        <path key={d} d={d} fillRule="evenodd" clipRule="evenodd" />
+      ))}
+    </svg>
+  )
+}
+
+/** Under the name in the header, in the room the hand leaves at its lower right: the version
+ *  and the word Beta, small and grey, a link to the changelog. It stands beside the link
+ *  around the name, not in it, in a `relative` box the size of the Wordmark. `before` gives
+ *  the small text a place to press. */
+export function VersionTag({ locale, ...rest }: { locale: Locale } & Omit<ComponentProps<'a'>, 'href' | 'children' | 'className'>) {
+  return (
+    <Link
+      {...rest}
+      to="/{-$locale}/changelog"
+      params={{ locale: localeParam(locale) }}
+      activeOptions={exactActive}
+      aria-label={`${UI[locale].changelog.title}: v${VERSION} Beta`}
+      className="absolute bottom-0 left-[1.875rem] text-[0.625rem] leading-none whitespace-nowrap text-faint transition-colors duration-150 before:absolute before:-inset-x-2 before:-inset-y-1.5 hover:text-foreground"
+    >
+      v{VERSION} Beta
+    </Link>
   )
 }
 

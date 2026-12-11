@@ -17,7 +17,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/com
 import { CATALOG, PAGES, SOON, VERSION } from '@/docs/content'
 import { cn } from '@/lib/utils'
 
-import { GitHubMark, Rivets, Wordmark, column } from './chrome'
+import { GitHubMark, Rivets, VersionTag, Wordmark, column } from './chrome'
 import { REPO_URL, SITE_ORIGIN, localeParam, type Locale } from './i18n'
 import { DocLink, exactActive } from './links'
 import { turnTheme, useTheme, warmTheme } from './theme'
@@ -317,11 +317,14 @@ function MobileMenu({ locale }: { locale: Locale }) {
         <div className="border-b border-rail">
           <div className={`${column} flex h-16 items-center gap-6 px-4 sm:px-6`}>
             <Rivets at={['bl', 'br']} />
-            {close(
-              <Link to="/{-$locale}" params={p} activeOptions={exactActive} aria-label="Liquid Glass UI" className="flex items-center text-foreground">
-                <Wordmark />
-              </Link>,
-            )}
+            <span className="relative flex">
+              {close(
+                <Link to="/{-$locale}" params={p} activeOptions={exactActive} aria-label="Liquid Glass UI" className="flex items-center text-foreground">
+                  <Wordmark />
+                </Link>,
+              )}
+              {close(<VersionTag locale={locale} />)}
+            </span>
             <div className="ml-auto flex items-center gap-2">
               <GitHubButton locale={locale} />
               <ThemeToggle locale={locale} />
@@ -422,10 +425,11 @@ export function SiteHeader({ locale }: { locale: Locale }) {
       {/* The header is part of the frame: its rails are the page's rails, its border the first divider. */}
       <div className={`${column} flex h-16 items-center gap-6 px-4 sm:px-6`}>
         <Rivets at={['bl', 'br']} />
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="relative flex shrink-0 items-center">
           <Link to="/{-$locale}" params={p} activeOptions={exactActive} aria-label="Liquid Glass UI" className="flex items-center text-foreground">
             <Wordmark />
           </Link>
+          <VersionTag locale={locale} />
         </div>
         {/* w-max: centred from the middle, the dock would otherwise only get half the bar and
             wrap its labels at tablet widths. */}
