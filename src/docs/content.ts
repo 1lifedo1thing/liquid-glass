@@ -3461,6 +3461,27 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '3.4.5',
+    date: '2026-12-11',
+    title: t('One version everywhere, and the one in the header opens the changelog.', 'Her yerde tek sürüm; header\'daki sürüm notlarını açıyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        text: t(
+          'The "What\'s new" row under the docs menu showed the version that last added a component (v3.2) while the header and the footer showed the current one. Every place now reads the same value.',
+          'Doküman menüsünün altındaki "Yenilikler" satırı, en son bileşen ekleyen sürümü (v3.2) gösteriyordu; header ve footer ise güncel olanı. Artık her yer aynı değeri okuyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'The version under the name in the header is a link to the changelog.',
+          'Header\'da adın altındaki sürüm, sürüm notlarına giden bir bağlantı.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.4.4',
     date: '2026-12-11',
     title: t('A picture of the page costs less to take.', 'Sayfanın resmini almak daha ucuz.'),
