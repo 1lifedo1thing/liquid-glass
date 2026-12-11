@@ -67,10 +67,16 @@ const SPRING_KNOBS: Knob[] = [
   { key: 'closeBounce', min: 0, max: 0.8, step: 0.01, en: 'Closing bounce', tr: 'Kapanış esnemesi', hintEn: '0: it lands on the button and stops. Higher: it dips past it first', hintTr: '0: butona oturup durur. Yükseldikçe önce biraz içine çöker' },
 ]
 
-// The path: which side runs ahead, and how round it stays on the way.
+// The path: the springs of the shape, and how round it stays on the way.
 const SHAPE_KNOBS: Knob[] = [
-  { key: 'lead', min: 1, max: 4, step: 0.05, en: 'Leading side', tr: 'Öndeki kenar', hintEn: 'How far ahead the side the menu lies on runs (1 = evenly)', hintTr: 'Menünün durduğu yöndeki kenarın ne kadar önden gittiği (1 = eşit)' },
-  { key: 'follow', min: 1, max: 4, step: 0.05, en: 'Following side', tr: 'Arkadaki kenar', hintEn: 'How late the other side sets off (1 = evenly)', hintTr: 'Öbür kenarın ne kadar geç yola çıktığı (1 = eşit)' },
+  { key: 'reach', min: 0.1, max: 1.5, step: 0.005, en: 'Leading edge (s)', tr: 'Öndeki kenar (sn)', hintEn: 'The spring of the edge that runs towards the menu', hintTr: 'Menüye doğru giden kenarın yayı' },
+  { key: 'reachBounce', min: 0, max: 0.8, step: 0.01, en: 'Leading edge bounce', tr: 'Öndeki kenar esnemesi', hintEn: 'How far past the menu the glass is thrown before it comes back', hintTr: 'Camın geri gelmeden önce menüyü ne kadar aştığı' },
+  { key: 'size', min: 0.1, max: 1.5, step: 0.005, en: 'Size (s)', tr: 'Boyut (sn)', hintEn: 'The spring of the size along the way: shorter than the edge\'s, and the edge by the button is carried along', hintTr: 'Yol boyunca boyutun yayı: kenarınkinden kısaysa butondaki kenar da peşinden sürüklenir' },
+  { key: 'sizeBounce', min: 0, max: 0.8, step: 0.01, en: 'Size bounce', tr: 'Boyut esnemesi', hintEn: '0: the size lands and stops', hintTr: '0: boyut oturur ve durur' },
+  { key: 'reachAcross', min: 0.1, max: 1.5, step: 0.005, en: 'Edge across (s)', tr: 'Enine kenar (sn)', hintEn: 'The same edge on the other axis', hintTr: 'Aynı kenar, öbür eksende' },
+  { key: 'reachAcrossBounce', min: 0, max: 0.8, step: 0.01, en: 'Edge across bounce', tr: 'Enine kenar esnemesi', hintEn: 'How far past the menu it lands across', hintTr: 'Enine menüyü ne kadar aştığı' },
+  { key: 'sizeAcross', min: 0.1, max: 1.5, step: 0.005, en: 'Size across (s)', tr: 'Enine boyut (sn)', hintEn: 'The size on the other axis', hintTr: 'Öbür eksende boyut' },
+  { key: 'sizeAcrossBounce', min: 0, max: 0.8, step: 0.01, en: 'Size across bounce', tr: 'Enine boyut esnemesi', hintEn: '0: it lands and stops', hintTr: '0: oturur ve durur' },
   { key: 'round', min: 0, max: 0.5, step: 0.01, en: 'Roundness on the way', tr: 'Yoldaki yuvarlaklık', hintEn: 'Corners no tighter than this × the shorter side (0.5 = a pill all the way)', hintTr: 'Köşeler kısa kenarın bu katından dar olmaz (0.5 = yol boyu hap)' },
   { key: 'roundFrom', min: 0, max: 1, step: 0.01, en: 'Round until', tr: 'Yuvarlak kalır', hintEn: 'It stays that round until this far along (0–1)', hintTr: 'Yolun bu kadarına dek o kadar yuvarlak kalır (0–1)' },
   { key: 'roundUntil', min: 0, max: 1, step: 0.01, en: 'Own corners by', tr: 'Kendi köşeleri', hintEn: 'The menu\'s own corners are reached by this far along', hintTr: 'Menünün kendi köşelerine yolun bu kadarında varır' },
@@ -84,8 +90,10 @@ const CONTENT_KNOBS: Knob[] = [
   { key: 'contentFrom', min: 0, max: 1, step: 0.01, en: 'Content shows from', tr: 'İçerik görünmeye başlar', hintEn: 'The menu\'s items start to show this far along', hintTr: 'Menünün öğeleri yolun bu kadarında görünmeye başlar' },
   { key: 'contentTo', min: 0, max: 1, step: 0.01, en: 'Content in by', tr: 'İçerik tamam', hintEn: 'And are fully there by here', hintTr: 'Burada tamamen yerindedir' },
   { key: 'contentBlur', min: 0, max: 14, step: 0.5, en: 'Content blur (px)', tr: 'İçerik bulanıklığı (px)', hintEn: 'The blur the items come out of (0 = none: the cheapest)', hintTr: 'Öğelerin içinden çıktığı bulanıklık (0 = yok: en hafifi)' },
+  { key: 'contentZoom', min: 0, max: 0.6, step: 0.01, en: 'Content zoom', tr: 'İçerik büyütmesi', hintEn: 'How much larger than itself the content shows as it comes in (0 = its own size)', hintTr: 'İçeriğin gelirken kendinden ne kadar büyük göründüğü (0 = kendi boyutu)' },
+  { key: 'contentZoomFrom', min: 0, max: 0.95, step: 0.01, en: 'Zoom settles from', tr: 'Büyütme oturmaya başlar', hintEn: 'It starts to come down to its own size this far along', hintTr: 'Yolun bu kadarında kendi boyutuna inmeye başlar' },
   { key: 'frostFrom', min: 0, max: 1, step: 0.01, en: 'Card glass from', tr: 'Kart camı başlar', hintEn: 'The button\'s clear glass starts to give way to the card\'s', hintTr: 'Butonun berrak camı yerini kartınkine bırakmaya başlar' },
-  { key: 'frostTo', min: 0, max: 1, step: 0.01, en: 'Card glass by', tr: 'Kart camı tamam', hintEn: 'And is the card\'s by here. Keep it at or below "Label gone by"', hintTr: 'Burada tümüyle kartın camıdır. "Etiket biter" değerini geçmesin' },
+  { key: 'frostTo', min: 0, max: 1, step: 0.01, en: 'Card glass by', tr: 'Kart camı tamam', hintEn: 'And is the card\'s by here', hintTr: 'Burada tümüyle kartın camıdır' },
 ]
 
 const RATES = [1, 0.5, 0.25, 0.1]
