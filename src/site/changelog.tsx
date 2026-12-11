@@ -1,4 +1,3 @@
-import NumberFlow from '@number-flow/react'
 import { useNavigate } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ChevronRightIcon, FileTextIcon, Link02Icon } from '@hugeicons/core-free-icons'
@@ -7,6 +6,7 @@ import { Fragment, useMemo } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { NumberPop } from '@/components/ui/number-pop'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { CATALOG, CHANGE_KINDS, RELEASES, minorOf, pageBySlug, type Change, type ChangeKind, type Release } from '@/docs/content'
 
@@ -191,13 +191,13 @@ export function ChangelogPage({ locale, search }: { locale: Locale; search: Chan
           >
             <ToggleGroupItem value="all">
               {t.all}
-              <NumberFlow value={counts.all} className={count} />
+              <NumberPop value={counts.all} className={count} />
             </ToggleGroupItem>
             {CHANGE_KINDS.filter((k) => counts.by[k] || search.kind === k).map((k) => (
               <ToggleGroupItem key={k} value={k}>
                 <span aria-hidden className="size-1.5 rounded-full" style={{ background: `var(--kind-${k})` }} />
                 {t.kinds[k]}
-                <NumberFlow value={counts.by[k]} className={count} />
+                <NumberPop value={counts.by[k]} className={count} />
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
@@ -214,7 +214,7 @@ export function ChangelogPage({ locale, search }: { locale: Locale; search: Chan
           </label>
           {filtering && clear}
           <p aria-live="polite" className="ml-auto text-ui text-muted-foreground tabular-nums max-sm:hidden">
-            <NumberFlow value={counts.shown} />
+            <NumberPop value={counts.shown} />
             {counts.shown === counts.total ? ` ${t.shown.unit}` : ` ${t.shown.of} ${counts.total} ${t.shown.unit}`}
           </p>
         </div>

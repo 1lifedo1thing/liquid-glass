@@ -1,10 +1,10 @@
-import NumberFlow from '@number-flow/react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { CheckIcon, CloudIcon, CopyIcon, NavigationIcon, RotateCcwIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { GlassCard, GlassLayer, type GlassOptics } from '@/components/liquid-glass'
 import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
+import { NumberPop } from '@/components/ui/number-pop'
 
 import { column } from './chrome'
 import type { Locale } from './i18n'
@@ -348,7 +348,7 @@ function Slider(props: { label: string; value: number; def: number; min: number;
         </span>
         <span className="flex items-center gap-1">
           <ResetOne show={props.value !== props.def} title={`${props.resetTitle}: ${props.def}`} onClick={() => props.onChange(props.def)} />
-          <NumberFlow value={props.value} locales="en-US" format={{ minimumFractionDigits: digits, maximumFractionDigits: digits }} className={number} />
+          <NumberPop value={props.value} locales="en-US" format={{ minimumFractionDigits: digits, maximumFractionDigits: digits }} className={number} />
         </span>
       </span>
       <input
@@ -382,7 +382,7 @@ function ColorAlpha(props: { label: string; color: string; alpha: number; def: {
               props.onAlpha(props.def.alpha)
             }}
           />
-          <NumberFlow value={props.alpha} locales="en-US" format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }} className={number} />
+          <NumberPop value={props.alpha} locales="en-US" format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }} className={number} />
         </span>
       </span>
       <span className="flex items-center gap-3">
