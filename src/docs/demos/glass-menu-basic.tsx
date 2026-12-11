@@ -21,7 +21,7 @@ const fade = (col: number, row: number) => {
   return Math.min(1, Math.max(0, (1 - distance) / 0.45))
 }
 
-// Press the three dots: the round button's own glass pours down into the menu and the dots go.
+// Press the three dots: the round button's own glass is thrown down, swells into the menu and the dots go.
 // Press outside, pick an item or press Escape and it runs the same way back into the button.
 // Behind it, only the Press demo's fine grid on the page's own colour, centred on the button:
 // plain DOM, every cell draws its own top and left line, fainter towards the edge.
