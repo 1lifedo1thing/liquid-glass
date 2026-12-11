@@ -14,7 +14,7 @@ import {
   navigationMenuTriggerStyle,
 } from '@/components/ui/navigation-menu'
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { CATALOG, PAGES, VERSION } from '@/docs/content'
+import { CATALOG, PAGES, SOON, VERSION } from '@/docs/content'
 import { cn } from '@/lib/utils'
 
 import { GitHubMark, Rivets, Wordmark, column } from './chrome'
@@ -367,6 +367,12 @@ function MobileMenu({ locale }: { locale: Locale }) {
                   x.slug,
                 ),
               )}
+              {SOON.map((x) => (
+                <p key={x.slug} className="flex h-11 items-center justify-between gap-3 px-3 text-body text-faint">
+                  {x.title[locale]}
+                  <span className="text-caption">{t.docs.soon}</span>
+                </p>
+              ))}
             </div>
           </nav>
         </div>
