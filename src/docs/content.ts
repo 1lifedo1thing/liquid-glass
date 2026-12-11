@@ -46,6 +46,14 @@ export const GROUPS: { id: DocGroup; title: L }[] = [
   { id: 'components', title: { en: 'Components', tr: 'Bileşenler' } },
 ]
 
+/**
+ * Components held back from the site for now, by slug. A slug here keeps its page, demos,
+ * registry item and release notes in this file but takes them off the site, the registry,
+ * the Markdown and the llms files; the docs menu shows its name with "Soon" beside it.
+ * Take the slug out to bring it back (and its rows in README.md and skills/liquid-glass/SKILL.md).
+ */
+const HELD = new Set<string>(['carousel'])
+
 // ── Registry ────────────────────────────────────────────────────────────────
 // Every item installs into components/liquid-glass/. Files are copied byte-for-byte;
 // nothing is generated or rewritten.
@@ -189,17 +197,19 @@ const ITEMS: RegistryItem[] = [
   },
 ]
 
+const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
+
 export const REGISTRY: RegistryItem[] = [
   {
     name: 'liquid-glass',
     title: 'Liquid Glass (everything)',
     description: 'Every component of the kit and its building blocks, in `components/liquid-glass/`. Needs @ui-sdk/core and @ui-sdk/react.',
     // The index, and every file a component's own item installs: the controls and the components imported from their own file are not in the index.
-    entries: [liquid('index.ts'), ...ITEMS.flatMap((item) => item.entries)],
+    entries: [liquid('index.ts'), ...LIVE_ITEMS.flatMap((item) => item.entries)],
     dependencies: ['@ui-sdk/core'],
     docs: 'introduction',
   },
-  ...ITEMS,
+  ...LIVE_ITEMS,
 ]
 
 // ── Pages ───────────────────────────────────────────────────────────────────
@@ -208,7 +218,7 @@ const t = (en: string, tr: string): L => ({ en, tr })
 
 const h = (en: string, tr: string): Block => ({ type: 'h', text: t(en, tr) })
 
-export const PAGES: DocPage[] = [
+const EVERY_PAGE: DocPage[] = [
   {
     slug: 'introduction',
     group: 'start',
@@ -3410,6 +3420,12 @@ function turnTheme(next: 'light' | 'dark', button: Element) {
   },
 ]
 
+/** The pages the site has: every page but the ones held back. */
+export const PAGES = EVERY_PAGE.filter((p) => !HELD.has(p.slug))
+
+/** The components held back: a name in the docs menu with "Soon" beside it, and no page. */
+export const SOON = EVERY_PAGE.filter((p) => HELD.has(p.slug))
+
 export const pageBySlug = (slug: string) => PAGES.find((p) => p.slug === slug)
 
 /** The components, numbered in reading order (01, 02, …). */
@@ -3436,12 +3452,28 @@ export type Release = {
   /** ISO date. */
   date: string
   title: L
+  /** The title it goes by while a component it added is held back (`HELD`). */
+  heldTitle?: L
   changes: Change[]
 }
 
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
-export const RELEASES: Release[] = [
+const EVERY_RELEASE: Release[] = [
+  {
+    version: '3.4.3',
+    date: '2026-12-11',
+    title: t('Carousel is held back for more work.', 'Carousel üzerinde çalışmak için geri çekildi.'),
+    changes: [
+      {
+        kind: 'removed',
+        text: t(
+          'Carousel is taken off the site, the registry and the llms files while it is worked on. Its name stays in the docs menu with "Soon" beside it, and it comes back when it is ready.',
+          'Carousel, üzerinde çalışılırken siteden, registry\'den ve llms dosyalarından kaldırıldı. Adı, yanında "Yakında" yazısıyla doküman menüsünde duruyor; hazır olduğunda geri gelecek.',
+        ),
+      },
+    ],
+  },
   {
     version: '3.4.2',
     date: '2026-12-11',
@@ -3482,6 +3514,7 @@ export const RELEASES: Release[] = [
     version: '3.4.0',
     date: '2026-12-10',
     title: t('Carousel: a row of slides with its neighbours in view.', 'Carousel: komşuları görünen bir slayt sırası.'),
+    heldTitle: t('Fixes for Sweep and Button.', 'Sweep ve Button için düzeltmeler.'),
     changes: [
       {
         kind: 'new',
@@ -6748,6 +6781,15 @@ export const RELEASES: Release[] = [
     ],
   },
 ]
+
+const held = (c: Change) => HELD.has(c.page ?? '')
+
+/** The releases the site tells: without what they say about a component held back. */
+export const RELEASES: Release[] = EVERY_RELEASE.flatMap((r) => {
+  if (!r.changes.some(held)) return [r]
+  const changes = r.changes.filter((c) => !held(c))
+  return changes.length ? [{ ...r, title: r.heldTitle ?? r.title, changes }] : []
+})
 
 export const LATEST = RELEASES[0]
 

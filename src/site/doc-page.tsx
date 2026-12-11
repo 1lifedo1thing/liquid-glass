@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Switch } from '@/components/liquid-glass/controls/Switch'
 import { setGlassTempo } from '@/components/liquid-glass/engine'
 import { useGlassTempo } from '@/components/liquid-glass/glass-layer'
-import { GROUPS, PAGES, REGISTRY, badgeOf, pageBySlug, type Block, type DocPage, type PropRow } from '@/docs/content'
+import { GROUPS, PAGES, REGISTRY, SOON, badgeOf, pageBySlug, type Block, type DocPage, type PropRow } from '@/docs/content'
 import { DEMOS } from '@/docs/demos'
 import { cn } from '@/lib/utils'
 
@@ -84,6 +84,14 @@ export function DocsSidebar({ locale }: { locale: Locale }) {
                 </DocLink>
               )
             })}
+            {/* Held back: a name and "Soon", faint, and nothing to press. */}
+            {g.id === 'components' &&
+              SOON.map((p) => (
+                <p key={p.slug} className="flex h-8 items-center gap-2 pr-2 pl-3 text-faint">
+                  <span className="truncate">{p.title[locale]}</span>
+                  <span className="ml-auto text-micro">{UI[locale].docs.soon}</span>
+                </p>
+              ))}
           </div>
         ))}
         <div className="flex flex-col gap-0.5">
