@@ -87,7 +87,7 @@ const ITEMS: RegistryItem[] = [
     description: 'Merge: an async action button whose arrow droplet melts into the body when pressed, and stays; with `sweep`, its success turns the whole page behind a wave of colour (sweepPage, its wave and the page\'s gather included).',
     entries: [liquid('glass-action-button.tsx')],
   },
-  { name: 'tabs', title: 'GlassTabs', description: 'Travel: a segmented control whose selection travels as a lens (GlassLens included). Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-tabs.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'tabs', title: 'GlassTabs', description: 'Travel: a segmented control whose selection travels as a lens (GlassLens included). Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-tabs.tsx'), liquid('glass-counter.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'badge', title: 'GlassBadge', description: 'Flow: a glass badge with its text flowing through the lens.', entries: [liquid('glass-badge.tsx')] },
   {
     name: 'slide-to-confirm',
@@ -1341,7 +1341,7 @@ const [volume, setVolume] = useState(60)
           { name: 'min / max / step', type: 'number', default: '0 / 100 / 1', description: t('The range and its step.', 'Aralık ve adımı.') },
           { name: 'label', type: 'string', default: "'Volume'", description: t('Label above the track; an empty string hides it.', 'Rayın üstündeki etiket; boş dize gizler.') },
           { name: 'name', type: 'string', description: t('Submits the value under this name with the form around it.', 'Değeri, çevresindeki formla bu adla gönderir.') },
-          { name: 'showValue', type: 'boolean', default: 'true', description: t('Shows the value next to the label.', 'Değeri etiketin yanında gösterir.') },
+          { name: 'showValue', type: 'boolean', default: 'true', description: t('Shows the value next to the label. Its digits roll to the new value on drums (GlassCounter, in `glass-counter.tsx`), the way the value went.', 'Değeri etiketin yanında gösterir. Basamakları yeni değere tambur üzerinde, değerin gittiği yöne dönerek geçer (GlassCounter, `glass-counter.tsx`).') },
           { name: 'size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", description: t('Track height 8, 12, 18 or 26 px; the glass scales with it.', 'Ray yüksekliği 8, 12, 18 ya da 26 px; cam onunla ölçeklenir.') },
           { name: 'startIcon / endIcon', type: "IconName | 'none'", default: "'none'", description: t('Icons at either end of the track.', 'Rayın iki ucundaki ikonlar.') },
           { name: 'color', type: 'string', default: "'#3291FF'", description: t('The filled part of the track: a hex, `rgb()` or named colour, not a CSS variable.', 'Rayın dolu kısmı: hex, `rgb()` ya da adlandırılmış bir renk; CSS değişkeni olmaz.') },
@@ -3460,6 +3460,29 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '3.4.8',
+    date: '2026-12-11',
+    title: t('The value of a Slider rolls on drums.', 'Slider\'ın değeri tambur üzerinde dönüyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'slider',
+        text: t(
+          'The value beside the label no longer just changes: each digit turns on a drum to the new one, up for a larger value and down for a smaller one, keeps turning while the thumb is dragged and lands with a small bounce when it stops (the "Spinning counter" of Transitions.dev). It is a new file of the kit, `glass-counter.tsx` (`GlassCounter`), which the Slider installs with it; under reduced motion the number simply changes.',
+          'Etiketin yanındaki değer artık yalnızca değişmiyor: her basamak yeni rakama bir tambur üzerinde dönüyor; değer büyüyünce yukarı, küçülünce aşağı. Başparmak sürüklenirken dönmeyi sürdürüyor, durunca küçük bir yaylanmayla yerine oturuyor (Transitions.dev\'in "Spinning counter" geçişi). Kit\'in yeni bir dosyası: `glass-counter.tsx` (`GlassCounter`); Slider ile birlikte kuruluyor. Azaltılmış harekette rakam yalnızca değişiyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'tabs',
+        text: t(
+          'The figure in the first Tabs example rolls the same way, with `GlassCounter` in place of the digit swap of 3.4.7. The Tabs item installs the file too.',
+          'İlk Tabs örneğindeki rakam da aynı şekilde dönüyor: 3.4.7\'deki basamak değişiminin yerinde `GlassCounter` var. Tabs öğesi de dosyayı kuruyor.',
+        ),
+      },
+    ],
+  },
   {
     version: '3.4.7',
     date: '2026-12-11',

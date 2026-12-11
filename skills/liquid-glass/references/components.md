@@ -573,7 +573,7 @@ Source: https://liquidglass.onemorethink.dev/docs/action-button
 import { useState, useSyncExternalStore } from 'react'
 
 import { GlassTabs } from '@/components/liquid-glass'
-import { NumberPop } from '@/components/ui/number-pop'
+import { GlassCounter } from '@/components/liquid-glass/glass-counter'
 
 const distance = { day: 8.4, week: 52.1, month: 214, year: 2480 }
 
@@ -586,7 +586,7 @@ const watchNarrow = (change: () => void) => {
 }
 
 // Click or drag: the selection slides as a lens that bends the labels it passes.
-// The figure changes digit by digit: NumberPop is Transitions.dev's "Number pop-in" (transitions.dev), kept in your own components.
+// The figure rolls to its new value: GlassCounter turns each digit on a drum (it ships with the kit).
 export default function Demo() {
   const [range, setRange] = useState<keyof typeof distance>('week')
   const narrow = useSyncExternalStore(watchNarrow, () => matchMedia(NARROW).matches, () => false)
@@ -594,7 +594,7 @@ export default function Demo() {
     <div className="flex flex-col items-center gap-8">
       <div className="text-center">
         <p className="text-6xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-white">
-          <NumberPop value={distance[range]} locales="en-US" />
+          <GlassCounter value={distance[range]} locales="en-US" />
           <span className="ml-1.5 text-2xl font-medium text-neutral-500">km</span>
         </p>
         <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Distance this {range}</p>
@@ -1581,7 +1581,7 @@ export default function Demo() {
 | `min / max / step` | `number` | `0 / 100 / 1` | The range and its step. |
 | `label` | `string` | `'Volume'` | Label above the track; an empty string hides it. |
 | `name` | `string` | — | Submits the value under this name with the form around it. |
-| `showValue` | `boolean` | `true` | Shows the value next to the label. |
+| `showValue` | `boolean` | `true` | Shows the value next to the label. Its digits roll to the new value on drums (GlassCounter, in `glass-counter.tsx`), the way the value went. |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Track height 8, 12, 18 or 26 px; the glass scales with it. |
 | `startIcon / endIcon` | `IconName \| 'none'` | `'none'` | Icons at either end of the track. |
 | `color` | `string` | `'#3291FF'` | The filled part of the track: a hex, `rgb()` or named colour, not a CSS variable. |
