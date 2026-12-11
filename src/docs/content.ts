@@ -3461,6 +3461,28 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '3.4.7',
+    date: '2026-12-11',
+    title: t('Numbers change digit by digit.', 'Rakamlar basamak basamak değişiyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'tabs',
+        text: t(
+          'In the first Tabs example the figure above the control no longer rolls: the digits that changed leave upward into a blur and the new ones rise in from below and settle with a small bounce, the last two a moment after the others (the "Number pop-in" of Transitions.dev). The example no longer imports `@number-flow/react`.',
+          'İlk Tabs örneğinde kontrolün üstündeki rakam artık kaymıyor: değişen basamaklar bulanıklaşarak yukarı çıkıyor, yenileri aşağıdan gelip küçük bir yaylanmayla yerine oturuyor; son iki basamak ötekilerden bir an sonra (Transitions.dev\'in "Number pop-in" geçişi). Örnek artık `@number-flow/react` içe aktarmıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'The counts in the changelog filters change the same way.',
+          'Sürüm notları filtrelerindeki sayılar da aynı şekilde değişiyor.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.4.6',
     date: '2026-12-11',
     title: t('Menu opens the way an iOS 26 menu does: thrown towards its place, past it, and back.', 'Menu artık iOS 26 menüsü gibi açılıyor: yerine doğru fırlıyor, onu aşıyor ve geri geliyor.'),
